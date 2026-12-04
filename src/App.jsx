@@ -1,0 +1,5235 @@
+import React, { useState, useEffect, useRef, createContext, useContext } from 'react';
+import { initializeApp, getApps } from 'firebase/app';
+import { getAnalytics } from 'firebase/analytics';
+import { 
+  getAuth, signInAnonymously, onAuthStateChanged, signInWithCustomToken
+} from 'firebase/auth';
+import { 
+  getFirestore, collection, doc, setDoc, getDoc, getDocs, addDoc, updateDoc, deleteDoc, query 
+} from 'firebase/firestore';
+import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell, LineChart, Line, CartesianGrid, ReferenceLine, Radar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis } from 'recharts';
+import { Camera, Upload, AlertCircle, CheckCircle, ChevronLeft, MapPin, Calendar, MessageCircle, Gamepad2, Settings, Image as ImageIcon, ScanLine, Share2, Barcode, User, Activity, AlertTriangle, ShieldCheck, Search, Eye, EyeOff, Home, Pencil, Trash2, Check, X, Mail, MailOpen, Bell, CheckCheck, Clock, Sun, Moon, FileText, Printer, CreditCard, Phone, HeartPulse, Pill, Volume2, VolumeX, Download } from 'lucide-react';
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCT1XWgHvmaXc95FJLevDlHnK0Lu4s5tUU",
+  authDomain: "dermacare-55a4d.firebaseapp.com",
+  projectId: "dermacare-55a4d",
+  storageBucket: "dermacare-55a4d.firebasestorage.app",
+  messagingSenderId: "311019798949",
+  appId: "1:311019798949:web:4f6efb9396f80fd692a84c",
+  measurementId: "G-H94RTVTK7Y"
+};
+
+// 🔴 ⚠️⚠️⚠️ API 金鑰設定區 ⚠️⚠️⚠️ 🔴
+// 請將您的 Gemini API Key 貼在下方的引號中！
+const GEMINI_API_KEY = import.meta.env.VITE_GEMINI_API_KEY || "";
+
+// 🛡️ 防重複初始化機制
+const app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApps()[0];
+
+let analytics;
+if (typeof window !== 'undefined') {
+  try { analytics = getAnalytics(app); } catch (e) { console.warn("Analytics 初始化失敗或被瀏覽器阻擋:", e); }
+}
+const auth = getAuth(app);
+const db = getFirestore(app);
+const appId = typeof __app_id !== 'undefined' ? __app_id : 'dermacare';
+
+// 安全清理 JSON 函式
+const cleanJSON = (text) => {
+  const marker = String.fromCharCode(96, 96, 96);
+  return text.replace(new RegExp(marker + "json", "g"), "").replace(new RegExp(marker, "g"), "").trim();
+};
+
+// 📍 備援預設座標（僅在裝置 GPS 與網路定位皆失效時使用；目前設為科威特市，可依需求修改）
+const FALLBACK_COORDS = { lat: 29.3759, lon: 47.9774 };
+
+// 🛰️ 三層智慧定位：1. 裝置真實 GPS ➔ 2. 網路 IP 定位 ➔ 3. 預設備援座標
+const getSmartLocation = async (useGps = true) => {
+  if (useGps && typeof navigator !== 'undefined' && navigator.geolocation) {
+    try {
+      const pos = await new Promise((resolve, reject) => {
+        navigator.geolocation.getCurrentPosition(resolve, reject, {
+          enableHighAccuracy: true,
+          timeout: 5000,
+          maximumAge: 60000
+        });
+      });
+      return { lat: pos.coords.latitude, lon: pos.coords.longitude, source: 'gps' };
+    } catch (e) {
+      console.warn('裝置 GPS 未授權或逾時，改用網路定位...');
+    }
+  }
+
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 3000);
+    const res = await fetch('https://get.geojs.io/v1/ip/geo.json', { signal: controller.signal });
+    clearTimeout(timer);
+    if (res.ok) {
+      const data = await res.json();
+      const lat = parseFloat(data.latitude);
+      const lon = parseFloat(data.longitude);
+      if (!Number.isNaN(lat) && !Number.isNaN(lon)) {
+        return { lat, lon, source: 'ip' };
+      }
+    }
+  } catch (e) {
+    console.warn('網路定位失敗，切換至備援座標');
+  }
+
+  return { ...FALLBACK_COORDS, source: 'fallback' };
+};
+
+const callGemini = async (prompt, systemInstruction = "You are a helpful AI assistant.") => {
+  if (!GEMINI_API_KEY || GEMINI_API_KEY.trim() === '') throw new Error("🚨 請先在程式碼第 23 行填寫您的 Gemini API 金鑰！");
+  const cleanKey = GEMINI_API_KEY.trim();
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${cleanKey}`;
+  const payload = { contents: [{ parts: [{ text: prompt }] }], systemInstruction: { parts: [{ text: systemInstruction }] } };
+  
+  for (let i = 0; i < 3; i++) {
+    try {
+      const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error?.message || 'Google API 拒絕連線');
+      if (data.candidates && data.candidates[0].content) return data.candidates[0].content.parts[0].text;
+      throw new Error("API Format Error");
+    } catch (e) {
+      if (i === 2 || e.message.includes('金鑰')) throw e;
+      await new Promise(r => setTimeout(r, 1000 * Math.pow(2, i)));
+    }
+  }
+  return "Error generating content.";
+};
+
+const callGeminiImage = async (prompt, base64Image) => {
+  if (!GEMINI_API_KEY || GEMINI_API_KEY.trim() === '') throw new Error("🚨 請先在程式碼第 23 行填寫您的 Gemini API 金鑰！");
+  const cleanKey = GEMINI_API_KEY.trim();
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${cleanKey}`;
+  const payload = { contents: [{ role: "user", parts: [{ text: prompt }, { inlineData: { mimeType: "image/jpeg", data: base64Image } }] }] };
+  
+  for (let i = 0; i < 3; i++) {
+    try {
+      const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error?.message || 'Google API 拒絕連線');
+      if (data.candidates && data.candidates[0].content) return data.candidates[0].content.parts[0].text;
+      throw new Error("API Format Error");
+    } catch (e) {
+      if (i === 2 || e.message.includes('金鑰')) throw e;
+      await new Promise(r => setTimeout(r, 1000 * Math.pow(2, i)));
+    }
+  }
+  return "Error analyzing image.";
+};
+
+/* 🌟 終極生圖：首選 Imagen 3.0，失敗則自動退回 Pollinations (絕對無字排版) */
+const callImageGeneration = async (ingredients) => {
+  const prompt = `Knolling photography of fresh raw ingredients: ${ingredients}. Placed naturally and completely separated on a clean rustic wooden cutting board. Top-down view, professional food photography, appetizing, highly detailed, 4k resolution, clean background. ABSOLUTELY NO TEXT, NO LETTERS, NO WORDS, NO WATERMARK.`;
+  
+  const getFallbackImage = () => {
+    const fallbackPrompt = prompt + ` Random seed: ${Math.floor(Math.random() * 1000000)}`;
+    return `https://image.pollinations.ai/prompt/${encodeURIComponent(fallbackPrompt)}?width=800&height=800&nologo=true`;
+  };
+
+  if (!GEMINI_API_KEY || GEMINI_API_KEY.trim() === '') return getFallbackImage();
+
+  try {
+    const cleanKey = GEMINI_API_KEY.trim();
+    const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/imagen-3.0-generate-001:predict?key=${cleanKey}`;
+    const payload = { instances: [{ prompt: prompt }], parameters: { sampleCount: 1 } };
+    
+    const res = await fetch(apiUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+    if (!res.ok) throw new Error("Imagen not available");
+    
+    const data = await res.json();
+    if (data.predictions && data.predictions.length > 0 && data.predictions[0].bytesBase64Encoded) {
+      return `data:image/png;base64,${data.predictions[0].bytesBase64Encoded}`;
+    }
+  } catch (e) {
+    console.warn("Imagen API 失敗，啟動無字備用引擎...");
+  }
+  return getFallbackImage();
+};
+
+const DEFAULT_AVATAR = "data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='50' fill='%23e2e8f0'/%3E%3Ccircle cx='50' cy='36' r='17' fill='%23ffffff'/%3E%3Cpath d='M50 58c-18 0-32 10-36 24 9 11 22 18 36 18s27-7 36-18c-4-14-18-24-36-24z' fill='%23ffffff'/%3E%3C/svg%3E";
+
+const BADGE_INFO = [
+  { id: 'first_shield', icon: '🛡️', expReq: 0, labelKey: 'badge_first_shield' },
+  { id: 'survivor', icon: '🏃', expReq: 30, labelKey: 'badge_survivor' },
+  { id: 'ai_eye', icon: '👁️', expReq: 100, labelKey: 'badge_ai_eye' },
+  { id: 'log_master', icon: '📝', expReq: 250, labelKey: 'badge_log_master' },
+];
+
+const THEMES = {
+  teal: { name: 'theme_teal', bg: 'bg-teal-600', hover: 'hover:bg-teal-700', darkBg: 'bg-teal-700', hoverBg: 'hover:bg-teal-500', text: 'text-teal-600', textDark: 'text-teal-800', textLight: 'text-teal-500', border: 'border-teal-600', borderLight: 'border-teal-300', borderMedium: 'border-teal-500', borderSoft: 'border-teal-100', ring: 'focus:ring-teal-500', focusBorder: 'focus:border-teal-500', mainBg: 'bg-teal-500', lightBg: 'bg-teal-50', disabledBg: 'disabled:bg-teal-400' },
+  blue: { name: 'theme_blue', bg: 'bg-blue-600', hover: 'hover:bg-blue-700', darkBg: 'bg-blue-700', hoverBg: 'hover:bg-blue-500', text: 'text-blue-600', textDark: 'text-blue-800', textLight: 'text-blue-500', border: 'border-blue-600', borderLight: 'border-blue-300', borderMedium: 'border-blue-500', borderSoft: 'border-blue-100', ring: 'focus:ring-blue-500', focusBorder: 'focus:border-blue-500', mainBg: 'bg-blue-500', lightBg: 'bg-blue-50', disabledBg: 'disabled:bg-blue-400' },
+  rose: { name: 'theme_rose', bg: 'bg-rose-600', hover: 'hover:bg-rose-700', darkBg: 'bg-rose-700', hoverBg: 'hover:bg-rose-500', text: 'text-rose-600', textDark: 'text-rose-800', textLight: 'text-rose-500', border: 'border-rose-600', borderLight: 'border-rose-300', borderMedium: 'border-rose-500', borderSoft: 'border-rose-100', ring: 'focus:ring-rose-500', focusBorder: 'focus:border-rose-500', mainBg: 'bg-rose-500', lightBg: 'bg-rose-50', disabledBg: 'disabled:bg-rose-400' },
+  purple: { name: 'theme_purple', bg: 'bg-purple-600', hover: 'hover:bg-purple-700', darkBg: 'bg-purple-700', hoverBg: 'hover:bg-purple-500', text: 'text-purple-600', textDark: 'text-purple-800', textLight: 'text-purple-500', border: 'border-purple-600', borderLight: 'border-purple-300', borderMedium: 'border-purple-500', borderSoft: 'border-purple-100', ring: 'focus:ring-purple-500', focusBorder: 'focus:border-purple-500', mainBg: 'bg-purple-500', lightBg: 'bg-purple-50', disabledBg: 'disabled:bg-purple-400' },
+  amber: { name: 'theme_amber', bg: 'bg-amber-600', hover: 'hover:bg-amber-700', darkBg: 'bg-amber-700', hoverBg: 'hover:bg-amber-500', text: 'text-amber-600', textDark: 'text-amber-800', textLight: 'text-amber-500', border: 'border-amber-600', borderLight: 'border-amber-300', borderMedium: 'border-amber-500', borderSoft: 'border-amber-100', ring: 'focus:ring-amber-500', focusBorder: 'focus:border-amber-500', mainBg: 'bg-amber-500', lightBg: 'bg-amber-50', disabledBg: 'disabled:bg-amber-400' },
+};
+
+/* 🇸🇦 英文介面專屬：商業版專業阿拉伯文副標 */
+const arSubtitles = {
+  appTitle: 'AllergenZero: نظام التحليل الذكي الشامل لمسببات الحساسية',
+  login: 'تسجيل الدخول',
+  register: 'إنشاء حساب',
+  menu_profile: 'الملف الصحي والإعدادات',
+  regTitle: 'إنشاء الملف الصحي للحساسية',
+  themeSelect: 'لون سمة التطبيق',
+  allergies: 'الحساسيات المعروفة',
+  airAllergy: 'مسببات الحساسية الهوائية',
+  foodAllergy: 'حساسية الطعام',
+  cosmeticAllergy: 'حساسية مستحضرات التجميل',
+  suspectedLabel: 'مسببات حساسية مشتبه بها',
+  atopicDermatitis: 'التهاب الجلد التأتبي (الإكزيما)',
+  btn_sos: 'استغاثة طارئة SOS',
+  sos_confirm_title: 'تأكيد إرسال نداء الطوارئ SOS؟',
+  menu_f2: 'فحص المكونات بالذكاء الاصطناعي',
+  menu_f3: 'الاستشارة الذكية والتدريب',
+  menu_f4: 'تتبع الأعراض والمحفزات',
+  menu_f5: 'إدارة مسببات الحساسية المنزلية',
+  menu_f6: 'توقعات المخاطر المحلية',
+  menu_f7: 'الرعاية الطارئة والعيادات',
+  menu_f8: 'مستشار AllergenZero الذكي',
+  ai_passport: 'فحص المكونات بالذكاء الاصطناعي',
+  f2_photo_section: 'التقاط صورة / رفع صورة',
+  barcode_query: 'قاعدة البيانات العالمية والبحث',
+  breakdown_title: 'التحليل البصري للمكونات',
+  game_hub_title: 'مركز الاستشارة والتدريب الذكي',
+  game_survival_title: 'تدريب التعرف على المخاطر',
+  game_quiz_title: 'تقييم الوعي بالحساسية',
+  f3_title: 'تدريب التعرف على المخاطر',
+  game_over: 'اكتمل التدريب',
+  review_mistakes: 'مراجعة نقاط المخاطر',
+  f4_title: 'تتبع الأعراض والمحفزات',
+  f4_history: 'السجل الصحي السابق',
+  f4_chart_title: 'تحليل تكرار المحفزات',
+  analyzeLog: 'تقرير الاتجاهات بالذكاء الاصطناعي',
+  f5_calendar_title: 'إدارة مسببات الحساسية المنزلية',
+  f5_chart_sub: 'دورات التنظيف الوقائي',
+  f5_envTitle: 'مراقبة المناخ الداخلي',
+  f6_map_title: 'خريطة المخاطر البيئية',
+  f6_title: 'توقعات المخاطر المحلية',
+  f7_title: 'الرعاية الطارئة والعيادات',
+  f7_assessment: 'التقييم الطبي الطارئ',
+  f7_doc_card_title: 'بطاقة الترجمة الطبية الفورية',
+  f7_map_title: 'المستشفيات والعيادات القريبة',
+  lineModalTitle: 'إعدادات مزامنة التنبيهات (LINE)',
+};
+
+/* 🌍 6 國語言商業健康 App 專業字典檔 */
+const i18n = {
+  'en-US': {
+    appTitle: 'AllergenZero: An AI-Powered Comprehensive Allergen Detection and Analysis System', login: 'Login', register: 'Register', username: 'Health ID (AllergenZero ID)', password: 'Password', submit: 'Submit', cancel: 'Cancel', logout: 'Logout', back: 'Back', language: 'Language',
+    nav_home: 'Home', sos_action: 'Activate SOS', care_score: 'Safety Index',
+    sos_confirm_title: 'Confirm Emergency SOS?', sos_confirm_desc: 'This will play a voice alert and send your GPS location along with your allergen profile to LINE.', sos_confirm_btn: 'Trigger SOS',
+    dashboardSubtitle: 'Personal allergen protection active', themeSelect: 'App Theme Color', theme_teal: 'Teal', theme_blue: 'Ocean Blue', theme_rose: 'Rose Pink', theme_purple: 'Lavender', theme_amber: 'Sunset Amber',
+    regTitle: 'Create Health & Allergy Profile', allergies: 'Known Allergies', airAllergy: 'Air Allergens', foodAllergy: 'Food Allergens', cosmeticAllergy: 'Cosmetic Allergens', none: 'None', custom: 'Custom', dob: 'Date of Birth', location: 'Living Area', race: 'Ethnicity / Region', chronic: 'Chronic Conditions', atopicDermatitis: 'Atopic Dermatitis', avatarHint: 'Tap camera to update profile photo',
+    dust: 'Dust Mites', pollen: 'Pollen', mold: 'Mold', pet: 'Pet Dander', peanut: 'Peanut', milk: 'Milk', egg: 'Egg', seafood: 'Seafood', fragrance: 'Fragrance', preservative: 'Preservatives', alcohol: 'Alcohol',
+    menu_f2: 'AI Ingredient Scan', menu_f3: 'AI Care & Training', menu_f4: 'Symptom & Trigger Log', menu_f5: 'Home Allergen Care', menu_f6: 'Local Risk Forecast', menu_f7: 'Emergency Care & Clinics', menu_profile: 'Health Profile & Settings', menu_f8: 'AI Allergy Copilot',
+    f2_title: 'AI Global Ingredient Scan', f2_desc: 'Capture menus, ingredient labels, or cosmetics in any language for instant AI allergen screening.', takePhoto: 'Take Photo', uploadPhoto: 'Upload Photo', openCamera: 'Open Camera', captureBtn: 'Capture', reselectBtn: 'Retake', analyzing: 'AI Analyzing...',
+    f3_title: 'Risk Recognition Drill', f3_desc: 'Practice rapid allergen identification across daily food, cosmetic, and environmental scenarios.', startQuiz: 'Start Drill', startQuizQA: 'Start Assessment', generatingQuiz: 'AI preparing personalized scenarios...', quizScore: 'Assessment Score', btn_safe: '⭕ Safe', btn_danger: '🚨 Risk', game_over: 'Session Complete', combo: 'Streak', score: 'Score', play_again: 'Practice Again', review_mistakes: 'Risk Review', timeout: 'Timed Out',
+    f4_title: 'Symptom & Trigger Log', addLog: 'Add Record', logItem: 'Exposure Item (Food / Cosmetic / Env)', logSymptoms: 'Observed Symptoms', analyzeLog: 'AI Clinical Trend Report',
+    f5_title: 'Home Allergen Care', f5_envTitle: 'Indoor Microclimate Monitor', temp: 'Temperature', humidity: 'Humidity', warningMite: '⚠️ High dust mite risk at current temperature and humidity. Dehumidification recommended.', warningDry: '⚠️ Low humidity detected. Increased risk of skin dryness or eczema flare-ups.', warningMold: '⚠️ Excess humidity detected. High risk of mold and dust mite growth.', envSafe: '✅ Indoor temperature and humidity are within optimal range.', f5_cleanTitle: 'Preventive Care Schedule', pillow: 'Pillows / Sheets', duvet: 'Duvet Cover', pad: 'Mattress Protector', cleanedToday: 'Log Cleaning Today',
+    f6_title: 'Local Risk Forecast', getLocation: 'Locate', f6_desc: 'Analyze real-time local weather and air quality to forecast personalized allergy risks.',
+    f7_title: 'Emergency Care & Clinics', f7_desc: 'Enter your exposure and current symptoms for immediate first-aid guidance and nearby clinics.', f7_item_label: 'Suspected Exposure Item', f7_symptoms_label: 'Current Symptoms', f7_get_advice: 'Get First-Aid Guidance', f7_map_title: 'Nearby Hospitals & Clinics',
+    f7_gen_doc_msg: 'Generate Multilingual Doctor Card (Auto-Locate)', f7_doc_card_title: 'Multilingual Medical Translation Card', f7_play_audio: '🔊 Play Audio for Doctor', f7_stop_audio: '⏹️ Stop Audio',
+    errRequired: 'Please fill in all required fields.', errLoginFailed: 'Invalid ID or password.', saveSuccess: 'Saved successfully!', sysConnecting: 'Connecting...', usernameTaken: 'This ID is already registered', errRequiredField: 'This field is required', locPlaceholder: 'e.g. Taipei, humid climate',
+    lineApiBtn: 'Alert Sync', lineModalTitle: 'Alert Sync Settings (LINE)', lineApiUrlLabel: 'Webhook / API Endpoint URL', lineBotLinkLabel: 'LINE Bot / Family Group Invite Link', saveClose: 'Save & Close', close: 'Close',
+    game_hub_title: 'AI Care & Training Center', game_survival_title: 'Risk Recognition Drill', game_survival_desc: 'Rapid daily scenario allergen training', game_quiz_title: 'Allergy Literacy Check', game_quiz_desc: 'Assess your personalized safety knowledge', back_to_hub: 'Back to Care & Training', new_badge_msg: 'Milestone Unlocked',
+    ai_greeting: 'Hello! I am your AllergenZero AI Allergy Copilot. Ask me anything about ingredient safety, hidden allergens, or daily prevention.', align_barcode: 'Align the barcode within the frame', btn_query: 'Search', drawing: 'Generating visual breakdown...', badge_first_shield: 'Protection Active', badge_survivor: 'Drill Certified', badge_ai_eye: 'Scan Specialist', badge_log_master: 'Tracking Pro', btn_sos: 'Emergency SOS',
+    toast_login_success: 'Signed in successfully!', toast_save_failed: 'Save failed: ', toast_mic_unsupported: 'Speech recognition is not supported on this browser', toast_mic_error: 'Voice input error', toast_sos_triggered: 'Emergency SOS activated. Broadcasting voice alert and sending location!', toast_game_gen_failed: 'Failed to prepare scenarios. Please retry.', toast_camera_error: 'Camera access failed.', toast_img_gen_failed: 'Visual breakdown unavailable, switched to risk radar.', toast_quiz_gen_failed: 'Failed to prepare assessment. Please retry.', toast_log_added: 'Record added!', toast_clean_recorded: 'Care cycle logged!', toast_doc_gen_failed: 'Failed to generate medical card.', toast_hosp_fallback: 'Switched to backup medical directory.', toast_line_sent: 'Alert synced via API!',
+    suspectedLabel: 'Suspected / Unconfirmed Allergens', suspectedPlaceholder: 'e.g., Suspected kiwi sensitivity', quiz_exp: 'Clinical Note:', camera_aim: 'Aim camera at label', camera_passport: 'Scan Label / Menu', camera_barcode: 'Scan Barcode', btn_back_scan: '← Scan Again',
+    game_chat_desc: '24/7 Personalized Allergy Copilot', scan_barcode: 'Scan Barcode', start_analysis: 'Start Screening', generate_breakdown: 'Generate Visual Ingredient Breakdown', breakdown_title: 'Visual Ingredient Analysis', send_to_line: 'Sync Report to LINE', mic_lang_label: 'Voice Language:', mic_lang_default: '(Follow UI)', chat_placeholder: 'Ask your allergy question...', ai_detective_name: 'AllergenZero AI Copilot', download_word: 'Export Report',
+    warning_result: 'Alert! Potential Allergen Detected', safe_result: 'Cleared — No Matched Allergens',
+    f4_history: 'Record History', f4_chart_title: 'Trigger Frequency Chart', f4_generate: 'Generate AI Report', f4_click_analyze: 'Tap above to generate your trend report', f4_analyzing: 'Analyzing...', f4_no_data: 'No records yet',
+    f5_calendar_title: 'Home Allergen Care', f5_days_left: '', f5_days: ' days remaining', f5_overdue: 'Overdue — Cleaning Recommended', f5_chart_title: 'Cleaning Cycle Trend (Target: ', f5_chart_title_end: ' days)', f5_target: 'Target Cycle', f5_need_more_data: 'Add more records to display trend', f5_no_clean_record: 'No care records yet', f5_no_record: 'No records yet',
+    f6_map_title: 'Environmental Risk Map', f6_click_locate: 'Locate & Assess', humid: 'Humidity', aqi: 'AQI',
+    f7_assessment: 'Emergency Triage & Guidance', f7_input_hint: 'Enter exposure and symptoms above for immediate guidance', f7_locate_hospitals: 'Find Nearby Clinics', f7_searching: 'Searching...', f7_click_locate_hospitals: 'Tap above to locate nearby hospitals', f7_map_hint: 'For reference only. In life-threatening emergencies, call local emergency services immediately.',
+    ai_passport: 'AI Ingredient Scan', take_photo: 'Camera Scan', upload_photo: 'Upload Image', barcode_input_placeholder: 'Enter barcode or product name', barcode_search: 'Search', barcode_query: 'Global Product & Barcode Lookup',
+    take_barcode_photo: 'Scan Product Barcode', scanning_barcode: 'Reading barcode & querying global DB...', or_manual_input: 'Or search manually by product name', fallback_radar_title: 'AI Risk Analysis Radar',
+    unknown_allergen: 'Unidentified', perfect_clear: '🎉 100% Accuracy Achieved!', btn_send: 'Send', translating_gps: 'Locating & translating medical card...', drawing_image: 'Generating ingredient layout...', send_line: 'Sync Report to LINE'
+  },
+  'zh-TW': {
+    appTitle: '零敏度｜AllergenZero：全方位過敏原智慧分析系統', login: '登入帳號', register: '註冊帳號', username: '健康帳號 (零敏度 ID)', password: '密碼', submit: '送出', cancel: '取消', logout: '登出', back: '返回', language: 'Language',
+    nav_home: '主頁', sos_action: '立即求救', care_score: '防護指數',
+    sos_confirm_title: '確認啟動緊急求救 (SOS)？', sos_confirm_desc: '確認後將立即播放英文語音求救廣播，並將您的定位與過敏原資訊傳送至 LINE。', sos_confirm_btn: '確認啟動 SOS',
+    dashboardSubtitle: '個人過敏防護監測中', themeSelect: '應用程式主題色', theme_teal: '青檸綠', theme_blue: '海洋藍', theme_rose: '玫瑰粉', theme_purple: '薰衣草紫', theme_amber: '日落橘',
+    regTitle: '建立個人過敏健康檔案', allergies: '已知過敏原', airAllergy: '空氣過敏原', foodAllergy: '食物過敏原', cosmeticAllergy: '化妝品過敏原', none: '無', custom: '自行輸入', dob: '出生年月日', location: '居住地區與生活環境', race: '族群 / 地區', chronic: '慢性病史', atopicDermatitis: '異位性皮膚炎病史', avatarHint: '點擊相機圖示更換大頭貼',
+    dust: '塵蟎', pollen: '花粉', mold: '黴菌', pet: '寵物皮屑', peanut: '花生', milk: '牛奶', egg: '雞蛋', seafood: '海鮮', fragrance: '香料', preservative: '防腐劑', alcohol: '酒精',
+    menu_f2: 'AI 成分快篩', menu_f3: 'AI 顧問與衛教', menu_f4: '症狀追蹤與報告', menu_f5: '居家防蟎管理', menu_f6: '在地環境預警', menu_f7: '緊急醫療支援', menu_profile: '個人檔案與設定', menu_f8: 'AI 專屬防敏顧問',
+    f2_title: 'AI 跨國成分快篩', f2_desc: '拍攝各國餐廳菜單、食品成分表或化妝品標示，AI 自動辨識語言並進行過敏原風險快篩。', takePhoto: '拍照快篩', uploadPhoto: '上傳照片', openCamera: '開啟相機', captureBtn: '拍攝', reselectBtn: '重選 / 重拍', analyzing: 'AI 正在分析成分...',
+    f3_title: '情境風險演練', f3_desc: '透過日常飲食、美妝與環境情境演練，訓練快速辨識潛在過敏原的即時防護直覺。', startQuiz: '開始風險演練', startQuizQA: '開始認知評量', generatingQuiz: 'AI 正在依您的健康檔案建置演練情境...', quizScore: '本次評量分數', btn_safe: '⭕ 安全', btn_danger: '🚨 風險', game_over: '演練完成', combo: '連續正確', score: '分數', play_again: '重新演練', review_mistakes: '風險項目回顧', timeout: '逾時未答',
+    f4_title: '症狀追蹤與報告', addLog: '新增追蹤紀錄', logItem: '接觸項目 (飲食 / 美妝 / 環境)', logSymptoms: '症狀描述', analyzeLog: 'AI 趨勢分析報告',
+    f5_title: '居家防蟎管理', f5_envTitle: '室內微氣候監測', temp: '溫度', humidity: '濕度', warningMite: '⚠️ 提醒：目前溫濕度有利於塵蟎繁殖，建議開啟除濕設備。', warningDry: '⚠️ 提醒：環境濕度偏低，可能誘發皮膚乾癢或異位性皮膚炎不適。', warningMold: '⚠️ 提醒：環境濕度過高，黴菌與塵蟎滋生風險顯著上升。', envSafe: '✅ 目前室內溫濕度處於理想防敏區間。', f5_cleanTitle: '防蟎清潔排程', pillow: '枕套 / 床包', duvet: '被套', pad: '保潔墊', cleanedToday: '記錄今日已清潔',
+    f6_title: '在地環境預警', getLocation: '定位分析', f6_desc: '即時結合所在地的氣象與空氣品質指標，評估個人化過敏風險。',
+    f7_title: '緊急醫療支援', f7_desc: '輸入接觸物品與當下症狀，即時取得初步處置建議、多語就醫卡與附近醫療院所導航。', f7_item_label: '疑似接觸或食用項目', f7_symptoms_label: '目前身體症狀', f7_get_advice: '取得緊急處置建議', f7_map_title: '附近醫院與診所',
+    f7_gen_doc_msg: '生成多語就醫溝通卡 (自動定位翻譯)', f7_doc_card_title: '跨國就醫語音翻譯卡', f7_play_audio: '🔊 播放給醫師聽', f7_stop_audio: '⏹️ 停止播放',
+    errRequired: '請填寫所有必填欄位', errLoginFailed: '帳號或密碼錯誤', saveSuccess: '已儲存變更！', sysConnecting: '系統連線中...', usernameTaken: '此帳號已被註冊', errRequiredField: '此為必填欄位', locPlaceholder: '例如：高雄、潮濕氣候區',
+    lineApiBtn: '警報通知串接', lineModalTitle: '警報通知串接設定 (LINE)', lineApiUrlLabel: '通知 API 網址 (Webhook / GAS)', lineBotLinkLabel: 'LINE Bot / 家人群組邀請連結', saveClose: '儲存並關閉', close: '關閉',
+    game_hub_title: 'AI 顧問與衛教中心', game_survival_title: '情境風險演練', game_survival_desc: '模擬日常情境，強化過敏原即時辨識反應', game_quiz_title: '防敏認知評量', game_quiz_desc: '檢視個人化防敏知識與急救處置觀念', back_to_hub: '返回顧問與衛教中心', new_badge_msg: '達成新防護里程碑',
+    ai_greeting: '您好！我是 AllergenZero AI 專屬防敏顧問，任何關於成分判讀、隱藏過敏原或日常防護的問題，都可以隨時向我諮詢。', align_barcode: '請將條碼對準掃描框內', btn_query: '查詢', drawing: '正在生成視覺化成分圖...', badge_first_shield: '基礎防護啟用', badge_survivor: '風險演練認證', badge_ai_eye: '成分快篩專家', badge_log_master: '長期追蹤認證', btn_sos: 'SOS 緊急求救',
+    toast_login_success: '登入成功！', toast_save_failed: '儲存失敗: ', toast_mic_unsupported: '此瀏覽器不支援語音輸入', toast_mic_error: '語音辨識發生錯誤', toast_sos_triggered: '已啟動緊急求救，正在播放語音廣播並傳送定位！', toast_game_gen_failed: '建置演練情境失敗，請重試', toast_camera_error: '相機存取失敗，請確認權限或改用上傳照片', toast_img_gen_failed: '視覺成分圖生成逾時，已切換至風險雷達圖。', toast_quiz_gen_failed: '建置評量失敗，請重試', toast_log_added: '已新增追蹤紀錄！', toast_clean_recorded: '已記錄本次防蟎清潔！', toast_doc_gen_failed: '無法生成就醫翻譯卡', toast_hosp_fallback: '網路受限，已切換至備援醫療院所清單', toast_line_sent: '報告已透過警報通知 API 傳送！',
+    suspectedLabel: '疑似 / 待確認過敏原', suspectedPlaceholder: '例如：疑似對奇異果敏感', quiz_exp: '專業解析：', camera_aim: '請將鏡頭對準成分標示', camera_passport: '拍攝菜單 / 成分表', camera_barcode: '掃描條碼', btn_back_scan: '← 重新掃描',
+    game_chat_desc: '24 小時個人化過敏防護諮詢', scan_barcode: '掃描條碼', start_analysis: '開始快篩', generate_breakdown: '生成視覺化成分分解圖', breakdown_title: '視覺化成分分析', send_to_line: '同步報告至 LINE', mic_lang_label: '語音輸入語系：', mic_lang_default: '(跟隨介面)', chat_placeholder: '輸入您想諮詢的過敏防護問題...', ai_detective_name: 'AllergenZero AI 防敏顧問', download_word: '匯出報告',
+    warning_result: '警示！檢出潛在風險成分', safe_result: '安全通過 — 未檢出您的過敏原',
+    f4_history: '追蹤紀錄歷史', f4_chart_title: '觸發項目頻率統計', f4_generate: '產出 AI 分析報告', f4_click_analyze: '點擊上方按鈕產出個人趨勢報告', f4_analyzing: '分析中...', f4_no_data: '目前尚無追蹤資料',
+    f5_calendar_title: '居家防蟎管理', f5_days_left: '距離下次清潔尚餘 ', f5_days: ' 天', f5_overdue: '已逾建議週期，建議儘速清潔！', f5_chart_title: '清潔間隔趨勢 (建議週期：', f5_chart_title_end: ' 天)', f5_target: '建議週期', f5_need_more_data: '累積更多清潔紀錄即可顯示趨勢圖', f5_no_clean_record: '尚無清潔紀錄', f5_no_record: '尚無紀錄',
+    f6_map_title: '在地環境風險地圖', f6_click_locate: '定位並評估', humid: '濕度', aqi: '空氣品質',
+    f7_assessment: '緊急評估與處置建議', f7_input_hint: '請輸入上方資訊以即時取得緊急處置建議', f7_locate_hospitals: '搜尋鄰近院所', f7_searching: '搜尋中...', f7_click_locate_hospitals: '點擊上方按鈕定位鄰近醫院與診所', f7_map_hint: '地圖與建議僅供緊急參考，若出現呼吸困難等嚴重症狀請立即撥打當地緊急救護電話。',
+    ai_passport: 'AI 成分快篩', take_photo: '拍照快篩', upload_photo: '上傳照片', barcode_input_placeholder: '輸入國際條碼或產品名稱', barcode_search: '查詢', barcode_query: '全球產品庫與條碼查詢',
+    take_barcode_photo: '開啟相機掃描條碼', scanning_barcode: '正在解析條碼並連線全球資料庫...', or_manual_input: '或手動輸入產品名稱快篩', fallback_radar_title: 'AI 成分風險雷達圖',
+    unknown_allergen: '未識別項目', perfect_clear: '🎉 正確率 100%！防護判斷非常精準！', btn_send: '傳送', translating_gps: 'AI 正在定位並翻譯就醫溝通卡...', drawing_image: '正在繪製成分視覺圖...', send_line: '同步報告至 LINE'
+  },
+  'zh-CN': {
+    appTitle: '零敏度｜AllergenZero：全方位过敏原智慧分析系统', login: '登录账号', register: '注册账号', username: '健康账号 (零敏度 ID)', password: '密码', submit: '提交', cancel: '取消', logout: '退出', back: '返回', language: 'Language',
+    nav_home: '主页', sos_action: '立即求救', care_score: '防护指数',
+    sos_confirm_title: '确认启动紧急求救 (SOS)？', sos_confirm_desc: '确认后将立即播放语音求救广播，并将您的定位与过敏原资讯传送至 LINE。', sos_confirm_btn: '确认启动 SOS',
+    dashboardSubtitle: '个人过敏防护监测中', themeSelect: '应用程序主题色', theme_teal: '青柠绿', theme_blue: '海洋蓝', theme_rose: '玫瑰粉', theme_purple: '薰衣草紫', theme_amber: '日落橘',
+    regTitle: '建立个人过敏健康档案', allergies: '已知过敏原', airAllergy: '空气过敏原', foodAllergy: '食物过敏原', cosmeticAllergy: '化妆品过敏原', none: '无', custom: '自行输入', dob: '出生年月日', location: '居住地区与生活环境', race: '族群 / 地区', chronic: '慢性病史', atopicDermatitis: '特应性皮炎病史', avatarHint: '点击相机图标更换头像',
+    dust: '尘螨', pollen: '花粉', mold: '霉菌', pet: '宠物皮屑', peanut: '花生', milk: '牛奶', egg: '鸡蛋', seafood: '海鲜', fragrance: '香料', preservative: '防腐剂', alcohol: '酒精',
+    menu_f2: 'AI 成分快筛', menu_f3: 'AI 顾问与卫教', menu_f4: '症状追踪与报告', menu_f5: '居家防螨管理', menu_f6: '在地环境预警', menu_f7: '紧急医疗支援', menu_profile: '个人档案与设定', menu_f8: 'AI 专属防敏顾问',
+    f2_title: 'AI 跨国成分快筛', f2_desc: '拍摄各国菜单、食品成分表或化妆品标示，AI 自动识别语言并进行过敏原风险快筛。', takePhoto: '拍照快筛', uploadPhoto: '上传照片', openCamera: '开启相机', captureBtn: '拍摄', reselectBtn: '重选 / 重拍', analyzing: 'AI 正在分析成分...',
+    f3_title: '情境风险演练', f3_desc: '通过日常饮食、美妆与环境情境演练，强化快速识别潜在过敏原的即时防护直觉。', startQuiz: '开始风险演练', startQuizQA: '开始认知评量', generatingQuiz: 'AI 正在依您的健康档案建置演练情境...', quizScore: '本次评量分数', btn_safe: '⭕ 安全', btn_danger: '🚨 风险', game_over: '演练完成', combo: '连续正确', score: '分数', play_again: '重新演练', review_mistakes: '风险项目回顾', timeout: '超时未答',
+    f4_title: '症状追踪与报告', addLog: '新增追踪纪录', logItem: '接触项目 (饮食 / 美妆 / 环境)', logSymptoms: '症状描述', analyzeLog: 'AI 趋势分析报告',
+    f5_title: '居家防螨管理', f5_envTitle: '室内微气候监测', temp: '温度', humidity: '湿度', warningMite: '⚠️ 提醒：目前温湿度有利于尘螨繁殖，建议开启除湿设备。', warningDry: '⚠️ 提醒：环境湿度偏低，可能诱发皮肤干痒或特应性皮炎不适。', warningMold: '⚠️ 提醒：环境湿度过高，霉菌与尘螨滋生风险显著上升。', envSafe: '✅ 目前室内温湿度处于理想防敏区间。', f5_cleanTitle: '防螨清洁排程', pillow: '枕套 / 床包', duvet: '被套', pad: '保洁垫', cleanedToday: '记录今日已清洁',
+    f6_title: '在地环境预警', getLocation: '定位分析', f6_desc: '即时结合所在地的气象与空气质量指标，评估个人化过敏风险。',
+    f7_title: '紧急医疗支援', f7_desc: '输入接触物品与当下症状，即时取得初步处置建议、多语就医卡与附近医疗院所导航。', f7_item_label: '疑似接触或食用项目', f7_symptoms_label: '目前身体症状', f7_get_advice: '取得紧急处置建议', f7_map_title: '附近医院与诊所',
+    f7_gen_doc_msg: '生成多语就医沟通卡 (自动定位翻译)', f7_doc_card_title: '跨国就医语音翻译卡', f7_play_audio: '🔊 播放给医生听', f7_stop_audio: '⏹️ 停止播放',
+    errRequired: '请填写所有必填字段', errLoginFailed: '账号或密码错误', saveSuccess: '已保存变更！', sysConnecting: '系统连线中...', usernameTaken: '此账号已被注册', errRequiredField: '此为必填字段', locPlaceholder: '例如：北京、干燥气候区',
+    lineApiBtn: '警报通知串接', lineModalTitle: '警报通知串接设定 (LINE)', lineApiUrlLabel: '通知 API 网址 (Webhook / GAS)', lineBotLinkLabel: 'LINE Bot / 家人群组邀请链接', saveClose: '保存并关闭', close: '关闭',
+    game_hub_title: 'AI 顾问与卫教中心', game_survival_title: '情境风险演练', game_survival_desc: '模拟日常情境，强化过敏原即时识别反应', game_quiz_title: '防敏认知评量', game_quiz_desc: '检视个人化防敏知识与急救处置观念', back_to_hub: '返回顾问与卫教中心', new_badge_msg: '达成新防护里程碑',
+    ai_greeting: '您好！我是 AllergenZero AI 专属防敏顾问，任何关于成分判读、隐藏过敏原或日常防护的问题，都可以随时向我咨询。', align_barcode: '请将条码对准扫描框内', btn_query: '查询', drawing: '正在生成视觉化成分图...', badge_first_shield: '基础防护启用', badge_survivor: '风险演练认证', badge_ai_eye: '成分快筛专家', badge_log_master: '长期追踪认证', btn_sos: 'SOS 紧急求救',
+    toast_login_success: '登录成功！', toast_save_failed: '保存失败: ', toast_mic_unsupported: '此浏览器不支持语音输入', toast_mic_error: '语音识别发生错误', toast_sos_triggered: '已启动紧急求救，正在播放语音广播并传送定位！', toast_game_gen_failed: '建置演练情境失败，请重试', toast_camera_error: '相机访问失败，请确认权限或改用上传照片', toast_img_gen_failed: '视觉成分图生成超时，已切换至风险雷达图。', toast_quiz_gen_failed: '建置评量失败，请重试', toast_log_added: '已新增追踪纪录！', toast_clean_recorded: '已记录本次防螨清洁！', toast_doc_gen_failed: '无法生成就医翻译卡', toast_hosp_fallback: '网络受限，已切换至备援医疗院所清单', toast_line_sent: '报告已透过警报通知 API 传送！',
+    suspectedLabel: '疑似 / 待确认过敏原', suspectedPlaceholder: '例如：疑似对猕猴桃敏感', quiz_exp: '专业解析：', camera_aim: '请将镜头对准成分标示', camera_passport: '拍摄菜单 / 成分表', camera_barcode: '扫描条码', btn_back_scan: '← 重新扫描',
+    game_chat_desc: '24 小时个人化过敏防护咨询', scan_barcode: '扫描条码', start_analysis: '开始快筛', generate_breakdown: '生成视觉化成分分解图', breakdown_title: '视觉化成分分析', send_to_line: '同步报告至 LINE', mic_lang_label: '语音输入语系：', mic_lang_default: '(跟随介面)', chat_placeholder: '输入您想咨询的过敏防护问题...', ai_detective_name: 'AllergenZero AI 防敏顾问', download_word: '导出报告',
+    warning_result: '警示！检出潜在风险成分', safe_result: '安全通过 — 未检出您的过敏原',
+    f4_history: '追踪纪录历史', f4_chart_title: '触发项目频率统计', f4_generate: '产出 AI 分析报告', f4_click_analyze: '点击上方按钮产出个人趋势报告', f4_analyzing: '分析中...', f4_no_data: '目前尚无追踪资料',
+    f5_calendar_title: '居家防螨管理', f5_days_left: '距离下次清洁尚余 ', f5_days: ' 天', f5_overdue: '已逾建议周期，建议尽速清洁！', f5_chart_title: '清洁间隔趋势 (建议周期：', f5_chart_title_end: ' 天)', f5_target: '建议周期', f5_need_more_data: '累积更多清洁纪录即可显示趋势图', f5_no_clean_record: '尚无清洁纪录', f5_no_record: '尚无纪录',
+    f6_map_title: '在地环境风险地图', f6_click_locate: '定位并评估', humid: '湿度', aqi: '空气质量',
+    f7_assessment: '紧急评估与处置建议', f7_input_hint: '请输入上方资讯以即时取得紧急处置建议', f7_locate_hospitals: '搜索邻近院所', f7_searching: '搜索中...', f7_click_locate_hospitals: '点击上方按钮定位邻近医院与诊所', f7_map_hint: '地图与建议仅供紧急参考，若出现呼吸困难等严重症状请立即拨打当地紧急救护电话。',
+    ai_passport: 'AI 成分快筛', take_photo: '拍照快筛', upload_photo: '上传照片', barcode_input_placeholder: '输入国际条码或产品名称', barcode_search: '查询', barcode_query: '全球产品库与条码查询',
+    take_barcode_photo: '开启相机扫描条码', scanning_barcode: '正在解析条码并连线全球数据库...', or_manual_input: '或手动输入产品名称快筛', fallback_radar_title: 'AI 成分风险雷达图',
+    unknown_allergen: '未识别项目', perfect_clear: '🎉 正确率 100%！防护判断非常精准！', btn_send: '发送', translating_gps: 'AI 正在定位并翻译就医沟通卡...', drawing_image: '正在绘制成分视觉图...', send_line: '同步报告至 LINE'
+  },
+  'ja-JP': {
+    appTitle: 'AllergenZero：全方位アレルゲンAI分析システム', login: 'ログイン', register: '登録', username: 'ヘルスID', password: 'パスワード', submit: '送信', cancel: 'キャンセル', logout: 'ログアウト', back: '戻る', language: '言語',
+    nav_home: 'ホーム', sos_action: 'SOS発信', care_score: '防護指数',
+    sos_confirm_title: '緊急SOSを発信しますか？', sos_confirm_desc: '音声アラートを再生し、現在地とアレルゲン情報をLINEに送信します。', sos_confirm_btn: 'SOSを発信する',
+    dashboardSubtitle: 'パーソナル・アレルゲン防護モニタリング中',
+    regTitle: 'アレルギー健康プロファイル作成', allergies: '既知のアレルゲン', none: 'なし', custom: 'カスタム', dob: '生年月日', location: '居住地域', race: '地域 / 属性', chronic: '慢性疾患', atopicDermatitis: 'アトピー性皮膚炎',
+    menu_f2: 'AI 成分クイックスキャン', menu_f3: 'AI 相談＆トレーニング', menu_f4: '症状追跡＆レポート', menu_f5: '住環境ダニ対策管理', menu_f6: '地域環境リスク予報', menu_f7: '緊急医療サポート', menu_profile: '健康プロファイル設定', menu_f8: 'AI 防敏アドバイザー',
+    f2_title: 'AI グローバル成分スキャン', takePhoto: '撮影して解析', uploadPhoto: '画像をアップロード', analyzing: 'AIが解析中...',
+    f3_title: 'リスク認識トレーニング', btn_safe: '⭕ 安全', btn_danger: '🚨 リスク',
+    btn_sos: 'SOS 緊急', warning_result: '警告！リスク成分を検出', safe_result: '安全確認済み', unknown_allergen: '不明', btn_send: '送信'
+  },
+  'ko-KR': {
+    appTitle: 'AllergenZero: 전방위 알레르겐 AI 분석 시스템', login: '로그인', register: '등록', username: '헬스 ID', password: '비밀번호', submit: '제출', cancel: '취소', logout: '로그아웃', back: '뒤로', language: '언어',
+    nav_home: '홈', sos_action: '긴급 호출', care_score: '안전 지수',
+    sos_confirm_title: '긴급 SOS를 발신하시겠습니까?', sos_confirm_desc: '음성 경보를 재생하고 현재 위치와 알레르기 정보를 LINE으로 전송합니다.', sos_confirm_btn: 'SOS 발신 확인',
+    dashboardSubtitle: '맞춤형 알레르기 보호 모니터링 활성',
+    regTitle: '알레르기 건강 프로필 생성', allergies: '알려진 알레르겐', none: '없음', custom: '사용자 정의', dob: '생년월일', location: '거주 지역', race: '지역 / 인종', chronic: '만성 질환', atopicDermatitis: '아토피 피부염',
+    menu_f2: 'AI 성분 빠른 스캔', menu_f3: 'AI 상담 및 교육', menu_f4: '증상 추적 및 리포트', menu_f5: '실내 진드기 케어', menu_f6: '지역 환경 위험 예보', menu_f7: '응급 의료 지원', menu_profile: '건강 프로필 및 설정', menu_f8: 'AI 알레르기 어드바이저',
+    f2_title: 'AI 글로벌 성분 스캔', takePhoto: '촬영 스캔', uploadPhoto: '사진 업로드', analyzing: 'AI 분석 중...',
+    f3_title: '위험 인지 훈련', btn_safe: '⭕ 안전', btn_danger: '🚨 위험',
+    btn_sos: 'SOS 긴급', warning_result: '경고! 위험 성분 감지', safe_result: '안전 확인됨', unknown_allergen: '알 수 없음', btn_send: '전송'
+  },
+  'es-ES': {
+    appTitle: 'AllergenZero: Sistema Inteligente de Análisis de Alérgenos', login: 'Iniciar sesión', register: 'Registrarse', username: 'ID de Salud', password: 'Contraseña', submit: 'Enviar', cancel: 'Cancelar', logout: 'Cerrar sesión', back: 'Volver', language: 'Idioma',
+    nav_home: 'Inicio', sos_action: 'Activar SOS', care_score: 'Índice de Seguridad',
+    sos_confirm_title: '¿Confirmar SOS de emergencia?', sos_confirm_desc: 'Se emitirá una alerta de voz y se enviará su ubicación GPS y perfil de alergias a LINE.', sos_confirm_btn: 'Sí, activar SOS',
+    dashboardSubtitle: 'Protección personal contra alérgenos activa',
+    regTitle: 'Crear Perfil de Salud y Alergias', allergies: 'Alergias Conocidas', none: 'Ninguno', custom: 'Personalizado', dob: 'Fecha de Nacimiento', location: 'Área de Vivienda', race: 'Región / Etnia', chronic: 'Condiciones Crónicas', atopicDermatitis: 'Dermatitis Atópica',
+    menu_f2: 'Escaneo AI de Ingredientes', menu_f3: 'Asesoría y Formación AI', menu_f4: 'Registro de Síntomas', menu_f5: 'Control de Alérgenos en Casa', menu_f6: 'Pronóstico Ambiental Local', menu_f7: 'Atención de Emergencia', menu_profile: 'Perfil de Salud y Ajustes', menu_f8: 'Copiloto AI de Alergias',
+    f2_title: 'Escaneo Global AI', takePhoto: 'Escanear Foto', uploadPhoto: 'Subir Foto', analyzing: 'Analizando con IA...',
+    f3_title: 'Práctica de Detección de Riesgos', btn_safe: '⭕ Seguro', btn_danger: '🚨 Riesgo',
+    btn_sos: 'SOS Emergencia', warning_result: '¡Alerta! Alérgeno detectado', safe_result: 'Seguro — Sin alérgenos detectados', unknown_allergen: 'Desconocido', btn_send: 'Enviar'
+  }
+};
+
+// 🌐 補齊醫療識別卡表單、主頁按鈕、成分分析面板與症狀輸入提示的多語系翻譯
+Object.assign(arSubtitles, {
+  med_id_section: 'معلومات بطاقة الهوية الطبية (اختياري)',
+  blood_type: 'فصيلة الدم',
+  emergency_med: 'أدوية الطوارئ',
+  emergency_contact_name: 'جهة اتصال الطوارئ',
+  emergency_contact_phone: 'رقم هاتف الطوارئ',
+  medical_id: 'الهوية الطبية',
+  inbox: 'الإشعارات'
+});
+
+const extraI18n = {
+  'en-US': {
+    med_id_section: 'Medical ID Emergency Info (Optional)',
+    blood_type: 'Blood Type',
+    emergency_med: 'Emergency Meds (Enter None if N/A)',
+    emergency_med_ph: 'e.g. EpiPen, Antihistamine, or None',
+    emergency_contact_name: 'Emergency Contact Name',
+    emergency_contact_name_ph: 'e.g. Mom / Family Member',
+    emergency_contact_phone: 'Emergency Contact Phone',
+    emergency_contact_phone_ph: 'e.g. +886-912-345-678',
+    medical_id: 'Medical ID',
+    inbox: 'Inbox',
+    allergen_tags_label: 'Allergens:',
+    open_med_id_tip: 'Tap to open Medical ID Card',
+    f2_panel_title: 'AI Ingredient Analysis Panel',
+    f2_detected_ing: 'Detected Ingredients',
+    f4_item_ph: 'e.g., Seafood, Peanut cookies',
+    f4_symptom_ph: 'e.g., Skin rash, Itching'
+  },
+  'zh-TW': {
+    med_id_section: '數位醫療識別卡資訊（選填）',
+    blood_type: '血型',
+    emergency_med: '隨身急救藥物（如果沒有就填無）',
+    emergency_med_ph: '例如：腎上腺素筆 (EpiPen)、抗組織胺，沒有請填「無」',
+    emergency_contact_name: '緊急聯絡人',
+    emergency_contact_name_ph: '例如：媽媽 / 家人姓名',
+    emergency_contact_phone: '聯絡電話',
+    emergency_contact_phone_ph: '例如：0912-345-678',
+    medical_id: '醫療識別卡',
+    inbox: '信箱',
+    allergen_tags_label: '過敏原：',
+    open_med_id_tip: '點擊開啟數位醫療識別卡',
+    f2_panel_title: 'AI 成分分析面板',
+    f2_detected_ing: '檢出成分清單',
+    f4_item_ph: '例如：海鮮、花生醬餅乾',
+    f4_symptom_ph: '例如：皮膚起疹、發癢'
+  },
+  'zh-CN': {
+    med_id_section: '数字医疗识别卡信息（选填）',
+    blood_type: '血型',
+    emergency_med: '随身急救药物（如果没有就填无）',
+    emergency_med_ph: '例如：肾上腺素笔 (EpiPen)、抗组胺药，没有请填“无”',
+    emergency_contact_name: '紧急联系人',
+    emergency_contact_name_ph: '例如：妈妈 / 家人姓名',
+    emergency_contact_phone: '联系电话',
+    emergency_contact_phone_ph: '例如：138-0000-0000',
+    medical_id: '医疗识别卡',
+    inbox: '信箱',
+    allergen_tags_label: '过敏原：',
+    open_med_id_tip: '点击打开数字医疗识别卡',
+    f2_panel_title: 'AI 成分分析面板',
+    f2_detected_ing: '检出成分清单',
+    f4_item_ph: '例如：海鲜、花生酱饼干',
+    f4_symptom_ph: '例如：皮肤起疹、发痒'
+  },
+  'ja-JP': {
+    med_id_section: 'メディカルID 緊急情報（任意）',
+    blood_type: '血液型',
+    emergency_med: '携帯救急薬（ない場合は「なし」と入力）',
+    emergency_med_ph: '例：エピペン、抗ヒスタミン薬、なし',
+    emergency_contact_name: '緊急連絡先（氏名）',
+    emergency_contact_name_ph: '例：母 / 家族',
+    emergency_contact_phone: '緊急連絡先（電話番号）',
+    emergency_contact_phone_ph: '例：090-1234-5678',
+    medical_id: '医療IDカード',
+    inbox: '受信箱',
+    allergen_tags_label: 'アレルゲン：',
+    open_med_id_tip: 'タップして医療IDカードを開く',
+    f2_panel_title: 'AI 成分分析パネル',
+    f2_detected_ing: '検出された成分',
+    f4_item_ph: '例：シーフード、ピーナッツ',
+    f4_symptom_ph: '例：発疹、かゆみ'
+  },
+  'ko-KR': {
+    med_id_section: '의료 ID 응급 정보 (선택 사항)',
+    blood_type: '혈액형',
+    emergency_med: '휴대용 응급 약물 (없으면 없음 입력)',
+    emergency_med_ph: '예: 에피펜, 항히스타민제 또는 없음',
+    emergency_contact_name: '비상 연락처 이름',
+    emergency_contact_name_ph: '예: 어머니 / 가족',
+    emergency_contact_phone: '비상 연락처 전화번호',
+    emergency_contact_phone_ph: '예: 010-1234-5678',
+    medical_id: '의료 ID 카드',
+    inbox: '알림함',
+    allergen_tags_label: '알레르겐:',
+    open_med_id_tip: '탭하여 의료 ID 카드 열기',
+    f2_panel_title: 'AI 성분 분석 패널',
+    f2_detected_ing: '검출된 성분',
+    f4_item_ph: '예: 해산물, 땅콩',
+    f4_symptom_ph: '예: 피부 발진, 가려움'
+  },
+  'es-ES': {
+    med_id_section: 'Información Médica de Emergencia (Opcional)',
+    blood_type: 'Tipo de Sangre',
+    emergency_med: 'Medicación de Emergencia (Escriba Ninguno si no aplica)',
+    emergency_med_ph: 'ej. EpiPen, Antihistamínico o Ninguno',
+    emergency_contact_name: 'Contacto de Emergencia',
+    emergency_contact_name_ph: 'ej. Madre / Familiar',
+    emergency_contact_phone: 'Teléfono de Emergencia',
+    emergency_contact_phone_ph: 'ej. +34 600 000 000',
+    medical_id: 'ID Médico',
+    inbox: 'Buzón',
+    allergen_tags_label: 'Alérgenos:',
+    open_med_id_tip: 'Toca para abrir la tarjeta médica',
+    f2_panel_title: 'Panel de Análisis de Ingredientes IA',
+    f2_detected_ing: 'Ingredientes Detectados',
+    f4_item_ph: 'ej. Mariscos, Cacahuetes',
+    f4_symptom_ph: 'ej. Erupción cutánea, Picazón'
+  }
+};
+Object.keys(extraI18n).forEach((k) => {
+  if (i18n[k]) Object.assign(i18n[k], extraI18n[k]);
+});
+
+const AppContext = createContext();
+const useAppContext = () => useContext(AppContext);
+
+/* 🇸🇦 英文模式專屬：自動在標題下方顯示阿拉伯文副標 */
+const ArSub = ({ k, className = "text-xs font-normal opacity-80 mt-0.5 block leading-snug" }) => {
+  const { lang } = useAppContext();
+  if (lang !== 'en-US') return null;
+  const text = arSubtitles[k];
+  if (!text) return null;
+  return <span dir="rtl" className={className}>{text}</span>;
+};
+
+const CheckboxGroup = ({ title, category, options, formData, handleCheck, setFormData, t, tColor }) => (
+  <div className="mb-4 bg-slate-50/80 p-4 rounded-2xl border border-slate-200/70">
+    <label className={`block text-sm font-bold ${tColor.textDark} mb-2.5`}>
+      {title}
+      <ArSub k={category} className="text-xs font-normal text-slate-400 mt-0.5 block text-left" />
+    </label>
+    <div className="flex flex-wrap gap-2">
+      {options.map(opt => (
+        <label key={opt.val} className="flex items-center gap-1.5 bg-white px-3 py-1.5 border border-slate-200 rounded-xl shadow-sm cursor-pointer hover:border-slate-300 transition">
+          <input type="checkbox" checked={formData[category].includes(opt.val)} onChange={() => handleCheck(category, opt.val)} className={`${tColor.text} ${tColor.ring} focus:ring-2 rounded outline-none cursor-pointer`} />
+          <span className="text-sm text-slate-700 cursor-pointer">{opt.label}</span>
+        </label>
+      ))}
+    </div>
+    <div className="mt-2.5">
+       <input type="text" placeholder={t('custom') + "..."} value={formData[`custom${category.charAt(0).toUpperCase() + category.slice(1)}`] || ''} onChange={e => setFormData(prev => ({...prev, [`custom${category.charAt(0).toUpperCase() + category.slice(1)}`]: e.target.value}))} className={`w-full text-sm bg-white border border-slate-200 p-2.5 rounded-xl focus:outline-none ${tColor.ring} focus:ring-2`} />
+    </div>
+  </div>
+);
+
+const LineSettingsModal = () => {
+  const { showLineSettings, setShowLineSettings, lineApiUrl, setLineApiUrl, lineBotLink, setLineBotLink, baseUser, profile, setProfile, t, showToast } = useAppContext();
+  if (!showLineSettings) return null;
+
+  const handleSaveLineSettings = async () => {
+    if (!baseUser || !profile) return;
+    try {
+      const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'profiles', profile.username);
+      await setDoc(docRef, { lineApiUrl, lineBotLink }, { merge: true });
+      setProfile({ ...profile, lineApiUrl, lineBotLink });
+      showToast(t('saveSuccess'));
+      setShowLineSettings(false);
+    } catch (e) {
+      showToast(t('toast_save_failed') + (e.message || "Unknown error"), 'error');
+    }
+  };
+
+  const qrCodeUrl = lineBotLink ? `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(lineBotLink)}` : '';
+  return (
+    <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4 transition-opacity">
+      <div className="bg-white rounded-3xl w-full max-w-md p-6 shadow-2xl border border-slate-100 relative animate-[fadeIn_0.3s_ease-out]">
+        <button onClick={() => setShowLineSettings(false)} className="absolute top-4 right-4 text-slate-400 hover:bg-slate-100 hover:text-slate-700 rounded-full w-8 h-8 flex items-center justify-center transition">✕</button>
+        <div className="mb-5">
+          <h3 className="text-xl font-bold text-slate-900 flex items-center gap-2"><span className="text-[#06C755]">LINE</span> {t('lineModalTitle')}</h3>
+          <ArSub k="lineModalTitle" className="text-xs text-slate-400 font-normal mt-0.5 block text-left" />
+        </div>
+        <div className="space-y-4">
+          <div>
+            <label className="block text-sm font-bold text-slate-700 mb-1.5">{t('lineApiUrlLabel')}</label>
+            <input type="text" placeholder="https://script.google.com/macros/s/..." value={lineApiUrl} onChange={e => setLineApiUrl(e.target.value)} className="w-full border border-slate-200 bg-slate-50/70 p-2.5 rounded-xl focus:bg-white focus:ring-2 focus:ring-[#06C755] outline-none transition" />
+          </div>
+          <div>
+            <label className="block text-sm font-bold text-slate-700 mb-1.5">{t('lineBotLinkLabel')}</label>
+            <input type="text" placeholder="https://lin.ee/..." value={lineBotLink} onChange={e => setLineBotLink(e.target.value)} className="w-full border border-slate-200 bg-slate-50/70 p-2.5 rounded-xl focus:bg-white focus:ring-2 focus:ring-[#06C755] outline-none transition" />
+          </div>
+          {qrCodeUrl && (
+            <div className="mt-4 p-4 bg-slate-50 rounded-2xl flex flex-col items-center border border-slate-200/80">
+              <span className="text-sm font-bold text-slate-600 mb-2">Scan to invite Bot</span>
+              <img src={qrCodeUrl} alt="LINE Bot QR Code" className="w-32 h-32 border bg-white p-2 rounded-xl shadow-sm" />
+            </div>
+          )}
+          <button onClick={handleSaveLineSettings} className="w-full mt-4 bg-[#06C755] hover:bg-[#05b34c] text-white font-bold py-3 rounded-xl shadow-md transition">{t('saveClose')}</button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const MicButton = ({ onResult, overrideLang = null }) => {
+  const [localListening, setLocalListening] = useState(false);
+  const [recognitionInstance, setRecognitionInstance] = useState(null);
+  const { lang, showToast, t } = useAppContext();
+
+  const toggleListen = (e) => {
+    e.preventDefault(); 
+    if (localListening && recognitionInstance) {
+      recognitionInstance.stop();
+      return;
+    }
+    
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) { 
+      showToast(t('toast_mic_unsupported'), "error"); 
+      return; 
+    }
+    
+    const recognition = new SpeechRecognition();
+    let recLang = overrideLang || lang;
+    if (recLang === 'zh-TW' || recLang === 'zh-CN') recLang = 'cmn-Hant-TW'; 
+    
+    recognition.lang = recLang; 
+    recognition.interimResults = false; 
+    recognition.maxAlternatives = 1;
+    
+    recognition.onstart = () => { setLocalListening(true); setRecognitionInstance(recognition); };
+    recognition.onresult = (event) => { onResult(event.results[0][0].transcript); };
+    recognition.onerror = (event) => { 
+      setLocalListening(false); setRecognitionInstance(null);
+      if (event.error !== 'no-speech' && event.error !== 'aborted') showToast(t('toast_mic_error'), "error"); 
+    };
+    recognition.onend = () => { setLocalListening(false); setRecognitionInstance(null); };
+    
+    recognition.start();
+  };
+
+  return (
+    <button type="button" onClick={toggleListen} className={`p-3 rounded-xl transition shadow-sm flex items-center justify-center shrink-0 ${localListening ? 'bg-rose-500 text-white animate-pulse shadow-[0_0_15px_rgba(244,63,94,0.5)]' : 'bg-slate-100 text-slate-600 hover:bg-slate-200 border border-slate-200'}`} title="Voice Input">
+      {localListening ? '🔴' : '🎤'}
+    </button>
+  );
+};
+
+/* 🏥 方案 2：極簡智慧醫療風頂部導覽列（支援淺色／深色模式切換） */
+const TopBar = ({ showBack = true }) => {
+  const { view, setView, appUser, setShowLineSettings, lang, setLang, handleLogout, t, tColor, darkMode, toggleDarkMode } = useAppContext();
+  const modeTip = lang.startsWith('zh')
+    ? (darkMode ? '切換至淺色模式' : '切換至深色模式')
+    : (darkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode');
+
+  return (
+    <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-[0_4px_16px_rgba(15,23,42,0.05)] transition-colors duration-300">
+      <div className="max-w-6xl mx-auto flex justify-between items-center gap-3 px-4 sm:px-6 py-4 sm:py-5">
+        <div className="flex items-center gap-3 min-w-0">
+          {showBack && view !== 'home' && view !== 'dashboard' && (
+            <button onClick={() => setView('dashboard')} className="p-2.5 sm:p-3 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-2xl transition shrink-0">
+              <ChevronLeft size={24} />
+            </button>
+          )}
+          <div className={`w-11 h-11 sm:w-12 sm:h-12 rounded-2xl ${tColor.lightBg} ${tColor.text} flex items-center justify-center shrink-0 border ${tColor.borderSoft} shadow-sm`}>
+            <ShieldCheck size={26} />
+          </div>
+          <div className="min-w-0">
+            <h1 className="text-base sm:text-lg md:text-xl font-extrabold text-slate-900 tracking-tight leading-snug break-words">{t('appTitle')}</h1>
+            <ArSub k="appTitle" className="text-xs sm:text-sm font-medium text-slate-500 leading-tight mt-0.5 block text-left" />
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+          {appUser && (
+            <button
+              onClick={() => setShowLineSettings(true)}
+              title="LINE API"
+              className="bg-[#06C755] hover:bg-[#05b34c] active:scale-95 text-white text-sm sm:text-base px-3.5 sm:px-4 py-2.5 rounded-2xl shadow-sm font-bold flex items-center gap-1.5 transition whitespace-nowrap"
+            >
+              ⚙️ <span className="hidden md:inline">{t('lineApiBtn')}</span>
+              <span className="md:hidden">LINE</span>
+            </button>
+          )}
+
+          {/* ☀️ / 🌙 淺色與深色模式切換按鈕 */}
+          <button
+            type="button"
+            onClick={toggleDarkMode}
+            title={modeTip}
+            aria-label={modeTip}
+            className={`p-2.5 sm:p-3 rounded-2xl border transition active:scale-95 shadow-sm flex items-center justify-center shrink-0 ${
+              darkMode
+                ? 'bg-slate-800 hover:bg-slate-700 text-amber-300 border-slate-700'
+                : 'bg-slate-100 hover:bg-slate-200 text-slate-700 border-slate-200'
+            }`}
+          >
+            {darkMode ? <Sun size={20} /> : <Moon size={20} />}
+          </button>
+
+          <select
+            value={lang}
+            onChange={(e) => setLang(e.target.value)}
+            className="bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 rounded-2xl px-3.5 sm:px-4 py-2.5 text-sm sm:text-base font-bold outline-none cursor-pointer transition shadow-sm"
+          >
+            <option value="zh-TW">繁體中文</option>
+            <option value="en-US">English</option>
+            <option value="zh-CN">简体中文</option>
+            <option value="ja-JP">日本語</option>
+            <option value="ko-KR">한국어</option>
+            <option value="es-ES">Español</option>
+          </select>
+
+          {appUser && (
+            <button
+              onClick={handleLogout}
+              className="text-sm sm:text-base font-bold text-slate-700 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 border border-slate-200 px-3.5 sm:px-4 py-2.5 rounded-2xl transition active:scale-95 shadow-sm whitespace-nowrap"
+            >
+              {t('logout')}
+            </button>
+          )}
+        </div>
+      </div>
+    </header>
+  );
+};
+
+/* 🏥 固定於頁面最下方的長方形導覽列（整合正方形齒輪設定按鈕） */
+/* 🚨 防誤觸 SOS 確認彈窗（避免展場試用誤觸廣播） */
+const SOSConfirmModal = () => {
+  const { showSosConfirm, setShowSosConfirm, triggerSOS, lang, t } = useAppContext();
+  if (!showSosConfirm) return null;
+
+  const isZh = lang.startsWith('zh');
+  const titleText = t('sos_confirm_title');
+  const descText = t('sos_confirm_desc');
+  const confirmBtnText = t('sos_confirm_btn');
+
+  return (
+    <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4 transition-opacity">
+      <div className="bg-white rounded-3xl w-full max-w-sm p-6 shadow-2xl border border-rose-100 relative animate-[fadeIn_0.25s_ease-out] text-center">
+        <div className="w-14 h-14 rounded-2xl bg-rose-50 text-rose-600 border border-rose-100 flex items-center justify-center mx-auto mb-4 shadow-sm">
+          <AlertTriangle size={28} />
+        </div>
+        <h3 className="text-xl font-extrabold text-slate-900">{titleText}</h3>
+        {lang === 'en-US' && (
+          <span dir="rtl" className="text-xs text-rose-500 font-medium mt-1 block">
+            تأكيد إرسال نداء الطوارئ SOS؟
+          </span>
+        )}
+        <p className="text-sm text-slate-500 mt-3 mb-6 leading-relaxed">{descText}</p>
+        <div className="flex gap-3">
+          <button
+            onClick={() => setShowSosConfirm(false)}
+            className="flex-1 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl transition"
+          >
+            {t('cancel')}
+          </button>
+          <button
+            onClick={() => {
+              setShowSosConfirm(false);
+              triggerSOS();
+            }}
+            className="flex-1 py-3 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-xl shadow-md transition"
+          >
+            {confirmBtnText}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+/* 🪪 免 Gemini 三語數位醫療識別卡（離線詞庫 ➔ 免費翻譯端點 ➔ 瀏覽器原生 Translator API，具防卡死逾時保護） */
+const MedicalIDModal = () => {
+  const { showMedicalID, setShowMedicalID, profile, lang, t, setView } = useAppContext();
+  const [isSpeaking, setIsSpeaking] = useState(false);
+  const [translated, setTranslated] = useState(null);
+  const [isTranslating, setIsTranslating] = useState(false);
+  const [translateSource, setTranslateSource] = useState(''); // 'offline' | 'free-api' | 'browser' | 'error'
+  const [retryTick, setRetryTick] = useState(0);
+
+  // 內建常見過敏原三語字典（離線即時對照）
+  const allergenTriMap = {
+    dust: { zh: '塵蟎', en: 'Dust Mites', ar: 'عث الغبار' },
+    pollen: { zh: '花粉', en: 'Pollen', ar: 'حبوب اللقاح' },
+    mold: { zh: '黴菌', en: 'Mold', ar: 'العفن' },
+    pet: { zh: '寵物皮屑', en: 'Pet Dander', ar: 'وبر الحيوانات' },
+    peanut: { zh: '花生', en: 'Peanut', ar: 'الفول السوداني' },
+    milk: { zh: '牛奶', en: 'Milk', ar: 'الحليب' },
+    egg: { zh: '雞蛋', en: 'Egg', ar: 'البيض' },
+    seafood: { zh: '海鮮', en: 'Seafood', ar: 'المأكولات البحرية' },
+    fragrance: { zh: '香料', en: 'Fragrance', ar: 'العطور' },
+    preservative: { zh: '防腐劑', en: 'Preservatives', ar: 'المواد الحافظة' },
+    alcohol: { zh: '酒精', en: 'Alcohol', ar: 'الكحول' }
+  };
+
+  // 第一層：常見手填醫療與過敏詞彙離線詞庫（免網路、零延遲）
+  const offlineTriMap = {
+    '無': { 'zh-TW': '無', 'zh-CN': '无', en: 'None', ar: 'لا يوجد' },
+    '无': { 'zh-TW': '無', 'zh-CN': '无', en: 'None', ar: 'لا يوجد' },
+    '沒有': { 'zh-TW': '無', 'zh-CN': '无', en: 'None', ar: 'لا يوجد' },
+    '没有': { 'zh-TW': '無', 'zh-CN': '无', en: 'None', ar: 'لا يوجد' },
+    'no': { 'zh-TW': '無', 'zh-CN': '无', en: 'None', ar: 'لا يوجد' },
+    'none': { 'zh-TW': '無', 'zh-CN': '无', en: 'None', ar: 'لا يوجد' },
+    'n/a': { 'zh-TW': '無', 'zh-CN': '无', en: 'None', ar: 'لا يوجد' },
+    '堅果': { 'zh-TW': '堅果', 'zh-CN': '坚果', en: 'Nuts', ar: 'المكسرات' },
+    '坚果': { 'zh-TW': '堅果', 'zh-CN': '坚果', en: 'Nuts', ar: 'المكسرات' },
+    '芒果': { 'zh-TW': '芒果', 'zh-CN': '芒果', en: 'Mango', ar: 'المانجو' },
+    '奇異果': { 'zh-TW': '奇異果', 'zh-CN': '猕猴桃', en: 'Kiwi', ar: 'الكيوي' },
+    '麩質': { 'zh-TW': '麩質', 'zh-CN': '麸质', en: 'Gluten', ar: 'الغلوتين' },
+    '小麥': { 'zh-TW': '小麥', 'zh-CN': '小麦', en: 'Wheat', ar: 'القمح' },
+    '大豆': { 'zh-TW': '大豆', 'zh-CN': '大豆', en: 'Soy', ar: 'فول الصويا' },
+    '芝麻': { 'zh-TW': '芝麻', 'zh-CN': '芝麻', en: 'Sesame', ar: 'السمسم' },
+    '蝦': { 'zh-TW': '蝦', 'zh-CN': '虾', en: 'Shrimp', ar: 'الروبيان' },
+    '蟹': { 'zh-TW': '蟹', 'zh-CN': '蟹', en: 'Crab', ar: 'السلطعون' },
+    '台灣': { 'zh-TW': '台灣', 'zh-CN': '台湾', en: 'Taiwan', ar: 'تايوان' },
+    '臺灣': { 'zh-TW': '臺灣', 'zh-CN': '台湾', en: 'Taiwan', ar: 'تايوان' },
+    'taiwan': { 'zh-TW': '台灣', 'zh-CN': '台湾', en: 'Taiwan', ar: 'تايوان' },
+    '高雄': { 'zh-TW': '高雄', 'zh-CN': '高雄', en: 'Kaohsiung', ar: 'كاوهسيونغ' },
+    '台北': { 'zh-TW': '台北', 'zh-CN': '台北', en: 'Taipei', ar: 'تايبيه' },
+    '氣喘': { 'zh-TW': '氣喘', 'zh-CN': '哮喘', en: 'Asthma', ar: 'الربو' },
+    '哮喘': { 'zh-TW': '氣喘', 'zh-CN': '哮喘', en: 'Asthma', ar: 'الربو' },
+    '糖尿病': { 'zh-TW': '糖尿病', 'zh-CN': '糖尿病', en: 'Diabetes', ar: 'مرض السكري' },
+    '高血壓': { 'zh-TW': '高血壓', 'zh-CN': '高血压', en: 'Hypertension', ar: 'ارتفاع ضغط الدم' },
+    '抗組織胺': { 'zh-TW': '抗組織胺', 'zh-CN': '抗组胺药', en: 'Antihistamine', ar: 'مضاد للهستامين' },
+    'epipen': { 'zh-TW': '腎上腺素筆 (EpiPen)', 'zh-CN': '肾上腺素笔 (EpiPen)', en: 'EpiPen (Epinephrine)', ar: 'قلم الإبينفرين (EpiPen)' },
+    '腎上腺素筆': { 'zh-TW': '腎上腺素筆', 'zh-CN': '肾上腺素笔', en: 'EpiPen (Epinephrine)', ar: 'قلم الإبينفرين (EpiPen)' },
+    '類固醇': { 'zh-TW': '類固醇', 'zh-CN': '类固醇', en: 'Corticosteroid', ar: 'الكورتيكوستيرويد' },
+    '類固醇藥膏': { 'zh-TW': '類固醇藥膏', 'zh-CN': '类固醇药膏', en: 'Steroid Cream', ar: 'كريم الستيرويد' },
+    '爸爸': { 'zh-TW': '爸爸', 'zh-CN': '爸爸', en: 'Father', ar: 'الأب' },
+    '父親': { 'zh-TW': '父親', 'zh-CN': '父亲', en: 'Father', ar: 'الأب' },
+    '媽媽': { 'zh-TW': '媽媽', 'zh-CN': '妈妈', en: 'Mother', ar: 'الأم' },
+    '母親': { 'zh-TW': '母親', 'zh-CN': '母亲', en: 'Mother', ar: 'الأم' }
+  };
+
+  // 整理所有使用者自行輸入的欄位
+  const rawCustomAllergens = Array.from(new Set(
+    [
+      profile?.customFoodAllergy, profile?.customFood,
+      profile?.customAirAllergy, profile?.customAir,
+      profile?.customCosmeticAllergy, profile?.customCosmetic
+    ]
+      .filter(v => v && v.trim())
+      .flatMap(v => v.split(/[,，、]+/).map(s => s.trim()).filter(Boolean))
+  ));
+
+  const userFilledPayload = {
+    customAllergens: rawCustomAllergens,
+    suspectedAllergy: (profile?.suspectedAllergy || '').trim(),
+    emergencyMed: (profile?.emergencyMed || '').trim(),
+    chronic: (profile?.chronic || '').trim(),
+    location: (profile?.location || '').trim(),
+    emergencyContactName: (profile?.emergencyContactName || '').trim()
+  };
+
+  const payloadKey = JSON.stringify(userFilledPayload);
+
+  // 逾時保護工具（確保任何翻譯請求絕不無限卡住）
+  const withTimeout = (promise, ms = 2500) =>
+    Promise.race([
+      promise,
+      new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), ms))
+    ]);
+
+  const fetchWithTimeout = async (url, ms = 4000) => {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), ms);
+    try {
+      return await fetch(url, { signal: controller.signal });
+    } finally {
+      clearTimeout(timer);
+    }
+  };
+
+  // 簡易語系判斷
+  const detectInputLang = (text) => {
+    if (/[\u0600-\u06FF]/.test(text)) return 'ar';
+    if (/[\u3040-\u30FF]/.test(text)) return 'ja';
+    if (/[\uAC00-\uD7AF]/.test(text)) return 'ko';
+    if (/[\u4E00-\u9FFF]/.test(text)) return 'zh';
+    return 'en';
+  };
+
+  const mapTargetCode = (code) => {
+    const map = { 'zh-TW': 'zh-TW', 'zh-CN': 'zh-CN', 'en-US': 'en', 'ja-JP': 'ja', 'ko-KR': 'ko', 'es-ES': 'es', ar: 'ar', en: 'en' };
+    return map[code] || code.split('-')[0];
+  };
+
+  const mapChromeLang = (code) => {
+    if (code === 'zh-TW') return 'zh-Hant';
+    if (code === 'zh-CN') return 'zh-Hans';
+    return code.split('-')[0];
+  };
+
+  // 關閉視窗時停止語音
+  useEffect(() => {
+    if (!showMedicalID && 'speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+      setIsSpeaking(false);
+    }
+  }, [showMedicalID]);
+
+  // 開啟急救卡時執行「免 Gemini 翻譯」並寫入 localStorage 快取
+  useEffect(() => {
+    if (!showMedicalID) return;
+
+    const payload = JSON.parse(payloadKey);
+    const uniqueTexts = Array.from(new Set([
+      ...payload.customAllergens,
+      payload.suspectedAllergy,
+      payload.emergencyMed,
+      payload.chronic,
+      payload.location,
+      payload.emergencyContactName
+    ].filter(Boolean)));
+
+    if (uniqueTexts.length === 0) {
+      setTranslated(null);
+      setIsTranslating(false);
+      setTranslateSource('');
+      return;
+    }
+
+    const cacheKey = `allergenzero_medid_free_tr_v3_${lang}_${payloadKey}`;
+    if (retryTick === 0) {
+      try {
+        const cached = localStorage.getItem(cacheKey);
+        if (cached) {
+          const parsedCache = JSON.parse(cached);
+          setTranslated(parsedCache.data);
+          setTranslateSource(parsedCache.source || 'free-api');
+          setIsTranslating(false);
+          return;
+        }
+      } catch (e) {}
+    }
+
+    let isCancelled = false;
+
+    const translateSingle = async (text, targetCode, browserPromiseCache) => {
+      const clean = (text || '').trim();
+      if (!clean) return { text: '', engine: 'offline' };
+
+      const normTarget = mapTargetCode(targetCode);
+      const srcBase = detectInputLang(clean);
+
+      // 1. 離線醫療詞庫（0ms 秒回）
+      const hit = offlineTriMap[clean.toLowerCase()] || offlineTriMap[clean];
+      if (hit) {
+        if (normTarget === 'en' && hit.en) return { text: hit.en, engine: 'offline' };
+        if (normTarget === 'ar' && hit.ar) return { text: hit.ar, engine: 'offline' };
+        if (hit[normTarget]) return { text: hit[normTarget], engine: 'offline' };
+      }
+
+      // 原文與目標語言相同時直接回傳原文
+      if ((srcBase === 'zh' && normTarget.startsWith('zh')) || srcBase === normTarget) {
+        return { text: clean, engine: 'offline' };
+      }
+
+      // 2. 免費免金鑰 Google 翻譯公開端點（4 秒逾時，最快且全裝置支援中／英／阿，不耗 Gemini）
+      try {
+        const gtxUrl = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${encodeURIComponent(normTarget)}&dt=t&q=${encodeURIComponent(clean)}`;
+        const res = await fetchWithTimeout(gtxUrl, 4000);
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data?.[0])) {
+            const out = data[0].map(seg => seg?.[0] || '').join('').trim();
+            if (out) return { text: out, engine: 'free-api' };
+          }
+        }
+      } catch (e) {}
+
+      // 3. 瀏覽器原生 Built-in Translator API（2 秒逾時＋防重複建立，斷網或前一層失敗時接手）
+      if (typeof window !== 'undefined' && 'Translator' in window) {
+        try {
+          const chromeSrc = srcBase === 'zh' ? 'zh-Hant' : srcBase;
+          const chromeDst = mapChromeLang(normTarget);
+          if (chromeSrc !== chromeDst) {
+            const pairKey = `${chromeSrc}->${chromeDst}`;
+            if (!browserPromiseCache[pairKey]) {
+              browserPromiseCache[pairKey] = (async () => {
+                const status = await withTimeout(
+                  window.Translator.availability({ sourceLanguage: chromeSrc, targetLanguage: chromeDst }),
+                  1500
+                );
+                if (status !== 'available') return null;
+                return await withTimeout(
+                  window.Translator.create({ sourceLanguage: chromeSrc, targetLanguage: chromeDst }),
+                  2000
+                );
+              })().catch(() => null);
+            }
+            const translator = await browserPromiseCache[pairKey];
+            if (translator) {
+              const out = await withTimeout(translator.translate(clean), 2000);
+              if (out && out.trim()) return { text: out.trim(), engine: 'browser' };
+            }
+          }
+        } catch (e) {}
+      }
+
+      // 4. MyMemory 免費翻譯端點備援（4 秒逾時）
+      try {
+        const pairSrc = srcBase === 'zh' ? 'zh-TW' : srcBase;
+        const mmUrl = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(clean)}&langpair=${encodeURIComponent(`${pairSrc}|${normTarget}`)}`;
+        const res = await fetchWithTimeout(mmUrl, 4000);
+        if (res.ok) {
+          const data = await res.json();
+          const out = data?.responseData?.translatedText;
+          if (out && !String(out).toUpperCase().includes('MYMEMORY WARNING')) {
+            return { text: out.trim(), engine: 'free-api' };
+          }
+        }
+      } catch (e) {}
+
+      return { text: '', engine: 'error' };
+    };
+
+    const runTranslation = async () => {
+      setIsTranslating(true);
+      const browserPromiseCache = {};
+      const uiTarget = mapTargetCode(lang);
+      const dict = {};
+      let usedBrowser = false;
+      let usedFreeApi = false;
+      let hasError = false;
+
+      try {
+        await Promise.all(uniqueTexts.map(async (rawText) => {
+          const [enRes, arRes, uiRes] = await Promise.all([
+            translateSingle(rawText, 'en', browserPromiseCache),
+            translateSingle(rawText, 'ar', browserPromiseCache),
+            uiTarget === 'en'
+              ? Promise.resolve(null)
+              : translateSingle(rawText, uiTarget, browserPromiseCache)
+          ]);
+
+          const finalUi = uiTarget === 'en' ? (enRes.text || rawText) : (uiRes?.text || rawText);
+          dict[rawText] = {
+            ui: finalUi,
+            en: enRes.text || '',
+            ar: arRes.text || ''
+          };
+
+          [enRes, arRes, uiRes].filter(Boolean).forEach(r => {
+            if (r.engine === 'browser') usedBrowser = true;
+            if (r.engine === 'free-api') usedFreeApi = true;
+            if (r.engine === 'error') hasError = true;
+          });
+        }));
+
+        // 釋放瀏覽器原生 Translator 實例
+        const settledInstances = await Promise.all(Object.values(browserPromiseCache));
+        settledInstances.forEach(inst => {
+          try { inst?.destroy?.(); } catch (e) {}
+        });
+
+        const built = {
+          customAllergens: payload.customAllergens.map(tVal => dict[tVal] || { ui: tVal, en: '', ar: '' }),
+          suspectedAllergy: dict[payload.suspectedAllergy] || { ui: '', en: '', ar: '' },
+          emergencyMed: dict[payload.emergencyMed] || { ui: '', en: '', ar: '' },
+          chronic: dict[payload.chronic] || { ui: '', en: '', ar: '' },
+          location: dict[payload.location] || { ui: '', en: '', ar: '' },
+          emergencyContactName: dict[payload.emergencyContactName] || { ui: '', en: '', ar: '' }
+        };
+
+        const finalSource = usedFreeApi
+          ? 'free-api'
+          : usedBrowser
+          ? 'browser'
+          : hasError
+          ? 'error'
+          : 'offline';
+
+        if (!isCancelled) {
+          setTranslated(built);
+          setTranslateSource(finalSource);
+          if (finalSource !== 'error') {
+            try {
+              localStorage.setItem(cacheKey, JSON.stringify({ data: built, source: finalSource }));
+            } catch (e) {}
+          }
+        }
+      } catch (err) {
+        if (!isCancelled) setTranslateSource('error');
+      } finally {
+        if (!isCancelled) setIsTranslating(false);
+      }
+    };
+
+    runTranslation();
+    return () => { isCancelled = true; };
+  }, [showMedicalID, lang, payloadKey, retryTick]);
+
+  if (!showMedicalID) return null;
+
+  const isZh = lang.startsWith('zh');
+  const isEn = lang === 'en-US';
+
+  // 取得單一欄位的三語翻譯結果
+  const resolveField = (rawText, trObj) => {
+    const clean = (rawText || '').trim();
+    if (!clean) return { primary: '', en: '', ar: '' };
+
+    const offlineHit = offlineTriMap[clean.toLowerCase()] || offlineTriMap[clean];
+    const en = (trObj?.en || offlineHit?.en || '').trim();
+    const ar = (trObj?.ar || offlineHit?.ar || '').trim();
+    const ui = (trObj?.ui || offlineHit?.[lang] || clean).trim();
+
+    if (isEn) {
+      return { primary: en || ui, en: en || ui, ar };
+    }
+    const primary = en && en.toLowerCase() !== ui.toLowerCase() ? `${ui} (${en})` : ui;
+    return { primary, en: en || clean, ar };
+  };
+
+  // 組合標準過敏原＋自訂過敏原（全部含三語翻譯）
+  const buildTagList = () => {
+    const rawKeys = [
+      ...(profile?.foodAllergy || []),
+      ...(profile?.airAllergy || []),
+      ...(profile?.cosmeticAllergy || [])
+    ].filter(k => k && k !== 'none');
+
+    const mapped = rawKeys.map(k => {
+      if (allergenTriMap[k]) {
+        const tri = allergenTriMap[k];
+        const uiLabel = t(k) !== k ? t(k) : tri.en;
+        return {
+          key: k,
+          primary: isEn ? tri.en : `${uiLabel} (${tri.en})`,
+          ar: tri.ar,
+          speakEn: tri.en
+        };
+      }
+      return { key: k, primary: k, ar: '', speakEn: k };
+    });
+
+    const customTags = rawCustomAllergens.map((raw, idx) => {
+      const tr = resolveField(raw, translated?.customAllergens?.[idx]);
+      return {
+        key: `custom_${idx}`,
+        primary: tr.primary,
+        ar: tr.ar,
+        speakEn: tr.en || raw
+      };
+    });
+
+    return [...mapped, ...customTags];
+  };
+
+  const allergenTags = buildTagList();
+  const locTr = resolveField(userFilledPayload.location, translated?.location);
+  const suspectedTr = resolveField(userFilledPayload.suspectedAllergy, translated?.suspectedAllergy);
+  const medTr = resolveField(userFilledPayload.emergencyMed, translated?.emergencyMed);
+  const chronicTr = resolveField(userFilledPayload.chronic, translated?.chronic);
+  const contactTr = resolveField(userFilledPayload.emergencyContactName, translated?.emergencyContactName);
+
+  const statusBannerText = () => {
+    if (isTranslating) return isZh ? '正在自動翻譯您填寫的醫療資料...' : 'Translating medical details...';
+    if (translateSource === 'browser') return isZh ? '✅ 已透過瀏覽器內建翻譯完成（免 API 額度）' : '✅ Translated via Built-in Browser Translator';
+    if (translateSource === 'offline') return isZh ? '✅ 已透過內建離線醫療詞庫完成翻譯' : '✅ Translated via Built-in Offline Dictionary';
+    if (translateSource === 'free-api') return isZh ? '✅ 已完成多語醫療對照翻譯（英／阿文）' : '✅ Auto-translated (EN / AR Ready)';
+    if (translateSource === 'error') return isZh ? '離線模式：顯示原文與內建詞庫' : 'Offline mode: showing built-in terms';
+    return '';
+  };
+
+  const toggleSpeakCard = () => {
+    if (!('speechSynthesis' in window)) return;
+    if (isSpeaking) {
+      window.speechSynthesis.cancel();
+      setIsSpeaking(false);
+      return;
+    }
+    const allergenListEn = allergenTags.map(a => a.speakEn).join(', ') || 'None specified';
+    const suspectedEn = suspectedTr.en ? `Suspected allergies: ${suspectedTr.en}.` : '';
+    const medEn = medTr.en && medTr.en.toLowerCase() !== 'none'
+      ? `My emergency medication is: ${medTr.en}.`
+      : 'No emergency medication carried.';
+    const chronicEn = chronicTr.en && chronicTr.en.toLowerCase() !== 'none'
+      ? `Chronic conditions: ${chronicTr.en}.`
+      : '';
+    const condText = profile?.atopicDermatitis ? 'I have atopic dermatitis.' : '';
+    const speechText = `Medical I D. Patient ${profile?.username || ''}. Severe allergies: ${allergenListEn}. ${suspectedEn} ${condText} ${chronicEn} ${medEn} Please check my medical card for emergency contact details.`;
+
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(speechText);
+    utter.lang = 'en-US';
+    utter.rate = 0.9;
+    utter.onend = () => setIsSpeaking(false);
+    utter.onerror = () => setIsSpeaking(false);
+    setIsSpeaking(true);
+    window.speechSynthesis.speak(utter);
+  };
+
+  const closeAndStop = () => {
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    setIsSpeaking(false);
+    setShowMedicalID(false);
+  };
+
+  return (
+    <div className="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-5">
+      <div
+        className="w-full max-w-md max-h-[90vh] flex flex-col rounded-3xl shadow-2xl overflow-hidden animate-[fadeIn_0.25s_ease-out]"
+        style={{ backgroundColor: '#ffffff', color: '#0f172a', border: '2px solid #fecdd3' }}
+      >
+        {/* 頂部醫療紅識別橫幅 */}
+        <div
+          className="px-5 py-4 flex items-center justify-between gap-3"
+          style={{ background: 'linear-gradient(135deg, #e11d48 0%, #be123c 100%)', color: '#ffffff' }}
+        >
+          <div className="flex items-center gap-3">
+            <div
+              className="w-11 h-11 rounded-2xl flex items-center justify-center shrink-0"
+              style={{ backgroundColor: 'rgba(255,255,255,0.2)', border: '1px solid rgba(255,255,255,0.35)' }}
+            >
+              <HeartPulse size={24} />
+            </div>
+            <div className="leading-tight">
+              <div className="text-[11px] font-extrabold tracking-widest uppercase" style={{ color: '#ffe4e6' }}>
+                MEDICAL ID • EMERGENCY CARD
+              </div>
+              <h3 className="text-lg font-black mt-0.5">
+                {isZh ? '數位醫療識別卡' : 'Medical ID Card'}
+              </h3>
+              <div dir="rtl" className="text-xs font-semibold text-left mt-0.5" style={{ color: '#ffe4e6' }}>
+                بطاقة الهوية الطبية للطوارئ
+              </div>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={closeAndStop}
+            className="w-9 h-9 rounded-full flex items-center justify-center transition"
+            style={{ backgroundColor: 'rgba(255,255,255,0.18)', color: '#ffffff' }}
+            aria-label="Close"
+          >
+            <X size={20} />
+          </button>
+        </div>
+
+        {/* 翻譯引擎狀態提示列 */}
+        {(isTranslating || translateSource) && (
+          <div
+            className="px-5 py-2 flex items-center justify-between gap-2 text-xs font-bold"
+            style={{
+              backgroundColor: isTranslating ? '#eff6ff' : translateSource === 'error' ? '#fffbeb' : '#f0fdf4',
+              borderBottom: '1px solid #e2e8f0',
+              color: isTranslating ? '#1d4ed8' : translateSource === 'error' ? '#b45309' : '#15803d'
+            }}
+          >
+            <div className="flex items-center gap-2 min-w-0">
+              {isTranslating && (
+                <span
+                  className="w-3.5 h-3.5 rounded-full animate-spin shrink-0"
+                  style={{ border: '2px solid #bfdbfe', borderTopColor: '#2563eb' }}
+                />
+              )}
+              <span className="truncate">{statusBannerText()}</span>
+            </div>
+            {!isTranslating && (
+              <button
+                type="button"
+                onClick={() => setRetryTick(c => c + 1)}
+                className="px-2.5 py-0.5 rounded-lg text-[11px] font-extrabold shrink-0 transition"
+                style={{ backgroundColor: '#ffffff', color: '#334155', border: '1px solid #cbd5e1' }}
+              >
+                {isZh ? '重新翻譯' : 'Refresh'}
+              </button>
+            )}
+          </div>
+        )}
+
+        {/* 卡片主體內容 */}
+        <div className="flex-1 overflow-y-auto p-5 space-y-4">
+          {/* 個人身份與血型列 */}
+          <div
+            className="flex items-center gap-3.5 p-3.5 rounded-2xl"
+            style={{ backgroundColor: '#f8fafc', border: '1px solid #e2e8f0' }}
+          >
+            <img
+              src={profile?.avatarBase64 || DEFAULT_AVATAR}
+              alt="Avatar"
+              className="w-14 h-14 rounded-full object-cover shrink-0"
+              style={{ border: '2px solid #fda4af' }}
+            />
+            <div className="flex-1 min-w-0">
+              <div className="font-black text-lg truncate" style={{ color: '#0f172a' }}>
+                {profile?.username || 'User'}
+              </div>
+              <div className="text-xs font-semibold mt-0.5" style={{ color: '#64748b' }}>
+                {isZh ? '出生日期' : 'DOB'}: {profile?.dob || '--'}
+              </div>
+              {locTr.primary && (
+                <div className="text-xs mt-0.5 break-words" style={{ color: '#64748b' }}>
+                  <span>📍 {locTr.primary}</span>
+                  {locTr.ar && (
+                    <span dir="rtl" className="block text-[11px] text-left" style={{ color: '#94a3b8' }}>
+                      {locTr.ar}
+                    </span>
+                  )}
+                </div>
+              )}
+            </div>
+            <div
+              className="px-3 py-2 rounded-2xl text-center shrink-0"
+              style={{ backgroundColor: '#fff1f2', border: '1px solid #fecdd3' }}
+            >
+              <div className="text-[10px] font-bold" style={{ color: '#be123c' }}>
+                {isZh ? '血型 / Blood' : 'BLOOD'}
+              </div>
+              <div className="text-lg font-black leading-tight mt-0.5" style={{ color: '#e11d48' }}>
+                {profile?.bloodType || '--'}
+              </div>
+            </div>
+          </div>
+
+          {/* 高風險過敏原區塊 */}
+          <div
+            className="p-4 rounded-2xl"
+            style={{ backgroundColor: '#fff1f2', border: '1.5px solid #fecdd3' }}
+          >
+            <div className="flex items-center justify-between gap-2 mb-2.5">
+              <span className="text-xs font-black uppercase tracking-wide flex items-center gap-1.5" style={{ color: '#be123c' }}>
+                <AlertTriangle size={15} />
+                {isZh ? '已知過敏原 / Severe Allergies' : 'Severe Allergies'}
+              </span>
+              <span dir="rtl" className="text-xs font-bold" style={{ color: '#e11d48' }}>
+                الحساسية الشديدة
+              </span>
+            </div>
+
+            {allergenTags.length > 0 ? (
+              <div className="flex flex-wrap gap-2">
+                {allergenTags.map(tag => (
+                  <div
+                    key={tag.key}
+                    className="px-3 py-1.5 rounded-xl text-xs font-extrabold shadow-sm"
+                    style={{ backgroundColor: '#ffffff', color: '#be123c', border: '1px solid #fda4af' }}
+                  >
+                    <span>{tag.primary}</span>
+                    {tag.ar && (
+                      <span dir="rtl" className="block text-[11px] font-semibold mt-0.5" style={{ color: '#9f1239' }}>
+                        {tag.ar}
+                      </span>
+                    )}
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="text-xs font-semibold" style={{ color: '#64748b' }}>
+                {isZh ? '無 (None)' : 'None'} / <span dir="rtl">لا يوجد</span>
+              </div>
+            )}
+
+            {suspectedTr.primary && (
+              <div
+                className="mt-3 pt-2.5 text-xs font-bold"
+                style={{ borderTop: '1px dashed #fda4af', color: '#b45309' }}
+              >
+                <div>⚠️ {isZh ? '疑似過敏原' : 'Suspected'}: {suspectedTr.primary}</div>
+                {suspectedTr.ar && (
+                  <div dir="rtl" className="text-[11px] font-semibold text-left mt-0.5" style={{ color: '#d97706' }}>
+                    مشتبه به: {suspectedTr.ar}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+
+          {/* 隨身急救藥物與病史 */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div
+              className="p-3.5 rounded-2xl"
+              style={{ backgroundColor: '#f0fdfa', border: '1px solid #ccfbf1' }}
+            >
+              <div className="flex items-center justify-between gap-1 mb-1">
+                <span className="text-[11px] font-extrabold flex items-center gap-1" style={{ color: '#0f766e' }}>
+                  <Pill size={14} /> {isZh ? '隨身急救藥物' : 'Emergency Meds'}
+                </span>
+              </div>
+              <div dir="rtl" className="text-[10px] text-left mb-1.5" style={{ color: '#14b8a6' }}>
+                أدوية الطوارئ
+              </div>
+              {medTr.primary ? (
+                <div className="text-sm font-bold break-words" style={{ color: '#134e4a' }}>
+                  <div>{medTr.primary}</div>
+                  {medTr.ar && (
+                    <div dir="rtl" className="text-xs font-semibold text-left mt-0.5" style={{ color: '#0f766e' }}>
+                      {medTr.ar}
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <div className="text-sm font-bold" style={{ color: '#134e4a' }}>
+                  {isZh ? '無 (None)' : 'None'}
+                  <div dir="rtl" className="text-xs font-semibold text-left mt-0.5" style={{ color: '#0f766e' }}>
+                    لا يوجد
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <div
+              className="p-3.5 rounded-2xl"
+              style={{ backgroundColor: '#f8fafc', border: '1px solid #e2e8f0' }}
+            >
+              <div className="text-[11px] font-extrabold mb-1" style={{ color: '#334155' }}>
+                {isZh ? '相關病史 / Conditions' : 'Medical Conditions'}
+              </div>
+              <div dir="rtl" className="text-[10px] text-left mb-1.5" style={{ color: '#64748b' }}>
+                الحالات الطبية
+              </div>
+              <div className="text-xs font-bold space-y-1.5" style={{ color: '#1e293b' }}>
+                <div>
+                  <div>{isZh ? '慢性病' : 'Chronic'}: {chronicTr.primary || (isZh ? '無 (None)' : 'None')}</div>
+                  {(chronicTr.ar || !chronicTr.primary) && (
+                    <div dir="rtl" className="text-[11px] font-semibold text-left" style={{ color: '#64748b' }}>
+                      {chronicTr.ar || 'لا يوجد'}
+                    </div>
+                  )}
+                </div>
+                <div>
+                  <div>
+                    {isZh ? '異位性皮膚炎' : 'Atopic Dermatitis'}: {profile?.atopicDermatitis ? (isZh ? '有 (Yes)' : 'Yes') : (isZh ? '無 (No)' : 'No')}
+                  </div>
+                  <div dir="rtl" className="text-[11px] font-semibold text-left" style={{ color: '#64748b' }}>
+                    الإكزيما: {profile?.atopicDermatitis ? 'نعم' : 'لا'}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* 緊急聯絡人與一鍵撥號 */}
+          <div
+            className="p-4 rounded-2xl flex items-center justify-between gap-3"
+            style={{ backgroundColor: '#eff6ff', border: '1px solid #bfdbfe' }}
+          >
+            <div className="min-w-0">
+              <div className="text-[11px] font-extrabold" style={{ color: '#1d4ed8' }}>
+                {isZh ? '緊急聯絡人 / Emergency Contact' : 'Emergency Contact'}
+              </div>
+              <div dir="rtl" className="text-[10px] text-left mb-1" style={{ color: '#3b82f6' }}>
+                جهة اتصال الطوارئ
+              </div>
+              <div className="text-sm font-black break-words" style={{ color: '#1e3a8a' }}>
+                {contactTr.primary || (isZh ? '尚未設定聯絡人' : 'Not set')}
+              </div>
+              {contactTr.ar && (
+                <div dir="rtl" className="text-xs font-semibold text-left" style={{ color: '#1d4ed8' }}>
+                  {contactTr.ar}
+                </div>
+              )}
+              {profile?.emergencyContactPhone && (
+                <div className="text-xs font-bold mt-0.5" style={{ color: '#2563eb' }}>
+                  {profile.emergencyContactPhone}
+                </div>
+              )}
+            </div>
+            {profile?.emergencyContactPhone && (
+              <a
+                href={`tel:${profile.emergencyContactPhone.replace(/[^0-9+*#]/g, '')}`}
+                className="px-4 py-2.5 rounded-xl font-bold text-xs shadow-sm flex items-center gap-1.5 shrink-0 transition active:scale-95"
+                style={{ backgroundColor: '#2563eb', color: '#ffffff' }}
+              >
+                <Phone size={15} />
+                <span>{isZh ? '立即撥打' : 'Call'}</span>
+              </a>
+            )}
+          </div>
+        </div>
+
+        {/* 底部操作列：英文語音朗讀 + 編輯醫療卡 */}
+        <div
+          className="px-5 py-3.5 flex items-center gap-2.5"
+          style={{ backgroundColor: '#f8fafc', borderTop: '1px solid #e2e8f0' }}
+        >
+          <button
+            type="button"
+            onClick={toggleSpeakCard}
+            className="flex-1 py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-sm transition active:scale-95"
+            style={{
+              backgroundColor: isSpeaking ? '#e11d48' : '#0f172a',
+              color: '#ffffff'
+            }}
+          >
+            {isSpeaking ? <VolumeX size={16} /> : <Volume2 size={16} />}
+            <span>{isSpeaking ? (isZh ? '停止朗讀' : 'Stop Audio') : (isZh ? '語音播報給醫護' : 'Read Aloud (EN)')}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              closeAndStop();
+              setView('profile');
+            }}
+            className="py-2.5 px-4 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-1.5 transition active:scale-95"
+            style={{ backgroundColor: '#ffffff', color: '#334155', border: '1px solid #cbd5e1' }}
+          >
+            <Pencil size={15} />
+            <span>{isZh ? '編輯資料' : 'Edit'}</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+/* 📬 通知信箱彈窗（顯示訊息時間、標記已讀、單筆刪除與清理信箱） */
+const InboxModal = () => {
+  const {
+    showInbox, setShowInbox, inboxMessages,
+    markMessageRead, markAllMessagesRead, deleteInboxMessage, clearReadMessages, clearAllMessages,
+    setView, lang, t, tColor
+  } = useAppContext();
+
+  if (!showInbox) return null;
+
+  const isZh = lang.startsWith('zh');
+  const unreadCount = inboxMessages.filter(m => !m.read).length;
+  const readCount = inboxMessages.filter(m => m.read).length;
+
+  const ui = {
+    title: isZh ? '通知信箱' : 'Notification Inbox',
+    subtitleAr: 'صندوق الإشعارات والتنبيهات',
+    markAllRead: isZh ? '全部已讀' : 'Mark All Read',
+    clearRead: isZh ? '清除已讀' : 'Clear Read',
+    clearAll: isZh ? '清空信箱' : 'Clear All',
+    unread: isZh ? '未讀' : 'Unread',
+    read: isZh ? '已讀' : 'Read',
+    goClean: isZh ? '前往處理' : 'Manage',
+    deleteTip: isZh ? '刪除此訊息' : 'Delete message',
+    markReadTip: isZh ? '標記為已讀' : 'Mark as read',
+    emptyTitle: isZh ? '信箱目前是空的' : 'Your inbox is clear',
+    emptyDesc: isZh ? '居家防蟎清潔提醒與重要通知都會自動收錄在這裡。' : 'Home allergen care reminders and alerts will appear here.'
+  };
+
+  const renderMessageText = (msg) => {
+    const itemName = t(msg.itemKey);
+    if (msg.status === 'never') {
+      return {
+        badge: isZh ? '尚未清潔' : 'Not Logged',
+        badgeStyle: 'bg-amber-100 text-amber-800 border-amber-200',
+        title: isZh ? `${itemName} 尚未有清潔紀錄` : `${itemName}: No Cleaning Record`,
+        body: isZh
+          ? `系統偵測到「${itemName}」尚未記錄防蟎清洗，建議儘速安排清潔以降低塵蟎過敏風險。`
+          : `No preventive cleaning has been logged for ${itemName}. Schedule a wash to reduce dust mite exposure.`
+      };
+    }
+    if (msg.status === 'overdue') {
+      return {
+        badge: isZh ? '已逾期需清洗' : 'Overdue',
+        badgeStyle: 'bg-rose-100 text-rose-700 border-rose-200',
+        title: isZh ? `${itemName} 已達建議清洗週期` : `${itemName}: Cleaning Overdue`,
+        body: isZh
+          ? `「${itemName}」已超過建議清洗週期${msg.days > 0 ? ` ${msg.days} 天` : ''}，請儘速清洗更換。`
+          : `${itemName} is overdue for preventive washing${msg.days > 0 ? ` by ${msg.days} day(s)` : ''}. Cleaning is recommended.`
+      };
+    }
+    return {
+      badge: isZh ? '即將到期' : 'Due Soon',
+      badgeStyle: 'bg-blue-100 text-blue-700 border-blue-200',
+      title: isZh ? `${itemName} 即將需要清洗` : `${itemName}: Cleaning Due Soon`,
+      body: isZh
+        ? `「${itemName}」距離建議清洗週期僅剩 ${msg.days} 天，建議提前安排清洗。`
+        : `${itemName} is due for cleaning in ${msg.days} day(s). Plan ahead to maintain allergen control.`
+    };
+  };
+
+  return (
+    <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4 transition-opacity">
+      <div className="bg-white rounded-3xl w-full max-w-lg max-h-[82vh] flex flex-col shadow-2xl border border-slate-100 overflow-hidden animate-[fadeIn_0.25s_ease-out]">
+        {/* 頂部標題列 */}
+        <div className="p-5 sm:p-6 border-b border-slate-100 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <div className={`w-11 h-11 rounded-2xl ${tColor.lightBg} ${tColor.text} border ${tColor.borderSoft} flex items-center justify-center shrink-0`}>
+              <Mail size={22} />
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <h3 className="text-xl font-extrabold text-slate-900">{ui.title}</h3>
+                {unreadCount > 0 && (
+                  <span className="bg-rose-500 text-white text-xs font-extrabold px-2 py-0.5 rounded-full">
+                    {unreadCount}
+                  </span>
+                )}
+              </div>
+              {lang === 'en-US' && (
+                <span dir="rtl" className="text-xs text-slate-400 font-medium block mt-0.5 text-left">
+                  {ui.subtitleAr}
+                </span>
+              )}
+            </div>
+          </div>
+          <button
+            onClick={() => setShowInbox(false)}
+            className="text-slate-400 hover:bg-slate-100 hover:text-slate-700 rounded-full w-9 h-9 flex items-center justify-center transition"
+            aria-label="Close"
+          >
+            <X size={20} />
+          </button>
+        </div>
+
+        {/* 快速清理工具列 */}
+        {inboxMessages.length > 0 && (
+          <div className="px-5 py-3 bg-slate-50/80 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+            <button
+              type="button"
+              disabled={unreadCount === 0}
+              onClick={markAllMessagesRead}
+              className="text-xs font-bold text-slate-600 hover:text-slate-900 bg-white border border-slate-200 px-3 py-1.5 rounded-xl flex items-center gap-1.5 transition disabled:opacity-40"
+            >
+              <CheckCheck size={14} /> {ui.markAllRead}
+            </button>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                disabled={readCount === 0}
+                onClick={clearReadMessages}
+                className="text-xs font-bold text-amber-700 hover:bg-amber-100 bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-xl flex items-center gap-1.5 transition disabled:opacity-40"
+              >
+                <Trash2 size={14} /> {ui.clearRead} ({readCount})
+              </button>
+              <button
+                type="button"
+                onClick={clearAllMessages}
+                className="text-xs font-bold text-rose-600 hover:bg-rose-100 bg-rose-50 border border-rose-200 px-3 py-1.5 rounded-xl flex items-center gap-1.5 transition"
+              >
+                <Trash2 size={14} /> {ui.clearAll}
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* 訊息列表 */}
+        <div className="flex-1 overflow-y-auto p-5 space-y-3">
+          {inboxMessages.length === 0 ? (
+            <div className="py-12 text-center flex flex-col items-center justify-center">
+              <div className="w-16 h-16 rounded-3xl bg-slate-100 text-slate-400 flex items-center justify-center mb-3">
+                <MailOpen size={30} />
+              </div>
+              <p className="font-bold text-slate-700">{ui.emptyTitle}</p>
+              <p className="text-xs text-slate-400 mt-1 max-w-xs">{ui.emptyDesc}</p>
+            </div>
+          ) : (
+            inboxMessages.map((msg) => {
+              const info = renderMessageText(msg);
+              return (
+                <div
+                  key={msg.id}
+                  onClick={() => { if (!msg.read) markMessageRead(msg.id); }}
+                  className={`p-4 rounded-2xl border transition cursor-pointer ${
+                    msg.read
+                      ? 'bg-slate-50/70 border-slate-200/70 opacity-85'
+                      : 'bg-white border-amber-200 shadow-sm ring-1 ring-amber-100'
+                  }`}
+                >
+                  <div className="flex items-start justify-between gap-2 mb-1.5">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      {!msg.read && <span className="w-2.5 h-2.5 rounded-full bg-rose-500 shrink-0"></span>}
+                      <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full border ${info.badgeStyle}`}>
+                        {info.badge}
+                      </span>
+                      <span className={`text-[11px] font-semibold ${msg.read ? 'text-slate-400' : 'text-rose-500'}`}>
+                        {msg.read ? ui.read : ui.unread}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-1 shrink-0" onClick={e => e.stopPropagation()}>
+                      {!msg.read && (
+                        <button
+                          type="button"
+                          onClick={() => markMessageRead(msg.id)}
+                          title={ui.markReadTip}
+                          className="p-1.5 rounded-lg bg-slate-100 hover:bg-emerald-100 text-slate-500 hover:text-emerald-700 transition"
+                        >
+                          <Check size={15} />
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => deleteInboxMessage(msg.id)}
+                        title={ui.deleteTip}
+                        className="p-1.5 rounded-lg bg-slate-100 hover:bg-rose-100 text-slate-500 hover:text-rose-600 transition"
+                      >
+                        <Trash2 size={15} />
+                      </button>
+                    </div>
+                  </div>
+
+                  <h4 className={`text-sm font-extrabold ${msg.read ? 'text-slate-600' : 'text-slate-900'}`}>
+                    {info.title}
+                  </h4>
+                  <p className="text-xs text-slate-600 mt-1 leading-relaxed">{info.body}</p>
+
+                  <div className="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2">
+                    <span className="text-[11px] text-slate-400 flex items-center gap-1 font-medium">
+                      <Clock size={12} />
+                      {new Date(msg.timestamp).toLocaleString(lang === 'zh-TW' ? 'zh-TW' : 'en-US', {
+                        year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit'
+                      })}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        if (!msg.read) markMessageRead(msg.id);
+                        setShowInbox(false);
+                        setView('f5');
+                      }}
+                      className="text-xs font-bold text-blue-600 hover:text-blue-700 hover:underline flex items-center gap-1"
+                    >
+                      <Calendar size={13} /> {ui.goClean} →
+                    </button>
+                  </div>
+                </div>
+              );
+            })
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+/* 🏥 固定於頁面最下方的三段式長方形導覽列（加大觸控按鈕版） */
+const BottomBar = () => {
+  const { appUser, view, setView, setShowSosConfirm, lang, t, tColor } = useAppContext();
+  if (!appUser) return null;
+
+  const isHome = view === 'dashboard';
+  const isProfile = view === 'profile';
+
+  return (
+    <footer className="fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200/90 shadow-[0_-4px_20px_rgba(15,23,42,0.06)]">
+      <div className="max-w-6xl mx-auto flex items-center justify-between px-4 sm:px-6 py-3.5 gap-3">
+        {/* 左側：加大主頁按鈕 */}
+        <button
+          onClick={() => setView('dashboard')}
+          className={`flex items-center gap-2.5 px-5 py-3.5 rounded-2xl font-bold text-base sm:text-lg transition shrink-0 ${
+            isHome
+              ? `${tColor.lightBg} ${tColor.text} border ${tColor.borderSoft}`
+              : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+          }`}
+        >
+          <Home size={24} />
+          <span>{t('nav_home')}</span>
+        </button>
+
+        {/* 中央：加大 SOS 緊急求救按鈕 */}
+        <button
+          onClick={() => setShowSosConfirm(true)}
+          title={t('btn_sos')}
+          className="bg-rose-600 hover:bg-rose-700 active:scale-95 text-white px-7 sm:px-10 py-3.5 rounded-2xl shadow-[0_6px_18px_rgba(225,29,72,0.3)] border border-rose-500/40 flex items-center justify-center gap-2.5 font-extrabold text-base sm:text-lg tracking-wide transition-all duration-200"
+        >
+          <AlertTriangle size={24} className="shrink-0" />
+          <div className="text-left leading-tight">
+            <span className="block">{t('btn_sos')}</span>
+            {lang === 'en-US' && (
+              <span dir="rtl" className="text-xs font-medium text-rose-100 leading-none mt-1 block">
+                استغاثة طارئة
+              </span>
+            )}
+          </div>
+        </button>
+
+        {/* 右側：加大正方形齒輪設定按鈕 */}
+        <button
+          onClick={() => setView('profile')}
+          title={t('menu_profile')}
+          aria-label={t('menu_profile')}
+          className={`w-14 h-14 rounded-2xl flex items-center justify-center shadow-md transition-all duration-200 hover:scale-105 active:scale-95 group shrink-0 ${
+            isProfile
+              ? `${tColor.bg} text-white ring-2 ring-offset-2 ${tColor.borderLight}`
+              : 'bg-slate-900 hover:bg-slate-800 text-white'
+          }`}
+        >
+          <Settings size={28} className="group-hover:rotate-45 transition-transform duration-300" />
+        </button>
+      </div>
+    </footer>
+  );
+};
+
+const HomeView = () => {
+  const { setView, tColor, t } = useAppContext();
+  const fullTitle = t('appTitle');
+  const splitChar = fullTitle.includes('：') ? '：' : (fullTitle.includes(':') ? ':' : null);
+  const [brandTitle, subTitle] = splitChar ? fullTitle.split(splitChar) : [fullTitle, ''];
+
+  return (
+    <div className="flex flex-col items-center justify-center min-h-[82vh] p-4">
+      <div className="bg-white rounded-[2rem] shadow-[0_12px_40px_rgba(15,23,42,0.06)] border border-slate-100 p-8 sm:p-10 w-full max-w-md flex flex-col items-center">
+        <div className={`w-20 h-20 ${tColor.lightBg} ${tColor.text} border ${tColor.borderSoft} rounded-3xl flex items-center justify-center mb-6 shadow-sm transition-colors duration-300`}>
+          <ShieldCheck size={42} />
+        </div>
+        <div className="text-center mb-8 px-1">
+          <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight leading-snug">{brandTitle}</h2>
+          {subTitle && <p className="text-sm sm:text-base font-medium text-slate-500 mt-1.5">{subTitle.trim()}</p>}
+          <ArSub k="appTitle" className="text-sm text-slate-400 font-semibold mt-2 block" />
+        </div>
+        <div className="w-full space-y-3.5">
+          <button onClick={() => setView('login')} className={`w-full py-3.5 ${tColor.bg} text-white rounded-2xl shadow-md ${tColor.hover} transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.98] font-bold`}>
+            {t('login')}
+            <ArSub k="login" className="text-xs font-normal text-white/90 mt-0.5 block" />
+          </button>
+          <button onClick={() => setView('register')} className="w-full py-3.5 bg-slate-50 hover:bg-slate-100 text-slate-800 border border-slate-200 rounded-2xl shadow-sm transition-all duration-200 active:scale-[0.98] font-bold">
+            {t('register')}
+            <ArSub k="register" className="text-xs font-normal text-slate-500 mt-0.5 block" />
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const LoginView = () => {
+  const { baseUser, setProfile, setAppUser, setView, setAppTheme, t, tColor, showToast } = useAppContext();
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [err, setErr] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
+
+  const handleLogin = async (e) => {
+    e.preventDefault(); setErr(''); setIsLoading(true);
+    try {
+      if (!baseUser) throw new Error(t('sysConnecting'));
+      const cleanUsername = username.trim().toLowerCase();
+      const cleanPassword = password.trim();
+
+      const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'profiles', cleanUsername);
+      const docSnap = await getDoc(docRef);
+      if (docSnap.exists() && docSnap.data().password === cleanPassword) {
+        const loadedProfile = { username: cleanUsername, exp: 0, ...docSnap.data() };
+        setProfile(loadedProfile);
+        if (loadedProfile.themeColor) setAppTheme(loadedProfile.themeColor);
+        setAppUser(cleanUsername);
+        setView('dashboard');
+        showToast(t('toast_login_success'), "success");
+      } else {
+        setErr(t('errLoginFailed'));
+      }
+    } catch (error) {
+      setErr(error.message || t('errLoginFailed'));
+    }
+    setIsLoading(false);
+  };
+  return (
+    <div className="p-4 max-w-md mx-auto mt-8">
+      <div className="bg-white p-7 rounded-3xl shadow-[0_12px_40px_rgba(15,23,42,0.05)] border border-slate-100">
+        <div className="mb-6 text-center">
+          <h2 className="text-2xl font-extrabold text-slate-900">{t('login')}</h2>
+          <ArSub k="login" className="text-sm text-slate-400 font-medium mt-0.5 block" />
+        </div>
+        <form onSubmit={handleLogin} className="space-y-4">
+          <div>
+            <label className="block text-sm font-bold text-slate-700 mb-1">{t('username')}</label>
+            <input type="text" required value={username} onInvalid={e => e.target.setCustomValidity(t('errRequiredField'))} onChange={e => { e.target.setCustomValidity(''); setUsername(e.target.value); }} className={`block w-full rounded-xl bg-slate-50/70 focus:bg-white border border-slate-200 p-3 outline-none focus:ring-2 ${tColor.ring} ${tColor.focusBorder} transition`} />
+          </div>
+          <div>
+            <label className="block text-sm font-bold text-slate-700 mb-1">{t('password')}</label>
+            <div className="relative">
+              <input type={showPassword ? "text" : "password"} required value={password} onInvalid={e => e.target.setCustomValidity(t('errRequiredField'))} onChange={e => { e.target.setCustomValidity(''); setPassword(e.target.value); }} className={`block w-full rounded-xl bg-slate-50/70 focus:bg-white border border-slate-200 p-3 outline-none focus:ring-2 ${tColor.ring} ${tColor.focusBorder} pr-10 transition`} />
+              <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-700 transition">
+                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+              </button>
+            </div>
+          </div>
+          {err && <p className="text-rose-500 text-sm font-medium">{err}</p>}
+          <div className="flex gap-3 pt-2">
+            <button type="button" onClick={() => setView('home')} className="flex-1 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl transition">{t('cancel')}</button>
+            <button type="submit" disabled={isLoading} className={`flex-1 py-3 font-bold ${tColor.bg} ${tColor.hover} text-white rounded-xl shadow-md ${tColor.disabledBg} transition-colors duration-300`}>{isLoading ? '...' : t('submit')}</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+};
+
+const ProfileFormView = ({ isEdit = false }) => {
+  const { baseUser, profile, setProfile, setAppUser, setView, appTheme, setAppTheme, t, tColor, showToast } = useAppContext();
+  const [formData, setFormData] = useState({
+    username: '', password: '', airAllergy: [], foodAllergy: [], cosmeticAllergy: [],
+    customAir: '', customFood: '', customCosmetic: '', dob: '', location: '', race: '', chronic: '',
+    atopicDermatitis: false, avatarBase64: '', themeColor: appTheme, suspectedAllergy: '', exp: 0
+  });
+  const [showPassword, setShowPassword] = useState(false);
+  const [err, setErr] = useState('');
+  const [isSaving, setIsSaving] = useState(false);
+
+  useEffect(() => {
+    if (isEdit && profile) setFormData(prev => ({ ...prev, ...profile, themeColor: profile.themeColor || 'teal' }));
+  }, [isEdit, profile]);
+
+  const handleAvatarChange = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const MAX_SIZE = 250;
+          const minDim = Math.min(img.width, img.height);
+          canvas.width = MAX_SIZE; canvas.height = MAX_SIZE;
+          const ctx = canvas.getContext('2d');
+          const sx = (img.width - minDim) / 2, sy = (img.height - minDim) / 2;
+          ctx.drawImage(img, sx, sy, minDim, minDim, 0, 0, MAX_SIZE, MAX_SIZE);
+          setFormData(prev => ({ ...prev, avatarBase64: canvas.toDataURL('image/jpeg', 0.8) }));
+        };
+        img.src = event.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const handleCheck = (category, value) => {
+    setFormData(prev => {
+      let current = [...prev[category]];
+      if (value === 'none') return { ...prev, [category]: ['none'] };
+      current = current.filter(item => item !== 'none');
+      if (current.includes(value)) current = current.filter(item => item !== value);
+      else current.push(value);
+      return { ...prev, [category]: current };
+    });
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault(); setErr(''); setIsSaving(true);
+    try {
+      if (!baseUser) throw new Error(t('sysConnecting'));
+      const cleanUsername = formData.username.trim().toLowerCase();
+      const cleanPassword = formData.password.trim();
+
+      const targetUsername = isEdit ? profile.username : cleanUsername;
+      if (!targetUsername || (!isEdit && !cleanPassword)) { setErr(t('errRequired')); setIsSaving(false); return; }
+      
+      const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'profiles', targetUsername);
+      if (!isEdit) {
+        const docSnap = await getDoc(docRef);
+        if (docSnap.exists()) { setErr(t('usernameTaken')); setIsSaving(false); return; }
+      }
+      
+      const dataToSave = { ...formData, username: targetUsername };
+      if (!isEdit) dataToSave.password = cleanPassword;
+      if (isEdit) delete dataToSave.password;
+      
+      await setDoc(docRef, dataToSave, { merge: true });
+      
+      showToast(t('saveSuccess'));
+      const newProfile = { ...profile, ...dataToSave, username: targetUsername };
+      setProfile(newProfile);
+      setAppTheme(dataToSave.themeColor || 'teal');
+      setAppUser(targetUsername);
+      setView('dashboard');
+    } catch (error) {
+      setErr(error.message || t('errLoginFailed'));
+    }
+    setIsSaving(false);
+  };
+
+  return (
+    <div className="p-4 max-w-lg mx-auto pb-12">
+      <div className="bg-white p-6 sm:p-8 rounded-3xl shadow-[0_8px_30px_rgba(15,23,42,0.05)] border border-slate-100">
+        <div className="mb-6 text-center">
+          <h2 className="text-2xl font-extrabold text-slate-900">{isEdit ? t('menu_profile') : t('regTitle')}</h2>
+          <ArSub k={isEdit ? 'menu_profile' : 'regTitle'} className="text-sm text-slate-400 font-medium mt-0.5 block" />
+        </div>
+        
+        <div className="flex flex-col items-center mb-8">
+          <div className="relative group cursor-pointer">
+            <img src={formData.avatarBase64 || DEFAULT_AVATAR} alt="Avatar" className={`w-28 h-28 rounded-full object-cover border-4 ${tColor.borderLight} shadow-md group-hover:opacity-80 transition-colors duration-300`} />
+            <label className="absolute bottom-0 right-0 bg-white p-2.5 rounded-full shadow-lg border border-slate-200 cursor-pointer hover:bg-slate-50 transition transform hover:scale-110 flex items-center justify-center">
+              <span className="text-xl leading-none">📷</span>
+              <input type="file" accept="image/*" className="hidden" onChange={handleAvatarChange} />
+            </label>
+          </div>
+          <p className="text-xs text-slate-400 mt-3 font-semibold mb-2">{t('avatarHint')}</p>
+
+          {isEdit && (
+            <div className="w-full max-w-sm mt-4 pt-5 border-t border-slate-100 flex flex-col items-center">
+              <div className="text-center mb-4">
+                <h3 className="font-bold text-slate-800 text-sm">{t('themeSelect')}</h3>
+                <ArSub k="themeSelect" className="text-xs text-slate-400 font-normal mt-0.5 block" />
+              </div>
+              <div className="flex flex-wrap justify-center gap-4">
+                {Object.keys(THEMES).map(key => (
+                  <button key={key} type="button" onClick={() => setFormData(prev => ({...prev, themeColor: key}))} title={t(THEMES[key].name)} className={`w-11 h-11 rounded-full ${THEMES[key].mainBg} shadow-md transition transform hover:scale-110 flex items-center justify-center ${formData.themeColor === key ? `ring-4 ring-offset-2 ${THEMES[key].ring}` : ''}`}>
+                     {formData.themeColor === key && <span className="text-white font-bold text-lg leading-none">✓</span>}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+
+        <form onSubmit={handleSubmit} className="space-y-4">
+          {!isEdit && (
+            <>
+              <div><label className="block text-sm font-bold text-slate-700 mb-1">{t('username')}*</label><input type="text" required value={formData.username} onChange={e => setFormData({...formData, username: e.target.value})} className={`w-full border border-slate-200 bg-slate-50/70 focus:bg-white p-2.5 rounded-xl outline-none focus:ring-2 ${tColor.ring} ${tColor.focusBorder} transition`} /></div>
+              <div>
+                <label className="block text-sm font-bold text-slate-700 mb-1">{t('password')}*</label>
+                <div className="relative">
+                  <input type={showPassword ? "text" : "password"} required value={formData.password} onChange={e => setFormData({...formData, password: e.target.value})} className={`w-full border border-slate-200 bg-slate-50/70 focus:bg-white p-2.5 rounded-xl outline-none focus:ring-2 ${tColor.ring} ${tColor.focusBorder} pr-10 transition`} />
+                  <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-700 transition">
+                    {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                  </button>
+                </div>
+              </div>
+            </>
+          )}
+
+          <div className="border-t border-slate-100 pt-5">
+            <div className="mb-3">
+              <h3 className="font-bold text-slate-800">{t('allergies')}</h3>
+              <ArSub k="allergies" className="text-xs text-slate-400 font-normal mt-0.5 block text-left" />
+            </div>
+            <CheckboxGroup title={t('airAllergy')} category="airAllergy" options={[{val:'none', label: t('none')}, {val:'dust', label: t('dust')}, {val:'pollen', label: t('pollen')}, {val:'mold', label: t('mold')}, {val:'pet', label: t('pet')}]} formData={formData} handleCheck={handleCheck} setFormData={setFormData} t={t} tColor={tColor} />
+            <CheckboxGroup title={t('foodAllergy')} category="foodAllergy" options={[{val:'none', label: t('none')}, {val:'peanut', label: t('peanut')}, {val:'milk', label: t('milk')}, {val:'egg', label: t('egg')}, {val:'seafood', label: t('seafood')}]} formData={formData} handleCheck={handleCheck} setFormData={setFormData} t={t} tColor={tColor} />
+            <CheckboxGroup title={t('cosmeticAllergy')} category="cosmeticAllergy" options={[{val:'none', label: t('none')}, {val:'fragrance', label: t('fragrance')}, {val:'preservative', label: t('preservative')}, {val:'alcohol', label: t('alcohol')}]} formData={formData} handleCheck={handleCheck} setFormData={setFormData} t={t} tColor={tColor} />
+          </div>
+
+          <div className="mt-4 bg-amber-50/70 p-4 rounded-2xl border border-amber-200/70">
+            <label className="block text-sm font-bold text-amber-700 mb-2">
+              {t('suspectedLabel')}
+              <ArSub k="suspectedLabel" className="text-xs font-normal text-amber-600/80 mt-0.5 block text-left" />
+            </label>
+            <input type="text" value={formData.suspectedAllergy || ''} onChange={e => setFormData({...formData, suspectedAllergy: e.target.value})} placeholder={t('suspectedPlaceholder')} className="w-full border border-amber-200 bg-white p-3 rounded-xl outline-none focus:ring-2 focus:ring-amber-400 focus:border-amber-400 transition" />
+          </div>
+
+          <div>
+            <label className="block text-sm font-bold text-slate-700 mb-1">{t('dob')}*</label>
+            <input 
+              type={formData.dob ? "date" : "text"}
+              placeholder="YYYY-MM-DD"
+              required 
+              onFocus={(e) => { e.target.type = 'date'; try { e.target.showPicker(); } catch(err) {} }}
+              onBlur={(e) => { if (!e.target.value) e.target.type = 'text'; }}
+              value={formData.dob ? formData.dob.replace(/\//g, '-').split('-').map((p,i)=>i>0?p.padStart(2,'0'):p).join('-') : ''} 
+              onChange={e => setFormData({...formData, dob: e.target.value})} 
+              className={`w-full border border-slate-200 p-3 rounded-xl outline-none focus:ring-2 ${tColor.ring} ${tColor.focusBorder} bg-slate-50/70 focus:bg-white transition cursor-pointer`} 
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-bold text-slate-700 mb-1">{t('location')}*</label>
+            <input type="text" required value={formData.location} onChange={e => setFormData({...formData, location: e.target.value})} placeholder={t('locPlaceholder')} className={`w-full border border-slate-200 bg-slate-50/70 focus:bg-white p-3 rounded-xl outline-none focus:ring-2 ${tColor.ring} ${tColor.focusBorder} transition`} />
+          </div>
+          
+          <div>
+            <label className="block text-sm font-bold text-slate-700 mb-1">{t('race')}*</label>
+            <input type="text" required value={formData.race} onChange={e => setFormData({...formData, race: e.target.value})} placeholder="e.g. Asian, Caucasian..." className={`w-full border border-slate-200 bg-slate-50/70 focus:bg-white p-3 rounded-xl outline-none focus:ring-2 ${tColor.ring} ${tColor.focusBorder} transition`} />
+          </div>
+          
+          <div>
+            <label className="block text-sm font-bold text-slate-700 mb-1">{t('chronic')}</label>
+            <input type="text" value={formData.chronic} onChange={e => setFormData({...formData, chronic: e.target.value})} placeholder="e.g. Asthma, None" className={`w-full border border-slate-200 bg-slate-50/70 focus:bg-white p-3 rounded-xl outline-none focus:ring-2 ${tColor.ring} ${tColor.focusBorder} transition`} />
+          </div>
+          
+          <div className="flex items-center gap-3 bg-slate-50/80 p-4 rounded-2xl border border-slate-200/80 mt-4 hover:bg-slate-100/80 transition cursor-pointer" onClick={() => setFormData({...formData, atopicDermatitis: !formData.atopicDermatitis})}>
+            <input type="checkbox" id="atopicDermatitis" checked={formData.atopicDermatitis || false} onChange={e => setFormData({...formData, atopicDermatitis: e.target.checked})} onClick={e => e.stopPropagation()} className={`w-5 h-5 ${tColor.text} rounded border-slate-300 outline-none focus:ring-2 ${tColor.ring} transition`} />
+            <label htmlFor="atopicDermatitis" className="text-base font-bold text-slate-700 cursor-pointer" onClick={e => e.preventDefault()}>
+              {t('atopicDermatitis')}
+              <ArSub k="atopicDermatitis" className="text-xs font-normal text-slate-400 mt-0.5 block text-left" />
+            </label>
+          </div>
+
+          {/* 🪪 數位醫療識別卡專屬欄位（全語系同步翻譯＋英文模式阿拉伯文副標） */}
+          <div className="border-t border-slate-100 pt-5 mt-5 space-y-4">
+            <div>
+              <div className="flex items-center gap-2">
+                <HeartPulse size={18} className="text-rose-500 shrink-0" />
+                <h3 className="font-bold text-slate-800">{t('med_id_section')}</h3>
+              </div>
+              <ArSub k="med_id_section" className="text-xs text-slate-400 font-normal mt-0.5 block text-left" />
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block text-sm font-bold text-slate-700 mb-1">
+                  {t('blood_type')}
+                  <ArSub k="blood_type" className="text-[11px] text-slate-400 font-normal block text-left mt-0.5" />
+                </label>
+                <select
+                  value={formData.bloodType || ''}
+                  onChange={e => setFormData({ ...formData, bloodType: e.target.value })}
+                  className={`w-full border border-slate-200 bg-slate-50/70 focus:bg-white p-3 rounded-xl outline-none focus:ring-2 ${tColor.ring} ${tColor.focusBorder} transition`}
+                >
+                  <option value="">--</option>
+                  <option value="A+">A+</option>
+                  <option value="A-">A-</option>
+                  <option value="B+">B+</option>
+                  <option value="B-">B-</option>
+                  <option value="O+">O+</option>
+                  <option value="O-">O-</option>
+                  <option value="AB+">AB+</option>
+                  <option value="AB-">AB-</option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-sm font-bold text-slate-700 mb-1">
+                  {t('emergency_med')}
+                  <ArSub k="emergency_med" className="text-[11px] text-slate-400 font-normal block text-left mt-0.5" />
+                </label>
+                <input
+                  type="text"
+                  value={formData.emergencyMed || ''}
+                  onChange={e => setFormData({ ...formData, emergencyMed: e.target.value })}
+                  placeholder={t('emergency_med_ph')}
+                  className={`w-full border border-slate-200 bg-slate-50/70 focus:bg-white p-3 rounded-xl outline-none focus:ring-2 ${tColor.ring} ${tColor.focusBorder} transition`}
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block text-sm font-bold text-slate-700 mb-1">
+                  {t('emergency_contact_name')}
+                  <ArSub k="emergency_contact_name" className="text-[11px] text-slate-400 font-normal block text-left mt-0.5" />
+                </label>
+                <input
+                  type="text"
+                  value={formData.emergencyContactName || ''}
+                  onChange={e => setFormData({ ...formData, emergencyContactName: e.target.value })}
+                  placeholder={t('emergency_contact_name_ph')}
+                  className={`w-full border border-slate-200 bg-slate-50/70 focus:bg-white p-3 rounded-xl outline-none focus:ring-2 ${tColor.ring} ${tColor.focusBorder} transition`}
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-bold text-slate-700 mb-1">
+                  {t('emergency_contact_phone')}
+                  <ArSub k="emergency_contact_phone" className="text-[11px] text-slate-400 font-normal block text-left mt-0.5" />
+                </label>
+                <input
+                  type="text"
+                  value={formData.emergencyContactPhone || ''}
+                  onChange={e => setFormData({ ...formData, emergencyContactPhone: e.target.value })}
+                  placeholder={t('emergency_contact_phone_ph')}
+                  className={`w-full border border-slate-200 bg-slate-50/70 focus:bg-white p-3 rounded-xl outline-none focus:ring-2 ${tColor.ring} ${tColor.focusBorder} transition`}
+                />
+              </div>
+            </div>
+          </div>
+          {err && <p className="text-rose-500 text-sm font-medium">{err}</p>}
+          <div className="flex gap-3 pt-4">
+            <button type="button" onClick={() => setView(isEdit ? 'dashboard' : 'home')} className="flex-1 py-3 font-bold text-slate-600 bg-slate-100 rounded-xl hover:bg-slate-200 transition">{t('cancel')}</button>
+            <button type="submit" disabled={isSaving} className={`flex-1 py-3 font-bold text-white ${tColor.bg} rounded-xl shadow-md ${tColor.hover} transition-colors duration-300`}>{isSaving ? '...' : t('submit')}</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+};
+
+/* 🏥 方案 2：極簡智慧醫療風主控台（個人卡片整合過敏原標籤、醫療識別卡與信箱） */
+const DashboardView = () => {
+  const { setView, profile, t, tColor, lang, inboxMessages, setShowInbox, setShowMedicalID } = useAppContext();
+  
+  const buttons = [
+    { id: 'f2', key: 'menu_f2', icon: <ScanLine size={34} />, label: t('menu_f2'), badgeStyle: 'bg-blue-50 text-blue-600 ring-1 ring-blue-100' },
+    { id: 'f3', key: 'menu_f3', icon: <Gamepad2 size={34} />, label: t('menu_f3'), badgeStyle: 'bg-emerald-50 text-emerald-600 ring-1 ring-emerald-100' },
+    { id: 'f4', key: 'menu_f4', icon: <Activity size={34} />, label: t('menu_f4'), badgeStyle: 'bg-violet-50 text-violet-600 ring-1 ring-violet-100' },
+    { id: 'f5', key: 'menu_f5', icon: <Calendar size={34} />, label: t('menu_f5'), badgeStyle: 'bg-amber-50 text-amber-600 ring-1 ring-amber-100' },
+    { id: 'f6', key: 'menu_f6', icon: <MapPin size={34} />, label: t('menu_f6'), badgeStyle: 'bg-sky-50 text-sky-600 ring-1 ring-sky-100' }, 
+    { id: 'f7', key: 'menu_f7', icon: <AlertTriangle size={34} />, label: t('menu_f7'), badgeStyle: 'bg-rose-50 text-rose-600 ring-1 ring-rose-100' }
+  ];
+
+  const userExp = profile?.exp || 0;
+  const currentBadges = BADGE_INFO.filter(b => userExp >= b.expReq);
+  const unreadCount = inboxMessages.filter(m => !m.read).length;
+
+  // 彙整主頁快速檢視的過敏原膠囊標籤
+  const quickAllergens = Array.from(new Set([
+    ...[...(profile?.foodAllergy || []), ...(profile?.airAllergy || []), ...(profile?.cosmeticAllergy || [])]
+      .filter(k => k && k !== 'none')
+      .map(k => (t(k) !== k ? t(k) : k)),
+    ...[profile?.customFoodAllergy, profile?.customFood, profile?.customAirAllergy, profile?.customAir, profile?.customCosmeticAllergy, profile?.customCosmetic]
+      .filter(v => v && v.trim())
+      .flatMap(v => v.split(/[,，、]+/).map(s => s.trim()).filter(Boolean))
+  ]));
+
+  return (
+    <div className="p-4 sm:p-6 max-w-4xl mx-auto flex flex-col items-center">
+      {/* 純白微陰影個人狀態卡片（整合過敏原標籤、醫療卡與信箱） */}
+      <div className="w-full bg-white p-5 rounded-3xl shadow-[0_4px_20px_rgba(15,23,42,0.04)] mb-6 border border-slate-100 relative">
+         <div className="flex items-start sm:items-center gap-4">
+           <img src={profile?.avatarBase64 || DEFAULT_AVATAR} alt="Avatar" className={`w-16 h-16 rounded-full object-cover border-2 ${tColor?.borderLight || 'border-slate-200'} shadow-sm shrink-0`} />
+           <div className="flex-1 min-w-0">
+             <div className="flex justify-between items-center gap-2">
+               <h2 className="text-xl font-extrabold text-slate-900 truncate">Hi, {profile?.username}</h2>
+               <span className={`text-xs font-bold ${tColor.lightBg} ${tColor.textDark} border ${tColor.borderSoft} px-3 py-1 rounded-full shrink-0`}>
+                 {t('care_score')}: {userExp}
+               </span>
+             </div>
+             <p className="text-sm text-slate-500 mt-0.5 mb-2">{t('dashboardSubtitle')}</p>
+
+             {/* 已知過敏原快覽標籤（點擊即可直接展開數位醫療識別卡） */}
+             {quickAllergens.length > 0 && (
+               <div
+                 onClick={() => setShowMedicalID(true)}
+                 title={t('open_med_id_tip')}
+                 className="flex flex-wrap items-center gap-1.5 mb-3 cursor-pointer group"
+               >
+                 <span className="text-[11px] font-bold text-slate-400 mr-0.5">
+                   {t('allergen_tags_label')}
+                 </span>
+                 {quickAllergens.slice(0, 5).map((tag, i) => (
+                   <span key={i} className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-600 border border-rose-200/80 group-hover:bg-rose-100 transition">
+                     {tag}
+                   </span>
+                 ))}
+                 {quickAllergens.length > 5 && (
+                   <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-500">
+                     +{quickAllergens.length - 5}
+                   </span>
+                 )}
+               </div>
+             )}
+
+             <div className="flex flex-wrap items-center justify-between gap-2.5 mt-1">
+               <div className="flex flex-wrap gap-2">
+                 {currentBadges.map(b => (
+                   <div key={b.id} title={t(b.labelKey)} className="w-9 h-9 text-lg bg-slate-50 rounded-full flex items-center justify-center border border-slate-200/80 shadow-sm hover:scale-110 transition cursor-help">
+                     {b.icon}
+                   </div>
+                 ))}
+               </div>
+
+               <div className="flex items-center gap-2 shrink-0">
+                 {/* 🪪 數位醫療識別卡按鈕 */}
+                 <button
+                   type="button"
+                   onClick={() => setShowMedicalID(true)}
+                   className="flex items-center gap-2 px-3.5 py-2 rounded-2xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-sm transition active:scale-95 shadow-sm"
+                 >
+                   <CreditCard size={18} className="text-rose-600 shrink-0" />
+                   <div className="text-left leading-tight">
+                     <span className="block">{t('medical_id')}</span>
+                     {lang === 'en-US' && (
+                       <span dir="rtl" className="text-[10px] font-medium opacity-80 block leading-none mt-0.5">
+                         الهوية الطبية
+                       </span>
+                     )}
+                   </div>
+                 </button>
+
+                 {/* 📬 信箱按鈕（含未讀紅點數字） */}
+                 <button
+                   type="button"
+                   onClick={() => setShowInbox(true)}
+                   className={`relative flex items-center gap-2 px-3.5 py-2 rounded-2xl border font-bold text-sm transition active:scale-95 shadow-sm shrink-0 ${
+                     unreadCount > 0
+                       ? 'bg-amber-50 hover:bg-amber-100 text-amber-800 border-amber-200'
+                       : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200'
+                   }`}
+                 >
+                   <Mail size={18} className={unreadCount > 0 ? 'text-amber-600' : 'text-slate-500'} />
+                   <div className="text-left leading-tight">
+                     <span className="block">{t('inbox')}</span>
+                     {lang === 'en-US' && (
+                       <span dir="rtl" className="text-[10px] font-medium opacity-75 block leading-none mt-0.5">
+                         الإشعارات
+                       </span>
+                     )}
+                   </div>
+                   {unreadCount > 0 && (
+                     <span className="min-w-[20px] h-5 px-1.5 rounded-full bg-rose-500 text-white text-xs font-extrabold flex items-center justify-center shadow-sm">
+                       {unreadCount}
+                     </span>
+                   )}
+                 </button>
+               </div>
+             </div>
+           </div>
+         </div>
+      </div>
+
+      {/* 2x3 加大版純白 Bento 醫療卡片 */}
+      <div className="grid grid-cols-2 md:grid-cols-3 gap-5 w-full">
+        {buttons.map(btn => (
+          <button
+            key={btn.id}
+            onClick={() => setView(btn.id)}
+            className="bg-white hover:bg-slate-50/70 rounded-3xl p-7 min-h-[185px] flex flex-col items-center justify-center gap-4 shadow-[0_4px_20px_rgba(15,23,42,0.04)] hover:shadow-[0_12px_28px_rgba(15,23,42,0.08)] border border-slate-100/90 transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.98] group"
+          >
+            <div className={`w-16 h-16 rounded-2xl flex items-center justify-center ${btn.badgeStyle} group-hover:scale-105 transition-transform duration-200`}>
+              {btn.icon}
+            </div>
+            <div className="text-center">
+              <span className="font-extrabold text-slate-800 text-base md:text-lg leading-snug block">{btn.label}</span>
+              <ArSub k={btn.key} className="text-xs sm:text-sm font-medium text-slate-400 mt-1 block leading-snug" />
+            </div>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+const F2ImageRecView = () => {
+  const { t, setView, profile, lang, showToast, addExp, handleSendToLine, baseUser, appUser, db, appId } = useAppContext();
+  const onBack = () => { stopCamera(); setView('dashboard'); };
+  const [imageSrc, setImageSrc] = useState(null);
+  const [barcodeInput, setBarcodeInput] = useState('');
+  const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const [isScanningBarcode, setIsScanningBarcode] = useState(false);
+  const [result, setResult] = useState(null);
+  const [generatedImage, setGeneratedImage] = useState(null);
+  const [isGeneratingImage, setIsGeneratingImage] = useState(false);
+  const [showFallbackChart, setShowFallbackChart] = useState(false);
+  const [detectedType, setDetectedType] = useState(null);
+
+  // 歷史掃描紀錄狀態
+  const [scanHistory, setScanHistory] = useState([]);
+  const [loadingHistory, setLoadingHistory] = useState(false);
+  const [historyFilter, setHistoryFilter] = useState('all'); // 'all' | 'safe' | 'risk'
+  const [historySearch, setHistorySearch] = useState('');
+  const [activeHistoryId, setActiveHistoryId] = useState(null);
+  const [showClearConfirm, setShowClearConfirm] = useState(false);
+  const [isClearingHistory, setIsClearingHistory] = useState(false);
+
+  const fileInputRef = useRef(null);
+  const videoRef = useRef(null);
+  const canvasRef = useRef(null);
+  const streamRef = useRef(null);
+  const resultSectionRef = useRef(null);
+  const [cameraMode, setCameraMode] = useState(null);
+  const [streamSignal, setStreamSignal] = useState(0);
+
+  const isZh = lang.startsWith('zh');
+  const isEn = lang === 'en-US';
+  const hText = {
+    title: isZh ? '歷史掃描紀錄' : 'Scan History',
+    subAr: 'سجل الفحص السابق',
+    searchPlaceholder: isZh ? '搜尋品名、條碼或過敏原...' : 'Search product, barcode, or allergen...',
+    all: isZh ? '全部' : 'All',
+    safe: isZh ? '安全' : 'Safe',
+    risk: isZh ? '警示' : 'Risk',
+    clearAll: isZh ? '清空紀錄' : 'Clear All',
+    empty: isZh ? '尚無掃描紀錄，完成第一次成分快篩後將自動保存於此。' : 'No scan records yet. Completed screenings will be saved here automatically.',
+    noMatch: isZh ? '查無符合條件的紀錄' : 'No matching records found',
+    tagPhoto: isZh ? '拍照辨識' : 'Photo',
+    tagBarcode: isZh ? '條碼掃描' : 'Barcode',
+    tagText: isZh ? '品名快篩' : 'Search',
+    badgeSafe: isZh ? '安全通過' : 'Safe',
+    badgeRisk: isZh ? '檢出風險' : 'Risk Alert',
+    viewReport: isZh ? '查看報告' : 'View',
+    deleted: isZh ? '已刪除此筆掃描紀錄' : 'Scan record deleted',
+    cleared: isZh ? '已清空所有掃描紀錄' : 'Scan history cleared',
+    loadedHistory: isZh ? '已載入歷史分析報告' : 'Loaded saved report',
+    confirmClearTitle: isZh ? '確認清空所有掃描紀錄？' : 'Clear all scan history?',
+    confirmClearDesc: isZh ? '清空後將無法復原，您可以隨時重新掃描商品建立新紀錄。' : 'This cannot be undone. You can always scan items again anytime.',
+    confirmClearBtn: isZh ? '確認清空' : 'Clear All'
+  };
+
+  // 壓縮縮圖供雲端紀錄保存，避免超出 Firestore 文件大小上限
+  const createThumbnail = (dataUrl, maxDim = 180) => new Promise((resolve) => {
+    if (!dataUrl) return resolve(null);
+    const img = new Image();
+    img.onload = () => {
+      const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+      const w = Math.max(1, Math.round(img.width * scale));
+      const h = Math.max(1, Math.round(img.height * scale));
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, w, h);
+      resolve(canvas.toDataURL('image/jpeg', 0.55));
+    };
+    img.onerror = () => resolve(null);
+    img.src = dataUrl;
+  });
+
+  // 載入使用者的歷史掃描紀錄
+  useEffect(() => {
+    if (!baseUser || !appUser) return;
+    let mounted = true;
+    setLoadingHistory(true);
+    getDocs(query(collection(db, 'artifacts', appId, 'public', 'data', 'scan_history')))
+      .then((snap) => {
+        if (!mounted) return;
+        const list = snap.docs
+          .map((d) => ({ id: d.id, ...d.data() }))
+          .filter((d) => d.username === appUser)
+          .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+        setScanHistory(list);
+      })
+      .catch(() => {})
+      .finally(() => { if (mounted) setLoadingHistory(false); });
+    return () => { mounted = false; };
+  }, [baseUser, appUser, db, appId]);
+
+  const stopCamera = () => {
+    if (streamRef.current) { streamRef.current.getTracks().forEach(track => track.stop()); streamRef.current = null; }
+    setStreamSignal(Date.now()); setCameraMode(null);
+  };
+
+  useEffect(() => { return () => stopCamera(); }, []);
+
+  const startCamera = async (mode) => {
+    setCameraMode(mode); setImageSrc(null); setResult(null); setGeneratedImage(null); setShowFallbackChart(false); setBarcodeInput(''); setDetectedType(null); setActiveHistoryId(null);
+    try {
+      const mediaStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+      streamRef.current = mediaStream; setStreamSignal(Date.now()); 
+    } catch (err) {
+      showToast(t('toast_camera_error') || 'Camera access failed', 'error'); setCameraMode(null);
+    }
+  };
+
+  useEffect(() => {
+    if (cameraMode && videoRef.current && streamRef.current) videoRef.current.srcObject = streamRef.current;
+  }, [cameraMode, streamSignal]);
+
+  const capturePhoto = async () => {
+    if (!videoRef.current || !canvasRef.current || !streamRef.current) return;
+    const video = videoRef.current; const canvas = canvasRef.current;
+    canvas.width = video.videoWidth; canvas.height = video.videoHeight;
+    const ctx = canvas.getContext('2d'); ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+    const imageUrl = canvas.toDataURL('image/jpeg', 0.8); 
+
+    const currentMode = cameraMode; stopCamera(); 
+
+    if (currentMode === 'barcode') {
+      setIsScanningBarcode(true); let detectedBarcode = null;
+      try {
+        if ('BarcodeDetector' in window) {
+          const barcodeDetector = new window.BarcodeDetector(); const img = new Image(); img.src = imageUrl;
+          await new Promise((resolve) => { img.onload = resolve; });
+          const barcodes = await barcodeDetector.detect(img);
+          if (barcodes.length > 0) detectedBarcode = barcodes[0].rawValue;
+        }
+      } catch (err) {}
+
+      if (!detectedBarcode) {
+        try {
+          const b64Clean = imageUrl.split(',')[1];
+          const ocrPrompt = "Please carefully read and extract the barcode number (usually 8 to 13 continuous digits) from this image. Return ONLY the digits without any spaces or words. If no barcode is clearly visible, return the exact word 'NONE'.";
+          const ocrResult = await callGeminiImage(ocrPrompt, b64Clean);
+          const cleanedResult = ocrResult.replace(/\D/g, ''); 
+          if (cleanedResult.length >= 7) detectedBarcode = cleanedResult;
+        } catch (e) {}
+      }
+
+      if (detectedBarcode) {
+        setBarcodeInput(detectedBarcode); setIsScanningBarcode(false); startAutoAnalysis(null, detectedBarcode);
+      } else {
+        setTimeout(() => { setIsScanningBarcode(false); showToast(lang === 'zh-TW' || lang === 'zh-CN' ? '⚠️ 鏡頭對焦模糊。建議您使用「手動輸入」直接搜尋產品名稱！' : '⚠️ Camera out of focus. Please use manual input to search by product name.', 'error'); }, 1000);
+      }
+    } else {
+      setImageSrc(imageUrl); startAutoAnalysis(imageUrl, null);
+    }
+  };
+
+  const handleFileChange = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      const imageUrl = URL.createObjectURL(file); setImageSrc(imageUrl); setBarcodeInput('');
+      const reader = new FileReader();
+      reader.onload = (event) => startAutoAnalysis(event.target.result, null);
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const handleBarcodeSubmit = (e) => {
+    e.preventDefault(); if (!barcodeInput.trim()) return;
+    setImageSrc(null); startAutoAnalysis(null, barcodeInput);
+  };
+
+  const startAutoAnalysis = async (base64Data, barcodeText) => {
+    setIsAnalyzing(true); setResult(null); setGeneratedImage(null); setShowFallbackChart(false); setActiveHistoryId(null);
+    let taskDescription = '';
+    let scanSource = 'photo';
+    let presetProductName = '';
+
+    if (base64Data) {
+      scanSource = 'photo';
+      taskDescription = '請分析圖片中的食品或化妝品成分表。';
+    } else if (barcodeText) {
+      const cleanInput = barcodeText.trim();
+      const isNumericBarcode = /^\d{7,14}$/.test(cleanInput);
+      if (isNumericBarcode) {
+        scanSource = 'barcode';
+        try {
+          const offRes = await fetch(`https://world.openfoodfacts.org/api/v0/product/${cleanInput}.json`);
+          const offData = await offRes.json();
+          if (offData.status === 1 && offData.product) {
+            const productName = offData.product.product_name || '未知產品';
+            presetProductName = offData.product.product_name || '';
+            const ingredients = offData.product.ingredients_text || '未提供詳細成分';
+            taskDescription = `這是從全球食品庫查到的真實產品資訊：\n名稱：${productName}\n成分：${ingredients}。\n請基於此進行過敏分析。`;
+          } else {
+            showToast(lang.startsWith('zh') ? '全球食品庫查無此條碼，請直接輸入產品名稱' : 'Barcode not found in database. Please enter product name.', 'error');
+            setIsAnalyzing(false); return;
+          }
+        } catch (error) {
+          showToast(lang.startsWith('zh') ? '條碼資料庫連線失敗' : 'Database connection failed', 'error');
+          setIsAnalyzing(false); return;
+        }
+      } else {
+        scanSource = 'text';
+        presetProductName = cleanInput;
+        taskDescription = `請分析「${cleanInput}」這個常見食品或產品，並依據其通常成分進行過敏分析。`;
+      }
+    }
+
+    const suspected = profile?.suspectedAllergy ? `(Suspected: ${profile.suspectedAllergy})` : '';
+    const userAllergies = `Known: Air[${profile?.airAllergy?.join(',')}], Food[${profile?.foodAllergy?.join(',')}], Cosmetic[${profile?.cosmeticAllergy?.join(',')}]. ${suspected}. Custom: ${profile?.customFoodAllergy}, ${profile?.customAirAllergy}, ${profile?.customCosmeticAllergy}. Atopic Dermatitis: ${profile?.atopicDermatitis}`;
+
+    const prompt = `You are a professional allergy advisor.
+    User profile: ${userAllergies}.
+    Task: ${taskDescription}
+    Determine if it is safe and list potential allergens. Strict language: ${lang}.
+    Determine if the image/product is "menu", "food", or "cosmetics".
+    CRITICAL: MUST add "product_name" (short, clear product or dish name in ${lang}) and "ingredients_english" (array of raw ingredients in pure English e.g., ["Raw Potato", "Fresh Shrimp"]).
+    Return ONLY JSON:
+    { "product_name": "Product or Dish Name", "type": "food", "safe": boolean, "allergens": ["Allergen 1"], "ingredients_english": ["Raw Potato"], "desc": "Short warning/safe title", "full_analysis": "Detailed analysis" }`;
+
+    try {
+      let resText;
+      if (base64Data) {
+        const b64Clean = base64Data.split(',')[1];
+        resText = await callGeminiImage(prompt, b64Clean);
+      } else {
+        resText = await callGemini(prompt, "Return JSON only");
+      }
+      const data = JSON.parse(cleanJSON(resText));
+      setDetectedType(data.type || 'none');
+      setResult(data);
+      addExp(10);
+
+      // 自動將此次掃描紀錄保存至 Firestore 歷史掃描紀錄
+      if (baseUser && appUser) {
+        try {
+          const thumb = base64Data ? await createThumbnail(base64Data, 180) : null;
+          const recordTitle = (data.product_name && data.product_name.trim())
+            || presetProductName
+            || (barcodeText ? barcodeText.trim() : '')
+            || data.desc
+            || (isZh ? '成分掃描項目' : 'Scanned Item');
+
+          const newRecord = {
+            username: appUser,
+            title: recordTitle,
+            source: scanSource,
+            barcode: scanSource === 'barcode' ? barcodeText.trim() : '',
+            type: data.type || 'food',
+            safe: Boolean(data.safe),
+            allergens: Array.isArray(data.allergens) ? data.allergens : [],
+            ingredients_english: Array.isArray(data.ingredients_english) ? data.ingredients_english : [],
+            desc: data.desc || '',
+            full_analysis: data.full_analysis || '',
+            thumbnail: thumb,
+            timestamp: Date.now()
+          };
+          const docRef = await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'scan_history'), newRecord);
+          setScanHistory((prev) => [{ id: docRef.id, ...newRecord }, ...prev]);
+          setActiveHistoryId(docRef.id);
+        } catch (saveErr) {
+          console.warn('保存掃描紀錄失敗:', saveErr);
+        }
+      }
+    } catch (e) {
+      showToast(e.message || 'Analysis failed', 'error');
+      setResult({ safe: false, allergens: [t('unknown_allergen')], ingredients_english: ['Unknown Food'], desc: t('warning_result'), full_analysis: e.message || 'Failed to get AI response.' });
+    }
+    setIsAnalyzing(false);
+  };
+
+  // 點擊歷史紀錄：直接還原當時的完整分析報告
+  const handleSelectHistory = (rec) => {
+    setActiveHistoryId(rec.id);
+    setImageSrc(rec.thumbnail || null);
+    setBarcodeInput(rec.barcode || '');
+    setDetectedType(rec.type || 'food');
+    setGeneratedImage(null);
+    setShowFallbackChart(false);
+    setResult({
+      product_name: rec.title,
+      type: rec.type,
+      safe: rec.safe,
+      allergens: rec.allergens || [],
+      ingredients_english: rec.ingredients_english || [],
+      desc: rec.desc || (rec.safe ? t('safe_result') : t('warning_result')),
+      full_analysis: rec.full_analysis || ''
+    });
+    showToast(hText.loadedHistory);
+    setTimeout(() => {
+      resultSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 80);
+  };
+
+  const handleDeleteHistoryItem = async (id, e) => {
+    e.stopPropagation();
+    try {
+      await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'scan_history', id));
+      setScanHistory((prev) => prev.filter((item) => item.id !== id));
+      if (activeHistoryId === id) setActiveHistoryId(null);
+      showToast(hText.deleted);
+    } catch (err) {
+      showToast(isZh ? '刪除失敗，請重試' : 'Failed to delete', 'error');
+    }
+  };
+
+  const handleClearAllHistory = async () => {
+    setIsClearingHistory(true);
+    try {
+      await Promise.all(
+        scanHistory.map((item) => deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'scan_history', item.id)))
+      );
+      setScanHistory([]);
+      setActiveHistoryId(null);
+      setShowClearConfirm(false);
+      showToast(hText.cleared);
+    } catch (err) {
+      showToast(isZh ? '清空失敗，請重試' : 'Failed to clear history', 'error');
+    }
+    setIsClearingHistory(false);
+  };
+
+  const handleGenerateImage = async () => {
+    if (!result) return;
+    if (result.allergens && (result.allergens.includes(t('unknown_allergen')) || result.allergens.includes('Unknown'))) {
+      showToast('Analysis failed. Cannot generate image.', 'error'); return;
+    }
+    setIsGeneratingImage(true); setShowFallbackChart(false);
+    const ingredients = result.ingredients_english && result.ingredients_english.length > 0 ? result.ingredients_english.join(', ') : 'fresh healthy food components';
+    const imgUrl = await callImageGeneration(ingredients);
+    if (imgUrl) setGeneratedImage(imgUrl);
+    else { showToast(t('toast_img_gen_failed'), 'error'); setShowFallbackChart(true); }
+    setIsGeneratingImage(false);
+  };
+
+  let fallbackRadarData = [];
+  if (result?.allergens && result.allergens.length > 0) {
+    fallbackRadarData = result.allergens.map(a => ({ subject: a, A: Math.floor(Math.random() * 50) + 50, fullMark: 100 }));
+    if (fallbackRadarData.length === 1) { fallbackRadarData.push({ subject: 'Cross Reactivity', A: 40, fullMark: 100 }); fallbackRadarData.push({ subject: 'Additives', A: 30, fullMark: 100 }); } 
+    else if (fallbackRadarData.length === 2) { fallbackRadarData.push({ subject: 'Other Risks', A: 20, fullMark: 100 }); }
+  } else {
+    fallbackRadarData = [ { subject: 'Overall Risk', A: 10, fullMark: 100 }, { subject: 'Additives', A: 5, fullMark: 100 }, { subject: 'Allergy Potential', A: 0, fullMark: 100 } ];
+  }
+
+  // 篩選後的歷史清單與統計
+  const safeCount = scanHistory.filter((r) => r.safe).length;
+  const riskCount = scanHistory.filter((r) => !r.safe).length;
+  const filteredHistory = scanHistory.filter((rec) => {
+    if (historyFilter === 'safe' && !rec.safe) return false;
+    if (historyFilter === 'risk' && rec.safe) return false;
+    if (historySearch.trim()) {
+      const q = historySearch.trim().toLowerCase();
+      const hay = `${rec.title || ''} ${rec.barcode || ''} ${(rec.allergens || []).join(' ')} ${rec.desc || ''}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  const getSourceLabel = (src) => {
+    if (src === 'barcode') return hText.tagBarcode;
+    if (src === 'text') return hText.tagText;
+    return hText.tagPhoto;
+  };
+
+  return (
+    <div className="max-w-4xl mx-auto p-4 sm:p-6 relative">
+      {/* 清空歷史紀錄自訂確認彈窗 */}
+      {showClearConfirm && (
+        <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl w-full max-w-sm p-6 shadow-2xl border border-rose-100 text-center animate-[fadeIn_0.2s_ease-out]">
+            <div className="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 border border-rose-100 flex items-center justify-center mx-auto mb-3">
+              <Trash2 size={24} />
+            </div>
+            <h3 className="text-lg font-extrabold text-slate-900">{hText.confirmClearTitle}</h3>
+            {isEn && (
+              <span dir="rtl" className="text-xs text-rose-500 font-medium mt-0.5 block">
+                هل تريد مسح جميع سجلات الفحص؟
+              </span>
+            )}
+            <p className="text-xs text-slate-500 mt-2.5 mb-5 leading-relaxed">{hText.confirmClearDesc}</p>
+            <div className="flex gap-3">
+              <button
+                type="button"
+                disabled={isClearingHistory}
+                onClick={() => setShowClearConfirm(false)}
+                className="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl transition disabled:opacity-50"
+              >
+                {t('cancel')}
+              </button>
+              <button
+                type="button"
+                disabled={isClearingHistory}
+                onClick={handleClearAllHistory}
+                className="flex-1 py-2.5 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-xl shadow-sm transition disabled:opacity-50"
+              >
+                {isClearingHistory ? '...' : hText.confirmClearBtn}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <div className="bg-white rounded-3xl p-4 sm:p-5 shadow-[0_4px_20px_rgba(15,23,42,0.04)] border border-slate-100 flex items-center gap-3 mb-6">
+        <button onClick={onBack} className="p-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl transition shrink-0">
+          <ChevronLeft size={22} />
+        </button>
+        <div className="w-10 h-10 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+          <ScanLine size={22} />
+        </div>
+        <div>
+          <h2 className="text-lg sm:text-xl font-extrabold text-slate-900 leading-tight">{t('ai_passport')}</h2>
+          <ArSub k="ai_passport" className="text-xs font-medium text-slate-400 mt-0.5 block text-left" />
+        </div>
+      </div>
+
+      <input type="file" accept="image/*" ref={fileInputRef} onChange={handleFileChange} className="hidden" />
+
+      <div className="bg-white p-6 rounded-3xl shadow-[0_4px_20px_rgba(15,23,42,0.04)] border border-slate-100 mb-6">
+        <div className="mb-4">
+          <h3 className="font-bold text-slate-800 flex items-center gap-2"><ImageIcon size={20} className="text-blue-500" /> {t('take_photo')} / {t('upload_photo')}</h3>
+          <ArSub k="f2_photo_section" className="text-xs text-slate-400 font-normal mt-0.5 block text-left" />
+        </div>
+        <div className="grid grid-cols-2 gap-4 mb-6">
+          <button onClick={() => startCamera('food')} className="flex flex-col items-center justify-center p-5 bg-slate-50/80 rounded-2xl border border-slate-200/80 active:scale-95 transition hover:bg-blue-50/70 hover:border-blue-200"><Camera size={34} className="text-blue-500 mb-2" /><span className="font-bold text-slate-700 text-sm">{t('take_photo')}</span></button>
+          <button onClick={() => fileInputRef.current?.click()} className="flex flex-col items-center justify-center p-5 bg-slate-50/80 rounded-2xl border border-slate-200/80 active:scale-95 transition hover:bg-indigo-50/70 hover:border-indigo-200"><Upload size={34} className="text-indigo-500 mb-2" /><span className="font-bold text-slate-700 text-sm">{t('upload_photo')}</span></button>
+        </div>
+        <div className="relative flex items-center justify-center mb-6"><div className="border-t border-slate-200 absolute w-full"></div><span className="bg-white px-4 text-xs font-bold text-slate-400 relative z-10">OR</span></div>
+        <div className="mb-4">
+          <h3 className="font-bold text-slate-800 flex items-center gap-2"><Barcode size={20} className="text-teal-500" /> {t('barcode_query')}</h3>
+          <ArSub k="barcode_query" className="text-xs text-slate-400 font-normal mt-0.5 block text-left" />
+        </div>
+        <div className="flex flex-col gap-3">
+          <button onClick={() => startCamera('barcode')} className="w-full flex items-center justify-center p-4 bg-teal-50 text-teal-700 rounded-2xl border border-teal-200/80 font-bold active:scale-95 transition hover:bg-teal-100/80"><ScanLine size={22} className="mr-2" />{t('take_barcode_photo')}</button>
+          <div className="relative flex items-center justify-center my-1"><span className="bg-white px-2 text-xs font-bold text-slate-400">{t('or_manual_input')}</span></div>
+          <form onSubmit={handleBarcodeSubmit} className="flex gap-2">
+            <div className="relative flex-1">
+              <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none"><Barcode size={20} className="text-slate-400" /></div>
+              <input type="text" value={barcodeInput} onChange={(e) => setBarcodeInput(e.target.value)} placeholder={t('barcode_input_placeholder')} className="w-full pl-11 pr-3 py-3 bg-slate-50/80 focus:bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none transition text-sm font-medium" />
+            </div>
+            <button type="submit" disabled={isAnalyzing || isScanningBarcode} className="bg-teal-600 hover:bg-teal-700 text-white px-5 py-3 rounded-xl font-bold shadow-sm transition disabled:opacity-50"><Search size={20} /></button>
+          </form>
+        </div>
+      </div>
+
+      {cameraMode && (
+        <div className="fixed inset-0 z-50 bg-black flex flex-col animate-[fadeIn_0.2s_ease-out]">
+          <div className="flex justify-between items-center p-4 bg-gradient-to-b from-black/80 to-transparent absolute top-0 w-full z-10">
+            <button onClick={stopCamera} className="text-white bg-gray-800/80 p-2 rounded-full hover:bg-gray-700 transition"><ChevronLeft size={24} /></button>
+            <span className="text-white font-bold tracking-wider drop-shadow-md">{cameraMode === 'barcode' ? t('take_barcode_photo') : t('take_photo')}</span>
+            <div className="w-10"></div>
+          </div>
+          <video ref={videoRef} autoPlay playsInline muted className="w-full h-full object-cover"></video>
+          <canvas ref={canvasRef} className="hidden"></canvas>
+          {cameraMode === 'barcode' && (
+            <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 border-2 border-teal-500 w-3/4 h-48 shadow-[0_0_0_9999px_rgba(0,0,0,0.6)] flex items-center justify-center">
+               <div className="w-full h-0.5 bg-teal-400 shadow-[0_0_8px_2px_rgba(45,212,191,0.8)] animate-[pulse_1s_ease-in-out_infinite] absolute"></div>
+            </div>
+          )}
+          <div className="absolute bottom-0 w-full p-8 flex justify-center bg-gradient-to-t from-black/80 to-transparent pb-safe">
+            <button onClick={capturePhoto} className="w-20 h-20 bg-white rounded-full border-4 border-gray-300 shadow-2xl active:scale-95 transition flex items-center justify-center hover:bg-gray-100"><Camera size={32} className="text-gray-800" /></button>
+          </div>
+        </div>
+      )}
+
+      {isScanningBarcode && (
+        <div className="flex flex-col items-center justify-center p-8 bg-white rounded-3xl shadow-sm border border-slate-100 mb-6">
+          <ScanLine size={48} className="text-teal-500 animate-[bounce_1s_ease-in-out_infinite] mb-4" />
+          <p className="text-slate-600 font-bold">{t('scanning_barcode')}</p>
+        </div>
+      )}
+
+      <div ref={resultSectionRef}>
+        {imageSrc && !isScanningBarcode && (
+          <div className="bg-white p-3 rounded-3xl shadow-sm border border-slate-100 mb-6">
+            <img src={imageSrc} alt="Uploaded" className="w-full h-56 object-cover rounded-2xl" />
+          </div>
+        )}
+
+        {barcodeInput && !imageSrc && !isScanningBarcode && (
+          <div className="bg-teal-50 p-4 rounded-3xl border border-teal-100 mb-6 flex flex-col items-center justify-center">
+             <Barcode size={48} className="text-teal-500 mb-2 opacity-60" />
+             <p className="text-teal-800 font-bold text-lg tracking-widest">{barcodeInput}</p>
+          </div>
+        )}
+
+        {isAnalyzing && (
+          <div className="flex flex-col items-center justify-center p-8 bg-white rounded-3xl shadow-sm border border-slate-100 mb-6">
+            <div className="w-12 h-12 border-4 border-blue-100 border-t-blue-600 rounded-full animate-spin mb-4"></div>
+            <p className="text-slate-600 font-bold">{t('analyzing')}</p>
+          </div>
+        )}
+
+        {result && !isAnalyzing && !isScanningBarcode && (
+          <div className="bg-white rounded-3xl shadow-[0_8px_28px_rgba(15,23,42,0.06)] border border-slate-100 overflow-hidden animate-[fadeIn_0.5s_ease-out] mb-6">
+            <div className={`p-4 sm:p-5 ${result.safe ? 'bg-emerald-500' : 'bg-rose-500'} text-white flex items-center justify-between gap-2`}>
+              <div className="flex items-center min-w-0">
+                {result.safe ? <CheckCircle size={26} className="mr-2.5 shrink-0" /> : <AlertCircle size={26} className="mr-2.5 shrink-0" />}
+                <div className="min-w-0">
+                  {result.product_name && (
+                    <div className="text-xs font-bold text-white/85 truncate">{result.product_name}</div>
+                  )}
+                  <h3 className="font-bold text-lg leading-snug">{result.safe ? t('safe_result') : result.desc}</h3>
+                </div>
+              </div>
+            </div>
+            <div className="p-5 sm:p-6">
+              {!result.safe && result.allergens && result.allergens.length > 0 && (
+                <>
+                  <p className="text-sm text-slate-500 mb-2 font-bold">{t('suspectedLabel')}</p>
+                  <div className="flex flex-wrap gap-2 mb-4">
+                    {result.allergens.map((allergen, idx) => (
+                      <span key={idx} className="bg-rose-50 text-rose-700 px-3 py-1 rounded-full font-bold text-sm border border-rose-200">
+                        {allergen}
+                      </span>
+                    ))}
+                  </div>
+                </>
+              )}
+
+              {result.full_analysis && (
+                <div className={`mb-6 p-4 rounded-2xl border text-sm leading-relaxed whitespace-pre-wrap ${result.safe ? 'bg-emerald-50/70 border-emerald-100 text-emerald-950' : 'bg-rose-50/70 border-rose-100 text-rose-950'}`}>
+                  {result.full_analysis}
+                </div>
+              )}
+
+              {detectedType === 'food' && result.ingredients_english && result.ingredients_english.length > 0 && (
+                <div className="mb-6 bg-slate-50/80 p-5 rounded-2xl border border-slate-200/70">
+                  <div className="border-b border-slate-200 pb-2 mb-4">
+                    <h4 className="font-bold text-slate-800 flex items-center gap-2">📊 {t('f2_panel_title')}</h4>
+                    <ArSub k="breakdown_title" className="text-xs text-slate-400 font-normal mt-0.5 block text-left" />
+                  </div>
+                  <p className="text-xs text-slate-500 font-bold mb-3">🧩 {t('f2_detected_ing')}</p>
+                  <div className="grid grid-cols-2 md:grid-cols-3 gap-3 mb-6">
+                    {result.ingredients_english.map((ing, idx) => (
+                      <div key={idx} className="bg-white border border-indigo-100 text-indigo-700 font-medium py-2 px-3 rounded-xl text-center shadow-sm text-sm">{ing}</div>
+                    ))}
+                  </div>
+
+                  {!generatedImage && !showFallbackChart && (
+                    <button onClick={handleGenerateImage} disabled={isGeneratingImage} className="w-full flex items-center justify-center py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl shadow-sm transition gap-2 disabled:opacity-50">
+                      {isGeneratingImage ? <span className="animate-pulse">{t('drawing_image')}</span> : `🎨 ${t('generate_breakdown')}`}
+                    </button>
+                  )}
+
+                  {generatedImage && !showFallbackChart && (
+                    <div className="mt-4 animate-[fadeIn_0.5s_ease-out]">
+                       <img src={generatedImage} alt="Breakdown" className="w-full rounded-2xl shadow-sm border border-slate-200 object-cover" />
+                    </div>
+                  )}
+
+                  {showFallbackChart && fallbackRadarData.length > 0 && (
+                    <div className="mt-4 animate-[fadeIn_0.5s_ease-out]">
+                       <p className="text-xs text-slate-500 font-bold mb-3">🕸️ {t('fallback_radar_title')}</p>
+                       <div className="h-48 w-full bg-white rounded-2xl border border-slate-200">
+                         <ResponsiveContainer width="100%" height="100%">
+                           <RadarChart cx="50%" cy="50%" outerRadius="80%" data={fallbackRadarData}>
+                             <PolarGrid />
+                             <PolarAngleAxis dataKey="subject" tick={{ fill: '#475569', fontSize: 10, fontWeight: 'bold' }} />
+                             <PolarRadiusAxis angle={30} domain={[0, 100]} tick={false} />
+                             <Radar name="Analysis" dataKey="A" stroke={result.safe ? "#10b981" : "#f43f5e"} fill={result.safe ? "#10b981" : "#f43f5e"} fillOpacity={0.5} />
+                           </RadarChart>
+                         </ResponsiveContainer>
+                       </div>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              <button onClick={() => handleSendToLine(`🕵️‍♂️ AllergenZero AI Analysis Report：\n\n${result.product_name ? `📦 ${result.product_name}\n` : ''}${result.desc}\n\n${result.full_analysis}`)} className="w-full flex items-center justify-center py-3.5 bg-[#06C755] hover:bg-[#05b34c] text-white rounded-2xl font-bold shadow-sm active:scale-95 transition mt-4">
+                <Share2 size={20} className="mr-2" />
+                {t('send_to_line')}
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* 🕒 歷史掃描紀錄卡片（支援搜尋、安全／警示篩選、點擊重開報告與刪除） */}
+      <div className="bg-white p-6 rounded-3xl shadow-[0_4px_20px_rgba(15,23,42,0.04)] border border-slate-100">
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b border-slate-100">
+          <div className="flex items-center gap-2.5">
+            <div className="w-9 h-9 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center shrink-0">
+              <Clock size={19} />
+            </div>
+            <div>
+              <h3 className="font-extrabold text-lg text-slate-900 leading-tight flex items-center gap-2">
+                {hText.title}
+                <span className="text-xs font-bold bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full">
+                  {scanHistory.length}
+                </span>
+              </h3>
+              {isEn && (
+                <span dir="rtl" className="text-xs text-slate-400 font-medium block text-left mt-0.5">
+                  {hText.subAr}
+                </span>
+              )}
+            </div>
+          </div>
+
+          {scanHistory.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setShowClearConfirm(true)}
+              className="text-xs font-bold text-rose-600 hover:bg-rose-100 bg-rose-50 border border-rose-200 px-3 py-1.5 rounded-xl flex items-center gap-1.5 transition"
+            >
+              <Trash2 size={14} /> {hText.clearAll}
+            </button>
+          )}
+        </div>
+
+        {/* 搜尋框與安全／警示篩選標籤 */}
+        {scanHistory.length > 0 && (
+          <div className="flex flex-col sm:flex-row gap-3 mb-4">
+            <div className="relative flex-1">
+              <Search size={16} className="text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                type="text"
+                value={historySearch}
+                onChange={(e) => setHistorySearch(e.target.value)}
+                placeholder={hText.searchPlaceholder}
+                className="w-full pl-9 pr-8 py-2.5 bg-slate-50/80 focus:bg-white border border-slate-200 rounded-xl text-sm outline-none focus:ring-2 focus:ring-blue-400 transition"
+              />
+              {historySearch && (
+                <button
+                  type="button"
+                  onClick={() => setHistorySearch('')}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                >
+                  <X size={15} />
+                </button>
+              )}
+            </div>
+
+            <div className="flex gap-1.5 bg-slate-100 p-1 rounded-xl shrink-0">
+              <button
+                type="button"
+                onClick={() => setHistoryFilter('all')}
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition ${
+                  historyFilter === 'all' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-700'
+                }`}
+              >
+                {hText.all} ({scanHistory.length})
+              </button>
+              <button
+                type="button"
+                onClick={() => setHistoryFilter('safe')}
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition ${
+                  historyFilter === 'safe' ? 'bg-emerald-500 text-white shadow-sm' : 'text-slate-500 hover:text-emerald-600'
+                }`}
+              >
+                {hText.safe} ({safeCount})
+              </button>
+              <button
+                type="button"
+                onClick={() => setHistoryFilter('risk')}
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition ${
+                  historyFilter === 'risk' ? 'bg-rose-500 text-white shadow-sm' : 'text-slate-500 hover:text-rose-600'
+                }`}
+              >
+                {hText.risk} ({riskCount})
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* 紀錄清單 */}
+        {loadingHistory ? (
+          <div className="py-8 text-center text-sm font-bold text-slate-400 animate-pulse">Loading...</div>
+        ) : scanHistory.length === 0 ? (
+          <div className="py-10 text-center bg-slate-50/70 rounded-2xl border border-dashed border-slate-200 px-4">
+            <Clock size={30} className="text-slate-300 mx-auto mb-2" />
+            <p className="text-sm text-slate-400 font-semibold">{hText.empty}</p>
+          </div>
+        ) : filteredHistory.length === 0 ? (
+          <div className="py-8 text-center text-sm text-slate-400 font-semibold bg-slate-50/70 rounded-2xl">
+            {hText.noMatch}
+          </div>
+        ) : (
+          <div className="space-y-3 max-h-96 overflow-y-auto pr-1">
+            {filteredHistory.map((rec) => {
+              const isSelected = activeHistoryId === rec.id;
+              return (
+                <div
+                  key={rec.id}
+                  onClick={() => handleSelectHistory(rec)}
+                  className={`p-3.5 rounded-2xl border transition cursor-pointer flex items-center gap-3.5 ${
+                    isSelected
+                      ? 'bg-blue-50/60 border-blue-300 ring-1 ring-blue-200'
+                      : 'bg-slate-50/80 hover:bg-slate-100/80 border-slate-100'
+                  }`}
+                >
+                  {/* 縮圖或安全／警示狀態圖示 */}
+                  {rec.thumbnail ? (
+                    <img
+                      src={rec.thumbnail}
+                      alt={rec.title}
+                      className="w-14 h-14 rounded-xl object-cover shrink-0 border border-slate-200"
+                    />
+                  ) : (
+                    <div
+                      className={`w-14 h-14 rounded-xl flex items-center justify-center shrink-0 border ${
+                        rec.safe
+                          ? 'bg-emerald-50 text-emerald-600 border-emerald-100'
+                          : 'bg-rose-50 text-rose-600 border-rose-100'
+                      }`}
+                    >
+                      {rec.source === 'barcode' ? <Barcode size={24} /> : rec.safe ? <CheckCircle size={24} /> : <AlertCircle size={24} />}
+                    </div>
+                  )}
+
+                  {/* 品名、狀態標籤、檢出過敏原與時間 */}
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-1.5 flex-wrap mb-1">
+                      <span
+                        className={`text-[11px] font-extrabold px-2 py-0.5 rounded-full border ${
+                          rec.safe
+                            ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                            : 'bg-rose-50 text-rose-700 border-rose-200'
+                        }`}
+                      >
+                        {rec.safe ? hText.badgeSafe : hText.badgeRisk}
+                      </span>
+                      <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-white text-slate-500 border border-slate-200">
+                        {getSourceLabel(rec.source)}
+                      </span>
+                    </div>
+
+                    <div className="font-extrabold text-sm text-slate-800 truncate">{rec.title}</div>
+
+                    {!rec.safe && rec.allergens && rec.allergens.length > 0 && (
+                      <div className="flex flex-wrap gap-1 mt-1">
+                        {rec.allergens.slice(0, 3).map((a, idx) => (
+                          <span key={idx} className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-rose-100/80 text-rose-700">
+                            {a}
+                          </span>
+                        ))}
+                        {rec.allergens.length > 3 && (
+                          <span className="text-[10px] font-bold text-slate-400">+{rec.allergens.length - 3}</span>
+                        )}
+                      </div>
+                    )}
+
+                    <div className="text-[11px] text-slate-400 mt-1 flex items-center gap-1">
+                      <Clock size={11} />
+                      <span>
+                        {new Date(rec.timestamp).toLocaleString(isZh ? 'zh-TW' : 'en-US', {
+                          year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit'
+                        })}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* 單筆刪除按鈕 */}
+                  <button
+                    type="button"
+                    onClick={(e) => handleDeleteHistoryItem(rec.id, e)}
+                    title={isZh ? '刪除此紀錄' : 'Delete record'}
+                    className="p-2 rounded-xl bg-white border border-slate-200 text-slate-400 hover:text-rose-600 hover:border-rose-200 hover:bg-rose-50 transition shrink-0 shadow-sm"
+                  >
+                    <Trash2 size={15} />
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+const F8DetectiveAIView = ({ onBack }) => {
+  const { t, profile, lang, addExp } = useAppContext();
+  const [messages, setMessages] = useState([]);
+  const [input, setInput] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
+  const [micLang, setMicLang] = useState(''); 
+
+  useEffect(() => { setMessages([{ role: 'ai', text: t('ai_greeting') }]); }, [lang]); 
+
+  const sendMessage = async (overrideMsg = null) => {
+    const textToSend = overrideMsg || input.trim();
+    if (!textToSend) return;
+    const newMsgs = [...messages, { role: 'user', text: textToSend }];
+    setMessages(newMsgs);
+    if(!overrideMsg) setInput('');
+    setIsLoading(true);
+
+    const suspected = profile?.suspectedAllergy ? `(Suspected: ${profile.suspectedAllergy})` : '';
+    const userAllergies = `Air: ${profile?.airAllergy?.join(',')}, ${profile?.customAirAllergy}; Food: ${profile?.foodAllergy?.join(',')}, ${profile?.customFoodAllergy}; Cosmetics: ${profile?.cosmeticAllergy?.join(',')}, ${profile?.customCosmeticAllergy}. ${suspected}`;
+    const prompt = `You are "${t('ai_detective_name')}", an expert in allergy prevention and food safety. 
+    The user profile: ${userAllergies}. User has Atopic Dermatitis: ${profile?.atopicDermatitis}.
+    User asks: "${textToSend}". 
+    Reply strictly in this language: ${lang}. Keep it friendly, clear, and informative. Use emojis.`;
+    
+    try {
+      const reply = await callGemini(prompt);
+      setMessages([...newMsgs, { role: 'ai', text: reply }]); addExp(5); 
+    } catch (e) {
+      setMessages([...newMsgs, { role: 'ai', text: e.message || 'Error connecting to AI...' }]);
+    }
+    setIsLoading(false);
+  };
+
+  return (
+    <div className="p-4 max-w-2xl mx-auto">
+      <div className="flex flex-col h-[calc(100vh-175px)] min-h-[460px] p-4 sm:p-5 bg-white rounded-3xl shadow-[0_8px_30px_rgba(15,23,42,0.05)] border border-slate-100 relative">
+        <div className="flex items-center border-b border-slate-100 pb-3 mb-3 gap-3">
+          {onBack && <button onClick={onBack} className="text-slate-600 bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-xl font-bold flex items-center text-sm transition"><ChevronLeft size={18} className="mr-1"/> {t('back')}</button>}
+          <div className="flex-1 text-center pr-8">
+            <h2 className="text-lg md:text-xl font-extrabold text-slate-900 flex items-center justify-center gap-2">🤖 {t('menu_f8')}</h2>
+            <ArSub k="menu_f8" className="text-xs text-slate-400 font-medium mt-0.5 block" />
+          </div>
+        </div>
+        <div className="flex-1 overflow-y-auto p-2 space-y-4">
+          {messages.map((m, i) => (
+            <div key={i} className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+              <div className={`p-3.5 rounded-2xl max-w-[82%] shadow-sm text-sm sm:text-base ${m.role === 'user' ? 'bg-slate-900 text-white rounded-tr-sm' : 'bg-slate-100 text-slate-800 rounded-tl-sm leading-relaxed whitespace-pre-wrap'}`}>
+                {m.text}
+              </div>
+            </div>
+          ))}
+          {isLoading && (
+            <div className="flex justify-start">
+              <div className="p-3.5 rounded-2xl bg-slate-100 text-slate-500 animate-pulse rounded-tl-sm">...</div>
+            </div>
+          )}
+        </div>
+        <div className="mt-3 pt-3 border-t border-slate-100 flex flex-col gap-2">
+          <div className="flex gap-2 items-center text-xs text-slate-500 mb-1">
+            <label className="font-bold">🗣️ {t('mic_lang_label')}</label>
+            <select value={micLang} onChange={e => setMicLang(e.target.value)} className="border border-slate-200 bg-slate-50 rounded-lg px-2 py-1 outline-none focus:ring-1 focus:ring-indigo-500">
+              <option value="">{t('mic_lang_default')}</option>
+              <option value="cmn-Hant-TW">繁體中文</option>
+              <option value="en-US">English</option>
+              <option value="ja-JP">日本語</option>
+              <option value="ko-KR">한국어</option>
+              <option value="es-ES">Español</option>
+            </select>
+          </div>
+          <div className="flex gap-2">
+            <MicButton overrideLang={micLang || null} onResult={(text) => { setInput(prev => prev ? prev + ' ' + text : text); }} />
+            <input value={input} onChange={e => setInput(e.target.value)} onKeyPress={e => e.key === 'Enter' && sendMessage()} placeholder={t('chat_placeholder')} className="flex-1 bg-slate-50/80 focus:bg-white border border-slate-200 p-3 rounded-xl outline-none focus:ring-2 focus:ring-indigo-500 transition" />
+            <button onClick={() => sendMessage()} disabled={isLoading} className="bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-3 rounded-xl font-bold disabled:opacity-50 transition shadow-sm">{t('btn_send')}</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const F3HubView = () => {
+  const { t } = useAppContext();
+  const [selectedGame, setSelectedGame] = useState(null);
+
+  if (selectedGame === 'survival') return <F3GameView onBack={() => setSelectedGame(null)} />;
+  if (selectedGame === 'quiz') return <F3QuizView onBack={() => setSelectedGame(null)} />;
+  if (selectedGame === 'ai') return <F8DetectiveAIView onBack={() => setSelectedGame(null)} />;
+
+  return (
+    <div className="p-4 sm:p-6 max-w-4xl mx-auto flex flex-col items-center mt-6">
+      <div className="w-16 h-16 rounded-3xl bg-indigo-50 text-indigo-600 flex items-center justify-center mb-4 border border-indigo-100 shadow-sm">
+        <Gamepad2 size={36} />
+      </div>
+      <div className="text-center mb-8">
+        <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900">{t('game_hub_title')}</h2>
+        <ArSub k="game_hub_title" className="text-sm sm:text-base text-slate-400 font-semibold mt-1 block" />
+      </div>
+      
+      <div className="flex flex-col gap-4 w-full max-w-md">
+        <button onClick={() => setSelectedGame('ai')} className="bg-white hover:bg-slate-50/80 hover:-translate-y-0.5 active:scale-[0.98] transition-all rounded-3xl p-5 shadow-[0_4px_20px_rgba(15,23,42,0.04)] hover:shadow-[0_10px_28px_rgba(15,23,42,0.08)] flex items-center gap-4 border border-slate-100 text-left">
+          <div className="w-14 h-14 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0 ring-1 ring-indigo-100">
+            <MessageCircle size={28} />
+          </div>
+          <div>
+            <div className="text-lg font-extrabold text-slate-800 leading-tight">{t('menu_f8')}</div>
+            <ArSub k="menu_f8" className="text-xs font-medium text-slate-400 mt-0.5 mb-1 block text-left" />
+            <div className="text-sm font-medium text-slate-500">{t('game_chat_desc')}</div>
+          </div>
+        </button>
+        <button onClick={() => setSelectedGame('survival')} className="bg-white hover:bg-slate-50/80 hover:-translate-y-0.5 active:scale-[0.98] transition-all rounded-3xl p-5 shadow-[0_4px_20px_rgba(15,23,42,0.04)] hover:shadow-[0_10px_28px_rgba(15,23,42,0.08)] flex items-center gap-4 border border-slate-100 text-left">
+          <div className="w-14 h-14 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 ring-1 ring-emerald-100">
+            <Activity size={28} />
+          </div>
+          <div>
+            <div className="text-lg font-extrabold text-slate-800 leading-tight">{t('game_survival_title')}</div>
+            <ArSub k="game_survival_title" className="text-xs font-medium text-slate-400 mt-0.5 mb-1 block text-left" />
+            <div className="text-sm font-medium text-slate-500">{t('game_survival_desc')}</div>
+          </div>
+        </button>
+        <button onClick={() => setSelectedGame('quiz')} className="bg-white hover:bg-slate-50/80 hover:-translate-y-0.5 active:scale-[0.98] transition-all rounded-3xl p-5 shadow-[0_4px_20px_rgba(15,23,42,0.04)] hover:shadow-[0_10px_28px_rgba(15,23,42,0.08)] flex items-center gap-4 border border-slate-100 text-left">
+          <div className="w-14 h-14 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0 ring-1 ring-blue-100">
+            <CheckCircle size={28} />
+          </div>
+          <div>
+            <div className="text-lg font-extrabold text-slate-800 leading-tight">{t('game_quiz_title')}</div>
+            <ArSub k="game_quiz_title" className="text-xs font-medium text-slate-400 mt-0.5 mb-1 block text-left" />
+            <div className="text-sm font-medium text-slate-500">{t('game_quiz_desc')}</div>
+          </div>
+        </button>
+      </div>
+    </div>
+  );
+};
+
+const F3GameView = ({ onBack }) => {
+  const { profile, lang, t, showToast, addExp } = useAppContext();
+  const [gameState, setGameState] = useState('idle'); 
+  const [items, setItems] = useState([]);
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [score, setScore] = useState(0);
+  const [combo, setCombo] = useState(0);
+  const [mistakes, setMistakes] = useState([]);
+  const [timeLeft, setTimeLeft] = useState(100);
+  const [feedback, setFeedback] = useState(null); 
+
+  useEffect(() => {
+    if (gameState !== 'playing' || feedback) return;
+    const timer = setInterval(() => {
+      setTimeLeft(prev => {
+        if (prev <= 2) { handleAnswer('timeout'); return 100; }
+        return prev - 2; 
+      });
+    }, 100);
+    return () => clearInterval(timer);
+  }, [gameState, currentIndex, feedback]);
+
+  const generateGameData = async () => {
+    setGameState('loading'); setMistakes([]); setCurrentIndex(0); setScore(0); setCombo(0);
+    const suspected = profile?.suspectedAllergy ? `(Suspected: ${profile.suspectedAllergy})` : '';
+    const langMap = { 'zh-TW': 'Traditional Chinese', 'zh-CN': 'Simplified Chinese', 'en-US': 'English', 'es-ES': 'Spanish', 'ja-JP': 'Japanese', 'ko-KR': 'Korean' };
+    const targetLang = langMap[lang] || lang;
+
+    const prompt = `You are a game designer for an Allergy Survival Game. 
+    The player's profile: ${JSON.stringify(profile)} ${suspected}. 
+    Generate 10 items the player might encounter in daily life (food, cosmetics, environments).
+    Some items MUST be DANGEROUS (triggering their specific allergies). Some items MUST be completely SAFE.
+    CRITICAL: The output text for 'name' and 'reason' MUST BE STRICTLY in ${targetLang}.
+    Output ONLY a JSON array of objects with this format:
+    [ {"name": "Peanut Cake", "icon": "🍰", "isAllergen": true, "reason": "Contains peanuts, which you are allergic to."} ]`;
+    
+    try {
+      let resText = await callGemini(prompt, "Return strictly valid JSON array only.");
+      const data = JSON.parse(cleanJSON(resText)).slice(0, 10);
+      setItems(data); setGameState('playing'); setTimeLeft(100);
+    } catch (e) {
+      showToast(e.message || t('toast_game_gen_failed'), 'error');
+      setGameState('idle');
+    }
+  };
+
+  const handleAnswer = (answer) => {
+    if (feedback) return; 
+    const currentItem = items[currentIndex];
+    let isCorrect = false;
+    let currentFeedback = '';
+    
+    if (answer === 'timeout') {
+      currentFeedback = 'timeout'; setMistakes(prev => [...prev, { item: currentItem, userAction: t('timeout') }]); setCombo(0);
+    } else {
+      const userSaidSafe = answer === 'safe';
+      isCorrect = (userSaidSafe === !currentItem.isAllergen);
+      if (isCorrect) {
+        currentFeedback = 'correct'; setScore(s => s + Math.floor(100 * (timeLeft / 100)) + (combo * 10)); setCombo(c => c + 1);
+      } else {
+        currentFeedback = 'wrong'; setCombo(0); setMistakes(prev => [...prev, { item: currentItem, userAction: userSaidSafe ? t('btn_safe') : t('btn_danger') }]);
+      }
+    }
+
+    setFeedback(currentFeedback);
+    setTimeout(() => {
+      setFeedback(null);
+      if (currentIndex < items.length - 1) { setCurrentIndex(i => i + 1); setTimeLeft(100); } 
+      else { setGameState('result'); if (score > 500) addExp(20); }
+    }, 600); 
+  };
+
+  if (gameState === 'idle') return (
+    <div className="p-4 text-center max-w-md mx-auto mt-8">
+      <div className="bg-white p-8 rounded-3xl shadow-[0_8px_30px_rgba(15,23,42,0.05)] border border-slate-100">
+        <div className="text-6xl mb-5">🕵️‍♂️</div>
+        <div className="mb-4">
+          <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900">{t('f3_title')}</h2>
+          <ArSub k="f3_title" className="text-sm text-slate-400 font-semibold mt-1 block" />
+        </div>
+        <p className="mb-8 text-slate-500 text-base leading-relaxed">{t('f3_desc')}</p>
+        <div className="flex flex-col gap-3">
+          <button onClick={generateGameData} className="w-full bg-emerald-600 hover:bg-emerald-700 text-white px-8 py-4 rounded-2xl font-bold shadow-md text-lg transition active:scale-95">{t('startQuiz')}</button>
+          {onBack && <button onClick={onBack} className="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 px-8 py-3 rounded-2xl font-bold transition">{t('back_to_hub')}</button>}
+        </div>
+      </div>
+    </div>
+  );
+
+  if (gameState === 'loading') return (
+    <div className="p-10 text-center flex flex-col items-center justify-center min-h-[50vh]">
+       <div className="text-5xl animate-bounce mb-6">📦</div><div className="text-xl font-bold text-slate-600">{t('generatingQuiz')}</div>
+    </div>
+  );
+
+  if (gameState === 'result') return (
+    <div className="p-4 max-w-xl mx-auto text-center mt-4 pb-12">
+      <div className="bg-white p-8 rounded-3xl shadow-[0_8px_30px_rgba(15,23,42,0.05)] border border-slate-100 mb-6">
+        <div className="mb-2">
+          <h2 className="text-3xl font-extrabold text-slate-900">{t('game_over')}</h2>
+          <ArSub k="game_over" className="text-sm text-slate-400 font-semibold mt-1 block" />
+        </div>
+        <p className="text-slate-500 mb-4">{t('quizScore')}</p>
+        <div className="text-7xl text-emerald-500 font-black mb-8 drop-shadow-sm">{score}</div>
+        <div className="flex gap-3 justify-center">
+          <button onClick={generateGameData} className="bg-blue-600 hover:bg-blue-700 text-white px-7 py-3 rounded-full font-bold shadow-md transition">{t('play_again')}</button>
+          {onBack && <button onClick={onBack} className="bg-slate-100 hover:bg-slate-200 text-slate-700 px-7 py-3 rounded-full font-bold transition">{t('back_to_hub')}</button>}
+        </div>
+      </div>
+      
+      {mistakes.length > 0 ? (
+        <div className="text-left bg-white p-6 rounded-3xl shadow-sm border border-slate-100">
+          <div className="border-b border-slate-100 pb-2 mb-4">
+            <h3 className="text-xl font-bold text-rose-600">🔍 {t('review_mistakes')}</h3>
+            <ArSub k="review_mistakes" className="text-xs text-rose-400 font-normal mt-0.5 block text-left" />
+          </div>
+          <div className="space-y-4">
+            {mistakes.map((m, idx) => (
+              <div key={idx} className="bg-rose-50/70 p-4 rounded-2xl border border-rose-100">
+                <div className="flex items-center gap-3 mb-2"><span className="text-3xl">{m.item.icon}</span><span className="font-bold text-lg text-slate-800">{m.item.name}</span></div>
+                <div className="text-sm font-bold text-slate-500 mb-1">Your choice: <span className="text-rose-500">{m.userAction}</span> (Correct: {m.item.isAllergen ? t('btn_danger') : t('btn_safe')})</div>
+                <div className="text-sm text-slate-700 bg-white p-2.5 rounded-xl border border-rose-100/80">💡 AI: {m.item.reason}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      ) : (
+        <div className="text-lg text-emerald-600 font-bold bg-emerald-50 border border-emerald-100 p-6 rounded-3xl">{t('perfect_clear')}</div>
+      )}
+    </div>
+  );
+
+  const currentItem = items[currentIndex];
+  let bgColorClass = "bg-[#F4F7FA]";
+  if (feedback === 'correct') bgColorClass = "bg-emerald-100 transition-colors duration-200";
+  if (feedback === 'wrong') bgColorClass = "bg-rose-100 transition-colors duration-200";
+  if (feedback === 'timeout') bgColorClass = "bg-amber-100 transition-colors duration-200";
+
+  return (
+    <div className={`p-4 max-w-lg mx-auto min-h-[75vh] flex flex-col rounded-3xl ${bgColorClass} relative`}>
+      <div className={`pt-2 pb-2 ${bgColorClass} transition-colors duration-200`}>
+        <div className="flex justify-between items-center bg-white p-3.5 rounded-2xl shadow-sm mb-4 border border-slate-100">
+          <div className="text-center"><div className="text-xs text-slate-400 font-bold">{t('score')}</div><div className="text-xl font-black text-blue-600">{score}</div></div>
+          <div className="text-center font-bold text-slate-400 text-sm">Round {currentIndex + 1}/{items.length}</div>
+          <div className="text-center"><div className="text-xs text-slate-400 font-bold">{t('combo')}</div><div className={`text-xl font-black ${combo > 2 ? 'text-amber-500 animate-pulse' : 'text-slate-800'}`}>x{combo}</div></div>
+        </div>
+        <div className="w-full bg-slate-200 h-2.5 rounded-full mb-2 overflow-hidden">
+          <div className={`h-full rounded-full transition-all duration-100 ${timeLeft > 50 ? 'bg-emerald-500' : timeLeft > 20 ? 'bg-amber-400' : 'bg-rose-500'}`} style={{ width: `${timeLeft}%` }}></div>
+        </div>
+      </div>
+
+      <div className="flex-1 flex flex-col items-center justify-center relative my-4">
+         <div className={`bg-white w-full max-h-[45vh] aspect-square rounded-[2.5rem] shadow-[0_16px_40px_rgba(15,23,42,0.08)] border-4 ${feedback === 'correct' ? 'border-emerald-400 scale-105' : feedback === 'wrong' ? 'border-rose-400 rotate-3' : feedback === 'timeout' ? 'border-amber-400 scale-95' : 'border-white'} transition-all duration-200 flex flex-col items-center justify-center p-6 text-center z-10`}>
+            {feedback === 'timeout' ? <span className="text-8xl mb-4 animate-pulse">⏳</span> : <span className="text-8xl sm:text-9xl mb-4 drop-shadow-sm transform hover:scale-110 transition">{currentItem.icon}</span>}
+            <h3 className="text-2xl sm:text-3xl font-black text-slate-800 leading-tight">{currentItem.name}</h3>
+         </div>
+         {feedback && (
+           <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 z-20 pointer-events-none">
+              {feedback === 'correct' && <span className="text-8xl drop-shadow-2xl opacity-90">⭕</span>}
+              {feedback === 'wrong' && <span className="text-8xl drop-shadow-2xl opacity-90">❌</span>}
+           </div>
+         )}
+      </div>
+
+      <div className="pt-2 pb-4">
+        <div className="flex gap-4">
+          <button onClick={() => handleAnswer('danger')} disabled={feedback !== null} className="flex-1 bg-rose-500 hover:bg-rose-600 active:bg-rose-700 text-white py-5 rounded-3xl font-black text-xl shadow-[0_6px_0_rgb(190,18,60)] active:shadow-none active:translate-y-1.5 transition-all disabled:opacity-50 flex flex-col items-center gap-1">
+            <span className="text-3xl">🚨</span><span className="text-base">{t('btn_danger')}</span>
+          </button>
+          <button onClick={() => handleAnswer('safe')} disabled={feedback !== null} className="flex-1 bg-emerald-500 hover:bg-emerald-600 active:bg-emerald-700 text-white py-5 rounded-3xl font-black text-xl shadow-[0_6px_0_rgb(4,120,87)] active:shadow-none active:translate-y-1.5 transition-all disabled:opacity-50 flex flex-col items-center gap-1">
+            <span className="text-3xl">⭕</span><span className="text-base">{t('btn_safe')}</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const F3QuizView = ({ onBack }) => {
+  const { profile, lang, t, showToast, addExp } = useAppContext();
+  const [quiz, setQuiz] = useState(null);
+  const [loadingQuiz, setLoadingQuiz] = useState(false);
+  const [currentQ, setCurrentQ] = useState(0);
+  const [score, setScore] = useState(0);
+  const [showResult, setShowResult] = useState(false);
+  const [selectedOpt, setSelectedOpt] = useState(null);
+
+  const generateQuiz = async () => {
+    setLoadingQuiz(true); setQuiz(null); setShowResult(false); setCurrentQ(0); setScore(0);
+    const suspected = profile?.suspectedAllergy ? `(Suspected: ${profile.suspectedAllergy})` : '';
+    const langMap = { 'zh-TW': 'Traditional Chinese', 'zh-CN': 'Simplified Chinese', 'en-US': 'English', 'es-ES': 'Spanish', 'ja-JP': 'Japanese', 'ko-KR': 'Korean' };
+    const targetLang = langMap[lang] || lang;
+
+    const prompt = `You are a professional allergist and health educator.
+    The user's allergy profile: ${JSON.stringify(profile)} ${suspected}.
+    Task: Generate a 10-question educational multiple-choice quiz to test their knowledge on HOW TO PROTECT THEMSELVES from their specific allergens.
+    Topics should include: hidden sources of these allergens in daily food/cosmetics, cross-reactivity, reading ingredient labels, and emergency first aid.
+    CRITICAL RULE: DO NOT ask the user "what are your allergies?". Ask practical, situational, or scientific questions.
+    CRITICAL: All generated text MUST BE STRICTLY in ${targetLang}. 
+    Output ONLY a valid JSON array of objects: [{"q":"question string","options":["o1","o2","o3","o4"],"answer":0,"exp":"explanation"}].`;
+
+    try {
+      let resText = await callGemini(prompt, "Return JSON");
+      setQuiz(JSON.parse(cleanJSON(resText)).slice(0, 10));
+    } catch (e) { showToast(e.message || t('toast_quiz_gen_failed'), 'error'); }
+    setLoadingQuiz(false);
+  };
+
+  if (!quiz && !loadingQuiz) return (
+    <div className="p-4 text-center max-w-md mx-auto mt-8">
+      <div className="bg-white p-8 rounded-3xl shadow-[0_8px_30px_rgba(15,23,42,0.05)] border border-slate-100">
+        <div className="text-6xl mb-5">🧠</div>
+        <div className="mb-4">
+          <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900">{t('game_quiz_title')}</h2>
+          <ArSub k="game_quiz_title" className="text-sm text-slate-400 font-semibold mt-1 block" />
+        </div>
+        <p className="mb-8 text-slate-500 text-base leading-relaxed">{t('game_quiz_desc')}</p>
+        <div className="flex flex-col gap-3">
+          <button onClick={generateQuiz} className="w-full bg-blue-600 hover:bg-blue-700 text-white px-8 py-4 rounded-2xl font-bold shadow-md text-lg transition active:scale-95">{t('startQuizQA')}</button>
+          {onBack && <button onClick={onBack} className="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 px-8 py-3 rounded-2xl font-bold transition">{t('back_to_hub')}</button>}
+        </div>
+      </div>
+    </div>
+  );
+  if (loadingQuiz) return <div className="p-10 text-center flex flex-col items-center justify-center min-h-[50vh]"><div className="text-5xl animate-bounce mb-6">🧠</div><div className="text-xl font-bold text-slate-600">{t('generatingQuiz')}</div></div>;
+  if (showResult) return (
+    <div className="p-4 max-w-xl mx-auto text-center mt-6 pb-12">
+      <div className="bg-white p-8 rounded-3xl shadow-[0_8px_30px_rgba(15,23,42,0.05)] border border-slate-100">
+        <div className="mb-2">
+          <h2 className="text-3xl font-extrabold text-slate-900">{t('game_over')}</h2>
+          <ArSub k="game_over" className="text-sm text-slate-400 font-semibold mt-1 block" />
+        </div>
+        <p className="text-slate-500 mb-4">{t('quizScore')}</p>
+        <div className="text-7xl text-blue-600 font-black mb-8">{score} / 100</div>
+        <div className="flex gap-3 justify-center">
+          <button onClick={generateQuiz} className="bg-blue-600 hover:bg-blue-700 text-white px-7 py-3 rounded-full font-bold shadow-md transition">{t('play_again')}</button>
+          {onBack && <button onClick={onBack} className="bg-slate-100 hover:bg-slate-200 text-slate-700 px-7 py-3 rounded-full font-bold transition">{t('back_to_hub')}</button>}
+        </div>
+      </div>
+    </div>
+  );
+
+  const qData = quiz[currentQ];
+  return (
+    <div className="p-4 max-w-lg mx-auto mt-4">
+      <div className="bg-white p-6 rounded-3xl shadow-[0_8px_30px_rgba(15,23,42,0.05)] border border-slate-100">
+        <div className="flex justify-between text-sm font-bold text-slate-400 mb-4"><span>Q {currentQ + 1} / {quiz.length}</span><span className="text-blue-600">Score: {score}</span></div>
+        <h3 className="text-lg font-extrabold text-slate-900 mb-6 leading-relaxed">{qData.q}</h3>
+        <div className="space-y-3">
+          {qData.options.map((opt, idx) => {
+            let bgClass = "bg-slate-50/70 hover:bg-slate-100 border-slate-200 text-slate-800";
+            if (selectedOpt !== null) {
+              if (idx === qData.answer) bgClass = "bg-emerald-100 border-emerald-400 text-emerald-900";
+              else if (idx === selectedOpt) bgClass = "bg-rose-100 border-rose-400 text-rose-900";
+            }
+            return <button key={idx} disabled={selectedOpt !== null} onClick={() => { 
+              setSelectedOpt(idx); 
+              setTimeout(() => { 
+                if (idx === qData.answer) setScore(s => s + 10); 
+                if (currentQ < quiz.length - 1) { setCurrentQ(currentQ + 1); setSelectedOpt(null); } 
+                else { setShowResult(true); if (score + (idx === qData.answer ? 10 : 0) >= 60) addExp(15); } 
+              }, 1500); 
+            }} className={`w-full text-left p-4 rounded-2xl border font-medium transition ${bgClass}`}>{opt}</button>
+          })}
+        </div>
+        {selectedOpt !== null && <div className="mt-6 p-4 bg-blue-50/80 border border-blue-100 rounded-2xl text-base text-blue-900"><strong>{t('quiz_exp')}</strong> {qData.exp}</div>}
+      </div>
+    </div>
+  );
+};
+
+const F4LogsView = () => {
+  const { baseUser, appUser, db, appId, profile, lang, t, handleSendToLine, showToast, addExp } = useAppContext();
+  const [logs, setLogs] = useState([]);
+  const [item, setItem] = useState('');
+  const [symptoms, setSymptoms] = useState('');
+  const [analysis, setAnalysis] = useState('');
+  const [isAnalyzing, setIsAnalyzing] = useState(false);
+
+  // 編輯、刪除與醫師報告預覽狀態
+  const [editingId, setEditingId] = useState(null);
+  const [editItem, setEditItem] = useState('');
+  const [editSymptoms, setEditSymptoms] = useState('');
+  const [isUpdating, setIsUpdating] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [showReportModal, setShowReportModal] = useState(false);
+
+  const isZh = lang.startsWith('zh');
+  const isEn = lang === 'en-US';
+  const uiText = {
+    edit: isZh ? '編輯' : 'Edit',
+    del: isZh ? '刪除' : 'Delete',
+    save: isZh ? '儲存' : 'Save',
+    updated: isZh ? '紀錄已更新！' : 'Record updated!',
+    deleted: isZh ? '紀錄已刪除！' : 'Record deleted!',
+    actionFailed: isZh ? '操作失敗，請重試' : 'Action failed. Please retry.',
+    confirmDelTitle: isZh ? '確認刪除此筆紀錄？' : 'Delete this record?',
+    confirmDelDesc: isZh ? '刪除後將無法復原，並同步更新統計圖表。' : 'This action cannot be undone and will update your chart.',
+    confirmDelBtn: isZh ? '確認刪除' : 'Delete',
+    emptyHint: isZh ? '尚無紀錄，請先從上方新增第一筆追蹤資料。' : 'No records yet. Add your first entry above.',
+    exportBtn: isZh ? '醫師就診報告 (PDF / 列印)' : 'Clinical Summary (PDF / Print)',
+    reportTitle: isZh ? '過敏原追蹤與醫師就診摘要報告' : 'Clinical Allergy & Symptom Summary Report',
+    reportSubAr: 'التقرير الطبي الموجز لتتبع الحساسية والأعراض',
+    printNow: isZh ? '列印 / 另存 PDF' : 'Print / Save as PDF',
+    printHint: isZh ? '提示：在列印視窗的「目的地」選擇「另存為 PDF」即可下載檔案。' : 'Tip: Choose "Save as PDF" as the destination in the print dialog to download.',
+    secProfile: isZh ? '一、病患基本資料與過敏檔案' : '1. Patient & Allergy Profile',
+    secTriggers: isZh ? '二、高頻觸發項目統計' : '2. Top Trigger Frequency',
+    secAI: isZh ? '三、AI 臨床趨勢分析摘要' : '3. AI Clinical Trend Summary',
+    secLogs: isZh ? '四、近期接觸與症狀紀錄明細' : '4. Chronological Symptom & Exposure Log',
+    noAIHint: isZh ? '尚未產出 AI 趨勢分析（可先點擊「產出 AI 分析報告」後再重新匯出完整版）。' : 'AI trend report not generated yet. Run "Generate AI Report" first to include clinical insights.',
+    disclaimer: isZh
+      ? '免責聲明：本摘要報告由 AllergenZero 系統依據使用者自行登錄之過敏檔案與日常紀錄彙整生成，僅供門診醫師問診參考，不構成正式醫療診斷或處方。'
+      : 'Disclaimer: This summary is generated by AllergenZero from user-logged data for clinical consultation reference only and does not replace professional medical diagnosis.'
+  };
+
+  useEffect(() => {
+    if (!baseUser || !appUser) return;
+    getDocs(query(collection(db, 'artifacts', appId, 'public', 'data', 'logs'))).then(snap => {
+      setLogs(snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(d => d.username === appUser).sort((a, b) => b.timestamp - a.timestamp));
+    });
+  }, [baseUser, appUser, db, appId]);
+
+  const addLog = async (e) => {
+    e.preventDefault();
+    if (!item.trim() || !symptoms.trim()) return;
+    try {
+      const newLog = { username: appUser, item: item.trim(), symptoms: symptoms.trim(), timestamp: new Date().getTime() };
+      const docRef = await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'logs'), newLog);
+      setLogs(prev => [{ id: docRef.id, ...newLog }, ...prev].sort((a, b) => b.timestamp - a.timestamp));
+      setItem('');
+      setSymptoms('');
+      addExp(5);
+      showToast(t('toast_log_added'));
+    } catch (err) {
+      showToast(uiText.actionFailed, 'error');
+    }
+  };
+
+  const startEdit = (log) => {
+    setEditingId(log.id);
+    setEditItem(log.item);
+    setEditSymptoms(log.symptoms);
+  };
+
+  const cancelEdit = () => {
+    setEditingId(null);
+    setEditItem('');
+    setEditSymptoms('');
+  };
+
+  const saveEdit = async (id) => {
+    const cleanItem = editItem.trim();
+    const cleanSymptoms = editSymptoms.trim();
+    if (!cleanItem || !cleanSymptoms) {
+      showToast(t('errRequired'), 'error');
+      return;
+    }
+    setIsUpdating(true);
+    try {
+      const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'logs', id);
+      await updateDoc(docRef, { item: cleanItem, symptoms: cleanSymptoms });
+      setLogs(prev => prev.map(l => (l.id === id ? { ...l, item: cleanItem, symptoms: cleanSymptoms } : l)));
+      cancelEdit();
+      showToast(uiText.updated);
+    } catch (err) {
+      showToast(uiText.actionFailed, 'error');
+    }
+    setIsUpdating(false);
+  };
+
+  const confirmDelete = async () => {
+    if (!deleteTarget?.id) return;
+    setIsDeleting(true);
+    try {
+      await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'logs', deleteTarget.id));
+      setLogs(prev => prev.filter(l => l.id !== deleteTarget.id));
+      if (editingId === deleteTarget.id) cancelEdit();
+      setDeleteTarget(null);
+      showToast(uiText.deleted);
+    } catch (err) {
+      showToast(uiText.actionFailed, 'error');
+    }
+    setIsDeleting(false);
+  };
+
+  const chartData = Object.values(logs.reduce((acc, log) => {
+    acc[log.item] = acc[log.item] || { name: log.item, count: 0 };
+    acc[log.item].count += 1;
+    return acc;
+  }, {})).sort((a, b) => b.count - a.count).slice(0, 5);
+
+  const runAnalysis = async () => {
+    if (logs.length === 0) return;
+    setIsAnalyzing(true);
+    const suspected = profile?.suspectedAllergy ? `(Suspect: ${profile.suspectedAllergy})` : '';
+    const prompt = `Profile: ${JSON.stringify(profile)} ${suspected}. (Atopic: ${profile?.atopicDermatitis}). Logs: ${logs.map(l => `${l.item}(${l.symptoms})`).join(', ')}. Analyze patterns. Format: 1.📈【Trend】 2.⚠️【Suspects】 3.🛡️【Advice】. Language:${lang}`;
+    try { setAnalysis(await callGemini(prompt)); } catch (e) { showToast(e.message, 'error'); }
+    setIsAnalyzing(false);
+  };
+
+  // 📋 彙整病患過敏原資料（相容所有欄位命名）
+  const formatCategoryAllergens = (arr, customA, customB) => {
+    const base = (arr || []).filter(x => x && x !== 'none').map(k => (t(k) !== k ? t(k) : k));
+    const extras = [customA, customB].filter(x => x && x.trim()).map(x => x.trim());
+    const merged = Array.from(new Set([...base, ...extras]));
+    return merged.length > 0 ? merged.join('、') : t('none');
+  };
+
+  const airText = formatCategoryAllergens(profile?.airAllergy, profile?.customAirAllergy, profile?.customAir);
+  const foodText = formatCategoryAllergens(profile?.foodAllergy, profile?.customFoodAllergy, profile?.customFood);
+  const cosmeticText = formatCategoryAllergens(profile?.cosmeticAllergy, profile?.customCosmeticAllergy, profile?.customCosmetic);
+  const generatedTime = new Date().toLocaleString(isZh ? 'zh-TW' : 'en-US', {
+    year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit'
+  });
+  const reportSerial = `AZ-${new Date().toISOString().slice(0, 10).replace(/-/g, '')}-${(profile?.username || 'USER').slice(0, 4).toUpperCase()}`;
+
+  const escapeHtml = (str) => String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+
+  // 🖨️ 產出獨立 A4 醫療級排版並呼叫系統列印／另存 PDF（含 iframe 防阻擋備援）
+  const handlePrintClinicalReport = () => {
+    const totalLogs = logs.length || 1;
+    const triggerRowsHtml = chartData.length > 0
+      ? chartData.map((d) => {
+          const pct = Math.round((d.count / totalLogs) * 100);
+          return `
+            <div class="bar-row">
+              <div class="bar-label">${escapeHtml(d.name)}</div>
+              <div class="bar-track"><div class="bar-fill" style="width:${Math.max(pct, 6)}%"></div></div>
+              <div class="bar-val">${d.count} ${isZh ? '次' : 'x'} (${pct}%)</div>
+            </div>
+          `;
+        }).join('')
+      : `<p class="muted">${escapeHtml(t('f4_no_data'))}</p>`;
+
+    const logRowsHtml = logs.length > 0
+      ? logs.map((l, idx) => {
+          const dt = new Date(l.timestamp).toLocaleString(isZh ? 'zh-TW' : 'en-US', {
+            year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit'
+          });
+          return `
+            <tr>
+              <td style="width:36px;text-align:center;color:#64748b;">${idx + 1}</td>
+              <td style="width:140px;white-space:nowrap;color:#475569;">${escapeHtml(dt)}</td>
+              <td style="font-weight:700;color:#0f172a;">${escapeHtml(l.item)}</td>
+              <td style="color:#be123c;">${escapeHtml(l.symptoms)}</td>
+            </tr>
+          `;
+        }).join('')
+      : `<tr><td colspan="4" style="text-align:center;color:#94a3b8;padding:16px;">${escapeHtml(t('f4_no_data'))}</td></tr>`;
+
+    const htmlContent = `<!DOCTYPE html>
+<html lang="${isZh ? 'zh-Hant' : 'en'}">
+<head>
+  <meta charset="UTF-8" />
+  <title>AllergenZero - ${escapeHtml(uiText.reportTitle)}</title>
+  <style>
+    @page { size: A4; margin: 14mm; }
+    * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", "Noto Sans TC", sans-serif; color: #0f172a; background: #ffffff; margin: 0; padding: 12px; font-size: 13px; line-height: 1.55; }
+    .header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2.5px solid #0f766e; padding-bottom: 12px; margin-bottom: 18px; }
+    .brand { font-size: 12px; font-weight: 800; color: #0f766e; letter-spacing: 0.06em; text-transform: uppercase; }
+    .title { font-size: 20px; font-weight: 800; color: #0f172a; margin: 4px 0 2px; }
+    .sub-ar { font-size: 12px; color: #64748b; direction: rtl; text-align: left; }
+    .meta { text-align: right; font-size: 11px; color: #475569; line-height: 1.7; }
+    .section { margin-bottom: 18px; page-break-inside: avoid; }
+    .sec-title { font-size: 14px; font-weight: 800; color: #0f172a; background: #f1f5f9; border-left: 4px solid #0f766e; padding: 6px 10px; border-radius: 4px; margin-bottom: 10px; }
+    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px 16px; padding: 10px 12px; border: 1px solid #e2e8f0; border-radius: 8px; }
+    .kv { font-size: 12.5px; }
+    .kv strong { color: #334155; }
+    .allergen-box { margin-top: 8px; padding: 10px 12px; border: 1px solid #fecdd3; background: #fff1f2; border-radius: 8px; }
+    .allergen-row { margin-bottom: 4px; font-size: 12.5px; }
+    .allergen-row:last-child { margin-bottom: 0; }
+    .suspect { margin-top: 6px; padding-top: 6px; border-top: 1px dashed #fda4af; color: #b45309; font-weight: 700; }
+    .bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 7px; }
+    .bar-label { width: 130px; font-weight: 700; font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .bar-track { flex: 1; height: 12px; background: #f1f5f9; border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; background: #7c3aed; border-radius: 999px; }
+    .bar-val { width: 90px; text-align: right; font-size: 12px; color: #475569; font-weight: 700; }
+    .ai-box { padding: 12px 14px; border: 1px solid #c7d2fe; background: #eef2ff; border-radius: 8px; white-space: pre-wrap; font-size: 12.5px; color: #1e1b4b; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th { background: #f8fafc; color: #334155; font-weight: 800; text-align: left; padding: 8px; border-bottom: 2px solid #cbd5e1; }
+    td { padding: 7px 8px; border-bottom: 1px solid #e2e8f0; vertical-align: top; }
+    .muted { color: #64748b; font-style: italic; font-size: 12px; margin: 4px 0; }
+    .footer { margin-top: 20px; padding-top: 10px; border-top: 1px solid #cbd5e1; font-size: 11px; color: #64748b; line-height: 1.6; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div>
+      <div class="brand">AllergenZero Smart Health System</div>
+      <div class="title">${escapeHtml(uiText.reportTitle)}</div>
+      ${isEn ? `<div class="sub-ar">${uiText.reportSubAr}</div>` : ''}
+    </div>
+    <div class="meta">
+      <div><strong>ID:</strong> ${escapeHtml(reportSerial)}</div>
+      <div><strong>${isZh ? '產出時間' : 'Generated'}:</strong> ${escapeHtml(generatedTime)}</div>
+      <div><strong>${isZh ? '紀錄總數' : 'Total Logs'}:</strong> ${logs.length}</div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="sec-title">${escapeHtml(uiText.secProfile)}</div>
+    <div class="grid">
+      <div class="kv"><strong>${isZh ? '使用者帳號' : 'Patient ID'}：</strong>${escapeHtml(profile?.username || '-')}</div>
+      <div class="kv"><strong>${escapeHtml(t('dob'))}：</strong>${escapeHtml(profile?.dob || '-')}</div>
+      <div class="kv"><strong>${escapeHtml(t('location'))}：</strong>${escapeHtml(profile?.location || '-')}</div>
+      <div class="kv"><strong>${escapeHtml(t('chronic'))}：</strong>${escapeHtml(profile?.chronic || t('none'))}</div>
+      <div class="kv"><strong>${escapeHtml(t('atopicDermatitis'))}：</strong>${profile?.atopicDermatitis ? (isZh ? '有 (Yes)' : 'Yes') : (isZh ? '無 (No)' : 'No')}</div>
+      <div class="kv"><strong>${escapeHtml(t('race'))}：</strong>${escapeHtml(profile?.race || '-')}</div>
+    </div>
+    <div class="allergen-box">
+      <div class="allergen-row"><strong>${escapeHtml(t('airAllergy'))}：</strong>${escapeHtml(airText)}</div>
+      <div class="allergen-row"><strong>${escapeHtml(t('foodAllergy'))}：</strong>${escapeHtml(foodText)}</div>
+      <div class="allergen-row"><strong>${escapeHtml(t('cosmeticAllergy'))}：</strong>${escapeHtml(cosmeticText)}</div>
+      ${profile?.suspectedAllergy ? `<div class="allergen-row suspect">${escapeHtml(t('suspectedLabel'))}：${escapeHtml(profile.suspectedAllergy)}</div>` : ''}
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="sec-title">${escapeHtml(uiText.secTriggers)}</div>
+    ${triggerRowsHtml}
+  </div>
+
+  <div class="section">
+    <div class="sec-title">${escapeHtml(uiText.secAI)}</div>
+    ${analysis ? `<div class="ai-box">${escapeHtml(analysis)}</div>` : `<p class="muted">${escapeHtml(uiText.noAIHint)}</p>`}
+  </div>
+
+  <div class="section" style="page-break-inside:auto;">
+    <div class="sec-title">${escapeHtml(uiText.secLogs)}</div>
+    <table>
+      <thead>
+        <tr>
+          <th style="text-align:center;">#</th>
+          <th>${isZh ? '紀錄時間' : 'Date & Time'}</th>
+          <th>${escapeHtml(t('logItem'))}</th>
+          <th>${escapeHtml(t('logSymptoms'))}</th>
+        </tr>
+      </thead>
+      <tbody>${logRowsHtml}</tbody>
+    </table>
+  </div>
+
+  <div class="footer">${escapeHtml(uiText.disclaimer)}</div>
+</body>
+</html>`;
+
+    // 優先使用新視窗列印；若瀏覽器攔截彈窗則自動切換隱藏 iframe 列印
+    const printWin = window.open('', '_blank', 'width=920,height=1000');
+    if (printWin) {
+      printWin.document.open();
+      printWin.document.write(htmlContent);
+      printWin.document.close();
+      setTimeout(() => {
+        printWin.focus();
+        printWin.print();
+      }, 250);
+    } else {
+      const iframe = document.createElement('iframe');
+      iframe.style.position = 'fixed';
+      iframe.style.right = '0';
+      iframe.style.bottom = '0';
+      iframe.style.width = '0';
+      iframe.style.height = '0';
+      iframe.style.border = '0';
+      document.body.appendChild(iframe);
+      const docIframe = iframe.contentWindow.document;
+      docIframe.open();
+      docIframe.write(htmlContent);
+      docIframe.close();
+      setTimeout(() => {
+        iframe.contentWindow.focus();
+        iframe.contentWindow.print();
+        setTimeout(() => document.body.removeChild(iframe), 1500);
+      }, 250);
+    }
+  };
+
+  return (
+    <div className="p-4 sm:p-6 max-w-5xl mx-auto flex flex-col gap-6">
+      {/* 🩺 頂部快速匯出醫師報告操作列 */}
+      <div className="bg-white px-5 py-4 rounded-3xl shadow-[0_4px_20px_rgba(15,23,42,0.04)] border border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 className="text-xl font-extrabold text-slate-900 flex items-center gap-2">
+            <Activity size={22} className="text-violet-600" /> {t('f4_title')}
+          </h2>
+          <ArSub k="f4_title" className="text-xs text-slate-400 font-normal mt-0.5 block text-left" />
+        </div>
+        <button
+          type="button"
+          onClick={() => setShowReportModal(true)}
+          className="bg-teal-600 hover:bg-teal-700 active:scale-95 text-white font-bold px-5 py-2.5 rounded-2xl shadow-sm transition flex items-center justify-center gap-2 text-sm sm:text-base shrink-0"
+        >
+          <FileText size={18} />
+          <span>{uiText.exportBtn}</span>
+        </button>
+      </div>
+
+      {/* 📄 醫師就診摘要報告預覽彈窗（強制紙本白底高對比預覽） */}
+      {showReportModal && (
+        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-5">
+          <div className="bg-white rounded-3xl w-full max-w-3xl max-h-[88vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden animate-[fadeIn_0.25s_ease-out]">
+            {/* 彈窗頂部工具列 */}
+            <div className="px-5 py-4 border-b border-slate-100 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="w-10 h-10 rounded-2xl bg-teal-50 text-teal-600 border border-teal-100 flex items-center justify-center shrink-0">
+                  <FileText size={20} />
+                </div>
+                <div className="min-w-0">
+                  <h3 className="font-extrabold text-base sm:text-lg text-slate-900 truncate">{uiText.reportTitle}</h3>
+                  <p className="text-xs text-slate-400 truncate">{uiText.printHint}</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowReportModal(false)}
+                className="p-2 rounded-full text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition shrink-0"
+              >
+                <X size={20} />
+              </button>
+            </div>
+
+            {/* A4 紙本預覽區（刻意不使用 bg-white 類別，讓深色模式下也保持清晰白紙預覽） */}
+            <div className="flex-1 overflow-y-auto p-4 sm:p-6" style={{ backgroundColor: '#e2e8f0' }}>
+              <div
+                className="mx-auto rounded-2xl shadow-lg p-6 sm:p-8 space-y-5"
+                style={{ backgroundColor: '#ffffff', color: '#0f172a', maxWidth: '720px' }}
+              >
+                {/* 頁首 */}
+                <div style={{ borderBottom: '2px solid #0f766e', paddingBottom: '12px' }} className="flex flex-wrap justify-between gap-3">
+                  <div>
+                    <div style={{ color: '#0f766e', fontSize: '11px', fontWeight: 800, letterSpacing: '0.06em' }}>
+                      ALLERGENZERO SMART HEALTH SYSTEM
+                    </div>
+                    <div style={{ color: '#0f172a', fontSize: '19px', fontWeight: 800, marginTop: '4px' }}>
+                      {uiText.reportTitle}
+                    </div>
+                    {isEn && (
+                      <div dir="rtl" style={{ color: '#64748b', fontSize: '12px', textAlign: 'left', marginTop: '2px' }}>
+                        {uiText.reportSubAr}
+                      </div>
+                    )}
+                  </div>
+                  <div style={{ color: '#475569', fontSize: '11px', lineHeight: 1.7 }} className="sm:text-right">
+                    <div><strong>ID:</strong> {reportSerial}</div>
+                    <div><strong>{isZh ? '產出時間' : 'Generated'}:</strong> {generatedTime}</div>
+                    <div><strong>{isZh ? '紀錄總數' : 'Total Logs'}:</strong> {logs.length}</div>
+                  </div>
+                </div>
+
+                {/* 區塊一：病患與過敏原檔案 */}
+                <div>
+                  <div style={{ backgroundColor: '#f1f5f9', borderLeft: '4px solid #0f766e', color: '#0f172a', padding: '6px 10px', borderRadius: '4px', fontWeight: 800, fontSize: '13px', marginBottom: '8px' }}>
+                    {uiText.secProfile}
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 p-3 rounded-xl" style={{ border: '1px solid #e2e8f0', fontSize: '12.5px', color: '#1e293b' }}>
+                    <div><strong>{isZh ? '使用者帳號' : 'Patient ID'}：</strong>{profile?.username || '-'}</div>
+                    <div><strong>{t('dob')}：</strong>{profile?.dob || '-'}</div>
+                    <div><strong>{t('location')}：</strong>{profile?.location || '-'}</div>
+                    <div><strong>{t('chronic')}：</strong>{profile?.chronic || t('none')}</div>
+                    <div><strong>{t('atopicDermatitis')}：</strong>{profile?.atopicDermatitis ? (isZh ? '有 (Yes)' : 'Yes') : (isZh ? '無 (No)' : 'No')}</div>
+                    <div><strong>{t('race')}：</strong>{profile?.race || '-'}</div>
+                  </div>
+                  <div className="mt-2.5 p-3 rounded-xl space-y-1" style={{ backgroundColor: '#fff1f2', border: '1px solid #fecdd3', fontSize: '12.5px', color: '#1e293b' }}>
+                    <div><strong>{t('airAllergy')}：</strong>{airText}</div>
+                    <div><strong>{t('foodAllergy')}：</strong>{foodText}</div>
+                    <div><strong>{t('cosmeticAllergy')}：</strong>{cosmeticText}</div>
+                    {profile?.suspectedAllergy && (
+                      <div style={{ borderTop: '1px dashed #fda4af', paddingTop: '6px', marginTop: '6px', color: '#b45309', fontWeight: 700 }}>
+                        {t('suspectedLabel')}：{profile.suspectedAllergy}
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {/* 區塊二：高頻觸發項目 */}
+                <div>
+                  <div style={{ backgroundColor: '#f1f5f9', borderLeft: '4px solid #0f766e', color: '#0f172a', padding: '6px 10px', borderRadius: '4px', fontWeight: 800, fontSize: '13px', marginBottom: '10px' }}>
+                    {uiText.secTriggers}
+                  </div>
+                  {chartData.length > 0 ? (
+                    <div className="space-y-2">
+                      {chartData.map((d, idx) => {
+                        const pct = Math.round((d.count / (logs.length || 1)) * 100);
+                        return (
+                          <div key={idx} className="flex items-center gap-3" style={{ fontSize: '12.5px' }}>
+                            <div className="w-28 sm:w-36 font-bold truncate" style={{ color: '#0f172a' }}>{d.name}</div>
+                            <div className="flex-1 h-3 rounded-full overflow-hidden" style={{ backgroundColor: '#f1f5f9' }}>
+                              <div className="h-full rounded-full" style={{ width: `${Math.max(pct, 6)}%`, backgroundColor: '#7c3aed' }}></div>
+                            </div>
+                            <div className="w-20 text-right font-bold" style={{ color: '#475569' }}>{d.count} {isZh ? '次' : 'x'} ({pct}%)</div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  ) : (
+                    <p style={{ color: '#64748b', fontSize: '12px', fontStyle: 'italic' }}>{t('f4_no_data')}</p>
+                  )}
+                </div>
+
+                {/* 區塊三：AI 臨床趨勢分析 */}
+                <div>
+                  <div style={{ backgroundColor: '#f1f5f9', borderLeft: '4px solid #0f766e', color: '#0f172a', padding: '6px 10px', borderRadius: '4px', fontWeight: 800, fontSize: '13px', marginBottom: '8px' }}>
+                    {uiText.secAI}
+                  </div>
+                  {analysis ? (
+                    <div className="p-3.5 rounded-xl whitespace-pre-wrap" style={{ backgroundColor: '#eef2ff', border: '1px solid #c7d2fe', color: '#1e1b4b', fontSize: '12.5px', lineHeight: 1.6 }}>
+                      {analysis}
+                    </div>
+                  ) : (
+                    <p style={{ color: '#64748b', fontSize: '12px', fontStyle: 'italic' }}>{uiText.noAIHint}</p>
+                  )}
+                </div>
+
+                {/* 區塊四：近期紀錄明細表 */}
+                <div>
+                  <div style={{ backgroundColor: '#f1f5f9', borderLeft: '4px solid #0f766e', color: '#0f172a', padding: '6px 10px', borderRadius: '4px', fontWeight: 800, fontSize: '13px', marginBottom: '8px' }}>
+                    {uiText.secLogs}
+                  </div>
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left" style={{ borderCollapse: 'collapse', fontSize: '12px' }}>
+                      <thead>
+                        <tr style={{ backgroundColor: '#f8fafc', borderBottom: '2px solid #cbd5e1', color: '#334155' }}>
+                          <th className="py-2 px-2 text-center">#</th>
+                          <th className="py-2 px-2">{isZh ? '紀錄時間' : 'Date & Time'}</th>
+                          <th className="py-2 px-2">{t('logItem')}</th>
+                          <th className="py-2 px-2">{t('logSymptoms')}</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {logs.length > 0 ? logs.map((l, idx) => (
+                          <tr key={l.id || idx} style={{ borderBottom: '1px solid #e2e8f0' }}>
+                            <td className="py-2 px-2 text-center" style={{ color: '#64748b' }}>{idx + 1}</td>
+                            <td className="py-2 px-2 whitespace-nowrap" style={{ color: '#475569' }}>
+                              {new Date(l.timestamp).toLocaleString(isZh ? 'zh-TW' : 'en-US', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' })}
+                            </td>
+                            <td className="py-2 px-2 font-bold" style={{ color: '#0f172a' }}>{l.item}</td>
+                            <td className="py-2 px-2" style={{ color: '#be123c' }}>{l.symptoms}</td>
+                          </tr>
+                        )) : (
+                          <tr>
+                            <td colSpan={4} className="py-4 text-center" style={{ color: '#94a3b8' }}>{t('f4_no_data')}</td>
+                          </tr>
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <div style={{ borderTop: '1px solid #cbd5e1', paddingTop: '10px', color: '#64748b', fontSize: '11px', lineHeight: 1.5 }}>
+                  {uiText.disclaimer}
+                </div>
+              </div>
+            </div>
+
+            {/* 彈窗底部操作按鈕 */}
+            <div className="px-5 py-4 border-t border-slate-100 flex items-center justify-end gap-3">
+              <button
+                type="button"
+                onClick={() => setShowReportModal(false)}
+                className="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition"
+              >
+                {t('close')}
+              </button>
+              <button
+                type="button"
+                onClick={handlePrintClinicalReport}
+                className="px-6 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 active:scale-95 text-white font-bold text-sm shadow-md transition flex items-center gap-2"
+              >
+                <Printer size={18} />
+                <span>{uiText.printNow}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* 自訂刪除確認彈窗 */}
+      {deleteTarget && (
+        <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl w-full max-w-sm p-6 shadow-2xl border border-rose-100 text-center animate-[fadeIn_0.2s_ease-out]">
+            <div className="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 border border-rose-100 flex items-center justify-center mx-auto mb-3">
+              <Trash2 size={24} />
+            </div>
+            <h3 className="text-lg font-extrabold text-slate-900">{uiText.confirmDelTitle}</h3>
+            {isEn && (
+              <span dir="rtl" className="text-xs text-rose-500 font-medium mt-0.5 block">
+                هل تريد حذف هذا السجل؟
+              </span>
+            )}
+            <div className="mt-3 p-3 bg-slate-50 rounded-2xl border border-slate-100 text-left">
+              <div className="text-sm font-bold text-slate-800 truncate">{deleteTarget.item}</div>
+              <div className="text-xs text-rose-500 font-medium truncate mt-0.5">{deleteTarget.symptoms}</div>
+            </div>
+            <p className="text-xs text-slate-500 mt-3 mb-5">{uiText.confirmDelDesc}</p>
+            <div className="flex gap-3">
+              <button
+                type="button"
+                disabled={isDeleting}
+                onClick={() => setDeleteTarget(null)}
+                className="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl transition disabled:opacity-50"
+              >
+                {t('cancel')}
+              </button>
+              <button
+                type="button"
+                disabled={isDeleting}
+                onClick={confirmDelete}
+                className="flex-1 py-2.5 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-xl shadow-sm transition disabled:opacity-50"
+              >
+                {isDeleting ? '...' : uiText.confirmDelBtn}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* 原有兩欄式內容區 */}
+      <div className="flex flex-col md:flex-row gap-6">
+        <div className="flex-1 flex flex-col gap-6">
+          <div className="bg-white p-6 rounded-3xl shadow-[0_4px_20px_rgba(15,23,42,0.04)] border border-slate-100">
+            <div className="border-b border-slate-100 pb-3 mb-4">
+              <h2 className="text-lg font-extrabold text-slate-900">📝 {t('addLog')}</h2>
+            </div>
+            <form onSubmit={addLog} className="space-y-4">
+              <div>
+                <label className="block text-sm font-bold text-slate-700 mb-1">{t('logItem')}</label>
+                <div className="flex gap-2">
+                  <input required type="text" placeholder={t('f4_item_ph')} value={item} onChange={e => setItem(e.target.value)} className="w-full bg-slate-50/80 focus:bg-white border border-slate-200 p-3 rounded-xl focus:border-violet-500 focus:ring-2 focus:ring-violet-200 outline-none transition" />
+                  <MicButton onResult={(text) => setItem(prev => prev ? prev + ' ' + text : text)} />
+                </div>
+              </div>
+              <div>
+                <label className="block text-sm font-bold text-slate-700 mb-1">{t('logSymptoms')}</label>
+                <div className="flex gap-2">
+                  <input required type="text" placeholder={t('f4_symptom_ph')} value={symptoms} onChange={e => setSymptoms(e.target.value)} className="w-full bg-slate-50/80 focus:bg-white border border-slate-200 p-3 rounded-xl focus:border-violet-500 focus:ring-2 focus:ring-violet-200 outline-none transition" />
+                  <MicButton onResult={(text) => setSymptoms(prev => prev ? prev + ' ' + text : text)} />
+                </div>
+              </div>
+              <button type="submit" className="w-full bg-violet-600 hover:bg-violet-700 text-white font-bold py-3 rounded-xl shadow-sm transition">{t('addLog')}</button>
+            </form>
+          </div>
+
+          <div className="bg-white p-6 rounded-3xl shadow-[0_4px_20px_rgba(15,23,42,0.04)] border border-slate-100 flex-1">
+            <div className="mb-4">
+              <h3 className="font-extrabold text-lg text-slate-900">{t('f4_history')}</h3>
+              <ArSub k="f4_history" className="text-xs text-slate-400 font-normal mt-0.5 block text-left" />
+            </div>
+            <div className="max-h-72 overflow-y-auto space-y-3 pr-1">
+              {logs.length === 0 ? (
+                <div className="text-center text-sm text-slate-400 py-8 bg-slate-50/70 rounded-2xl border border-dashed border-slate-200">
+                  {uiText.emptyHint}
+                </div>
+              ) : logs.map((l) => (
+                <div key={l.id || l.timestamp} className="bg-slate-50/80 p-4 rounded-2xl border border-slate-100 hover:bg-slate-100/70 transition">
+                  {editingId === l.id ? (
+                    <div className="space-y-2.5">
+                      <input
+                        type="text"
+                        value={editItem}
+                        onChange={e => setEditItem(e.target.value)}
+                        placeholder={t('logItem')}
+                        className="w-full bg-white border border-violet-300 px-3 py-2 rounded-xl text-sm font-bold text-slate-800 outline-none focus:ring-2 focus:ring-violet-200"
+                      />
+                      <input
+                        type="text"
+                        value={editSymptoms}
+                        onChange={e => setEditSymptoms(e.target.value)}
+                        placeholder={t('logSymptoms')}
+                        className="w-full bg-white border border-violet-300 px-3 py-2 rounded-xl text-sm text-slate-700 outline-none focus:ring-2 focus:ring-violet-200"
+                      />
+                      <div className="flex justify-end gap-2 pt-1">
+                        <button
+                          type="button"
+                          disabled={isUpdating}
+                          onClick={cancelEdit}
+                          className="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-600 hover:bg-slate-100 text-xs font-bold flex items-center gap-1 transition"
+                        >
+                          <X size={14} /> {t('cancel')}
+                        </button>
+                        <button
+                          type="button"
+                          disabled={isUpdating}
+                          onClick={() => saveEdit(l.id)}
+                          className="px-3.5 py-1.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold flex items-center gap-1 shadow-sm transition disabled:opacity-50"
+                        >
+                          <Check size={14} /> {isUpdating ? '...' : uiText.save}
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0 flex-1">
+                        <div className="text-sm font-bold text-slate-800 break-words">{l.item}</div>
+                        <div className="text-xs text-rose-500 font-medium break-words mt-0.5">{l.symptoms}</div>
+                        <div className="text-[11px] text-slate-400 mt-1.5">
+                          {new Date(l.timestamp).toLocaleString(lang === 'zh-TW' ? 'zh-TW' : 'en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => startEdit(l)}
+                          title={uiText.edit}
+                          aria-label={uiText.edit}
+                          className="p-2 rounded-xl bg-white border border-slate-200 text-slate-500 hover:text-violet-600 hover:border-violet-200 hover:bg-violet-50 transition shadow-sm"
+                        >
+                          <Pencil size={15} />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setDeleteTarget(l)}
+                          title={uiText.del}
+                          aria-label={uiText.del}
+                          className="p-2 rounded-xl bg-white border border-slate-200 text-slate-500 hover:text-rose-600 hover:border-rose-200 hover:bg-rose-50 transition shadow-sm"
+                        >
+                          <Trash2 size={15} />
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <div className="flex-1 flex flex-col gap-6">
+          <div className="bg-white p-6 rounded-3xl shadow-[0_4px_20px_rgba(15,23,42,0.04)] border border-slate-100">
+            <div className="mb-4">
+              <h3 className="font-extrabold text-lg text-slate-900">{t('f4_chart_title')}</h3>
+              <ArSub k="f4_chart_title" className="text-xs text-slate-400 font-normal mt-0.5 block text-left" />
+            </div>
+            {chartData.length > 0 ? (
+              <div className="h-48 w-full"><ResponsiveContainer width="100%" height="100%"><BarChart data={chartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}><XAxis dataKey="name" tick={{ fontSize: 12 }} /><YAxis allowDecimals={false} tick={{ fontSize: 12 }} /><Tooltip cursor={{ fill: '#f1f5f9' }} contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 4px 12px rgb(0 0 0 / 0.08)' }} /><Bar dataKey="count" fill="#8b5cf6" radius={[6, 6, 0, 0]}>{chartData.map((entry, index) => <Cell key={`cell-${index}`} fill={['#8b5cf6', '#a78bfa', '#c4b5fd', '#ddd6fe', '#ede9fe'][index % 5]} />)}</Bar></BarChart></ResponsiveContainer></div>
+            ) : <div className="h-48 flex items-center justify-center text-slate-400 text-sm font-bold">{t('f4_no_data')}</div>}
+          </div>
+          <div className="bg-white p-6 rounded-3xl shadow-[0_4px_20px_rgba(15,23,42,0.04)] border border-slate-100 flex-1 flex flex-col">
+            <div className="border-b border-slate-100 pb-3 mb-4">
+              <h2 className="text-xl font-extrabold text-slate-900">🧠 {t('analyzeLog')}</h2>
+              <ArSub k="analyzeLog" className="text-xs text-slate-400 font-normal mt-0.5 block text-left" />
+            </div>
+            <button onClick={runAnalysis} disabled={isAnalyzing || logs.length === 0} className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 rounded-xl shadow-sm mb-5 disabled:opacity-50 transition">{isAnalyzing ? t('f4_analyzing') : t('f4_generate')}</button>
+            <div className="flex-1 bg-indigo-50/40 border border-indigo-100 rounded-2xl p-5 overflow-y-auto min-h-[200px]">
+              {analysis ? (
+                <>
+                  <div className="text-base text-slate-800 whitespace-pre-wrap leading-relaxed">{analysis}</div>
+                  <div className="mt-6 flex flex-col sm:flex-row gap-2.5">
+                    <button onClick={() => handleSendToLine(`📊 AllergenZero Analysis:\n\n${analysis}`)} className="flex-1 bg-[#06C755] hover:bg-[#05b34c] text-white font-bold py-3 rounded-xl shadow-sm transition flex items-center justify-center gap-2">
+                      {t('send_line')}
+                    </button>
+                    <button type="button" onClick={() => setShowReportModal(true)} className="flex-1 bg-teal-600 hover:bg-teal-700 text-white font-bold py-3 rounded-xl shadow-sm transition flex items-center justify-center gap-2">
+                      <FileText size={18} /> {uiText.printNow}
+                    </button>
+                  </div>
+                </>
+              ) : (
+                <div className="h-full flex flex-col items-center justify-center text-slate-400 space-y-3"><span className="text-4xl">📊</span><p className="text-sm font-bold">{t('f4_click_analyze')}</p></div>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const F5EnvironmentView = () => {
+  const { baseUser, appUser, db, appId, profile, lang, t, handleSendToLine, showToast, addExp } = useAppContext();
+  const [temp, setTemp] = useState(25); const [humidity, setHumidity] = useState(75);
+  const [isCelsius, setIsCelsius] = useState(true); 
+  const [cleanData, setCleanData] = useState({ pillow: [], duvet: [], pad: [] });
+  const [activeTab, setActiveTab] = useState('pillow');
+  const [isExportingChart, setIsExportingChart] = useState(false);
+  const chartContainerRef = useRef(null);
+
+  const isZh = lang.startsWith('zh');
+
+  useEffect(() => {
+    if (!baseUser || !appUser) return;
+    getDoc(doc(db, 'artifacts', appId, 'public', 'data', 'cleaning', appUser)).then(snap => {
+      if (snap.exists()) {
+        const d = snap.data(); const parsed = { pillow: [], duvet: [], pad: [] };
+        ['pillow', 'duvet', 'pad'].forEach(k => {
+          if (Array.isArray(d[k])) parsed[k] = d[k]; else if (d[k]) parsed[k] = [d[k]];
+        });
+        setCleanData(parsed);
+      } else {
+        const now = Date.now();
+        setCleanData({ pillow: [now - 86400000 * 32, now - 86400000 * 16, now - 86400000 * 3], duvet: [now - 86400000 * 50, now - 86400000 * 22], pad: [] });
+      }
+    });
+  }, [baseUser, appUser, db, appId]);
+
+  const recordClean = async (type) => {
+    const now = Date.now(); const currentArr = cleanData[type] || [];
+    const newData = { ...cleanData, [type]: [...currentArr, now] };
+    await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'cleaning', appUser), newData);
+    setCleanData(newData); addExp(5); showToast(t('toast_clean_recorded'));
+  };
+
+  const typeConfig = { pillow: { label: t('pillow'), days: 14 }, duvet: { label: t('duvet'), days: 21 }, pad: { label: t('pad'), days: 28 } };
+  const curConf = typeConfig[activeTab];
+  const historyArr = cleanData[activeTab] || [];
+  const lastClean = historyArr.length > 0 ? new Date(historyArr[historyArr.length - 1]) : null;
+  const remain = lastClean ? curConf.days - Math.floor((Date.now() - lastClean.getTime()) / 86400000) : null;
+
+  const chartData = [];
+  for (let i = 1; i < historyArr.length; i++) {
+    const prevDate = new Date(historyArr[i - 1]); const currDate = new Date(historyArr[i]);
+    const diffDays = Math.floor((currDate.getTime() - prevDate.getTime()) / 86400000);
+    chartData.push({
+      date: `${currDate.getMonth() + 1}/${currDate.getDate()}`,
+      fullDate: currDate.toISOString().slice(0, 10),
+      days: diffDays
+    });
+  }
+
+  const avgDays = chartData.length > 0
+    ? (chartData.reduce((sum, item) => sum + item.days, 0) / chartData.length).toFixed(1)
+    : null;
+
+  // 📈 匯出高畫質折線圖（PNG，自動帶標題、平均間隔、建議週期與時間戳記，深色模式下也輸出清晰白底圖）
+  const handleExportChartPNG = () => {
+    if (chartData.length === 0) {
+      showToast(isZh ? '至少需要 2 筆清洗紀錄才能匯出折線圖' : 'At least 2 cleaning records are needed to export the chart', 'error');
+      return;
+    }
+
+    const svgEl = chartContainerRef.current?.querySelector('svg.recharts-surface')
+      || chartContainerRef.current?.querySelector('svg');
+    if (!svgEl) {
+      showToast(isZh ? '找不到折線圖元件，請稍後再試' : 'Chart element not found', 'error');
+      return;
+    }
+
+    setIsExportingChart(true);
+    try {
+      const rect = svgEl.getBoundingClientRect();
+      const svgW = Math.max(Math.round(rect.width), 420);
+      const svgH = Math.max(Math.round(rect.height), 200);
+
+      const clonedSvg = svgEl.cloneNode(true);
+      clonedSvg.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+      clonedSvg.setAttribute('width', String(svgW));
+      clonedSvg.setAttribute('height', String(svgH));
+      clonedSvg.setAttribute('viewBox', `0 0 ${svgW} ${svgH}`);
+
+      // 強制鎖定清晰字型與淺底高對比配色，不受目前深色模式影響
+      const styleNode = document.createElementNS('http://www.w3.org/2000/svg', 'style');
+      styleNode.textContent = `
+        text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", "Noto Sans TC", sans-serif; }
+        .recharts-cartesian-axis-tick-value { fill: #475569 !important; }
+        .recharts-cartesian-grid line { stroke: #e2e8f0 !important; }
+      `;
+      clonedSvg.insertBefore(styleNode, clonedSvg.firstChild);
+
+      const svgString = new XMLSerializer().serializeToString(clonedSvg);
+      const svgDataUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svgString)}`;
+
+      const img = new Image();
+      img.onload = () => {
+        const padX = 36;
+        const headerH = 104;
+        const footerH = 44;
+        const outW = Math.max(svgW + padX * 2, 640);
+        const outH = headerH + svgH + footerH;
+        const dpr = 2; // 2x 高解析度輸出
+
+        const canvas = document.createElement('canvas');
+        canvas.width = outW * dpr;
+        canvas.height = outH * dpr;
+        const ctx = canvas.getContext('2d');
+        ctx.scale(dpr, dpr);
+
+        // 純白背景與淺灰外框
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, outW, outH);
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(1, 1, outW - 2, outH - 2);
+
+        // 頂部青綠色醫療識別條
+        ctx.fillStyle = '#0d9488';
+        ctx.fillRect(0, 0, outW, 6);
+
+        // 標題區
+        const fontBase = '-apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", sans-serif';
+        ctx.fillStyle = '#0f766e';
+        ctx.font = `700 12px ${fontBase}`;
+        ctx.fillText('ALLERGENZERO • HOME ALLERGEN CARE', padX, 30);
+
+        ctx.fillStyle = '#0f172a';
+        ctx.font = `800 20px ${fontBase}`;
+        const chartTitle = isZh
+          ? `${curConf.label} — 防蟎清洗間隔趨勢圖`
+          : `${curConf.label} — Cleaning Cycle Trend`;
+        ctx.fillText(chartTitle, padX, 58);
+
+        // 數據摘要列
+        ctx.fillStyle = '#475569';
+        ctx.font = `600 13px ${fontBase}`;
+        const summaryLine = isZh
+          ? `建議週期：${curConf.days} 天   |   平均間隔：${avgDays} 天   |   累計清潔：${historyArr.length} 次`
+          : `Target: ${curConf.days} days   |   Average: ${avgDays} days   |   Total Logs: ${historyArr.length}`;
+        ctx.fillText(summaryLine, padX, 82);
+
+        // 分隔線
+        ctx.strokeStyle = '#f1f5f9';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(padX, 94);
+        ctx.lineTo(outW - padX, 94);
+        ctx.stroke();
+
+        // 置中繪製折線圖 SVG
+        const offsetX = Math.round((outW - svgW) / 2);
+        ctx.drawImage(img, offsetX, headerH, svgW, svgH);
+
+        // 頁尾資訊
+        const nowStr = new Date().toLocaleString(isZh ? 'zh-TW' : 'en-US', {
+          year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit'
+        });
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = `500 11px ${fontBase}`;
+        ctx.fillText(`User: ${profile?.username || appUser || '-'}`, padX, outH - 16);
+        const rightText = isZh ? `匯出時間：${nowStr}` : `Exported: ${nowStr}`;
+        const rightW = ctx.measureText(rightText).width;
+        ctx.fillText(rightText, outW - padX - rightW, outH - 16);
+
+        const dateTag = new Date().toISOString().slice(0, 10);
+        const link = document.createElement('a');
+        link.download = `AllergenZero_${activeTab}_trend_${dateTag}.png`;
+        link.href = canvas.toDataURL('image/png');
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+
+        setIsExportingChart(false);
+        showToast(isZh ? '已匯出高畫質折線圖 (PNG)！' : 'Trend chart exported as PNG!');
+      };
+
+      img.onerror = () => {
+        setIsExportingChart(false);
+        showToast(isZh ? '圖片匯出失敗，請重試' : 'Failed to export PNG', 'error');
+      };
+
+      img.src = svgDataUrl;
+    } catch (err) {
+      setIsExportingChart(false);
+      showToast(isZh ? '圖片匯出失敗，請重試' : 'Failed to export PNG', 'error');
+    }
+  };
+
+  // 📊 匯出清洗間隔數據（CSV，相容 Excel 繁體中文）
+  const handleExportChartCSV = () => {
+    if (chartData.length === 0) {
+      showToast(isZh ? '尚無足夠紀錄可匯出數據' : 'Not enough records to export CSV', 'error');
+      return;
+    }
+    const header = isZh
+      ? ['項目', '清潔日期', '距上次間隔(天)', '建議週期(天)', '狀態']
+      : ['Item', 'Cleaning Date', 'Interval (Days)', 'Target Cycle (Days)', 'Status'];
+
+    const rows = chartData.map(row => [
+      curConf.label,
+      row.fullDate,
+      row.days,
+      curConf.days,
+      row.days > curConf.days ? (isZh ? '超過建議週期' : 'Overdue') : (isZh ? '符合週期' : 'On Track')
+    ]);
+
+    const csvText = '\uFEFF' + [header, ...rows].map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+    const blob = new Blob([csvText], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `AllergenZero_${activeTab}_trend_${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+    showToast(isZh ? '已匯出防蟎數據表 (CSV)！' : 'Cleaning data exported as CSV!');
+  };
+
+  const shareToLine = () => {
+    const text = `🏠 Home Status:\n🌡️ Temp ${temp}°C / Humid ${humidity}%\n👉 Wash: Pillow(${cleanData.pillow?.length ? 'Yes' : 'No'}) / Duvet(${cleanData.duvet?.length ? 'Yes' : 'No'}) / Pad(${cleanData.pad?.length ? 'Yes' : 'No'})`;
+    handleSendToLine(text);
+  };
+
+  let envStatus = ''; let statusBg = '';
+  if (humidity > 70) { envStatus = t('warningMold'); statusBg = 'bg-rose-50 text-rose-800 border-rose-200'; }
+  else if (humidity >= 60 && temp >= 20 && temp <= 30) { envStatus = t('warningMite'); statusBg = 'bg-amber-50 text-amber-800 border-amber-200'; }
+  else if (humidity < 40) { envStatus = t('warningDry'); statusBg = 'bg-yellow-50 text-yellow-800 border-yellow-200'; }
+  else { envStatus = t('envSafe'); statusBg = 'bg-emerald-50 text-emerald-800 border-emerald-200'; }
+
+  return (
+    <div className="p-4 sm:p-6 max-w-4xl mx-auto flex flex-col gap-6">
+      <div className="flex flex-col md:flex-row gap-6">
+        <div className="flex-1 flex flex-col">
+          <div className="mb-4">
+            <h2 className="text-xl font-extrabold text-slate-900">{t('f5_calendar_title')}</h2>
+            <ArSub k="f5_calendar_title" className="text-xs text-slate-400 font-normal mt-0.5 block text-left" />
+          </div>
+          <div className="flex gap-1.5 bg-slate-200/70 p-1 rounded-2xl mb-3">
+            {['pillow', 'duvet', 'pad'].map(k => (
+              <button key={k} onClick={() => setActiveTab(k)} className={`flex-1 py-2.5 px-2 text-xs sm:text-sm font-bold rounded-xl transition ${activeTab === k ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}> {typeConfig[k].label} </button>
+            ))}
+          </div>
+          <div className="bg-white p-6 rounded-3xl shadow-[0_4px_20px_rgba(15,23,42,0.04)] border border-slate-100 flex-1 flex flex-col">
+            {remain === null ? <div className="bg-slate-100 text-slate-600 p-4 rounded-2xl text-center font-bold">{t('f5_no_record')}</div> : remain >= 0 ? <div className="bg-emerald-50 text-emerald-800 border border-emerald-100 p-4 rounded-2xl text-center font-bold">{t('f5_days_left')}{remain}{t('f5_days')}</div> : <div className="bg-rose-50 text-rose-800 border border-rose-100 p-4 rounded-2xl animate-pulse text-center font-bold">{t('f5_overdue')}</div>}
+            <button onClick={() => recordClean(activeTab)} className="mt-4 w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-xl shadow-sm transition">💦 {t('cleanedToday')} ({curConf.label})</button>
+
+            <div className="mt-6 border-t border-slate-100 pt-4 flex-1">
+              <div className="flex flex-wrap items-start justify-between gap-2 mb-3">
+                <div>
+                  <h3 className="font-bold text-slate-700 text-sm">{t('f5_chart_title')}{curConf.days}{t('f5_chart_title_end')}</h3>
+                  <ArSub k="f5_chart_sub" className="text-xs text-slate-400 font-normal mt-0.5 block text-left" />
+                  {avgDays !== null && (
+                    <span className="inline-block mt-1 text-[11px] font-bold text-blue-600 bg-blue-50 border border-blue-100 px-2 py-0.5 rounded-full">
+                      {isZh ? `平均間隔：${avgDays} 天` : `Avg: ${avgDays} days`}
+                    </span>
+                  )}
+                </div>
+
+                {/* 📥 匯出折線圖 PNG & CSV 按鈕 */}
+                {chartData.length > 0 && (
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <button
+                      type="button"
+                      disabled={isExportingChart}
+                      onClick={handleExportChartPNG}
+                      className="px-3 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 active:scale-95 text-white text-xs font-bold shadow-sm transition flex items-center gap-1 disabled:opacity-50"
+                      title={isZh ? '下載高畫質折線圖 (PNG)' : 'Download Trend Chart (PNG)'}
+                    >
+                      <Download size={13} />
+                      <span>{isExportingChart ? '...' : (isZh ? '匯出圖表' : 'PNG')}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleExportChartCSV}
+                      className="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 border border-slate-200 text-xs font-bold transition flex items-center gap-1"
+                      title={isZh ? '下載數據表格 (CSV)' : 'Download Data (CSV)'}
+                    >
+                      <FileText size={13} />
+                      <span>CSV</span>
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              {chartData.length > 0 ? (
+                <div ref={chartContainerRef} className="h-44 w-full">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <LineChart data={chartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+                      <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
+                      <XAxis dataKey="date" tick={{ fontSize: 12, fill: '#64748b' }} axisLine={false} tickLine={false} />
+                      <YAxis allowDecimals={false} tick={{ fontSize: 12, fill: '#64748b' }} axisLine={false} tickLine={false} />
+                      <Tooltip cursor={{ fill: '#f1f5f9' }} contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 4px 12px rgb(0 0 0 / 0.08)' }} />
+                      <ReferenceLine y={curConf.days} stroke="#f43f5e" strokeDasharray="3 3" label={{ position: 'insideTopLeft', value: t('f5_target'), fill: '#f43f5e', fontSize: 10 }} />
+                      <Line type="monotone" dataKey="days" name="Days" stroke="#2563eb" strokeWidth={3} dot={{ r: 4, fill: '#2563eb', strokeWidth: 2, stroke: '#fff' }} activeDot={{ r: 6 }} />
+                    </LineChart>
+                  </ResponsiveContainer>
+                </div>
+              ) : (
+                <div className="h-44 flex items-center justify-center text-slate-400 text-sm font-bold bg-slate-50 rounded-2xl border border-dashed border-slate-200">
+                  {historyArr.length === 1 ? t('f5_need_more_data') : t('f5_no_clean_record')}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+
+        <div className="flex-1 flex flex-col">
+          <div className="mb-4">
+            <h2 className="text-xl font-extrabold text-slate-900">🌡️ {t('f5_envTitle')}</h2>
+            <ArSub k="f5_envTitle" className="text-xs text-slate-400 font-normal mt-0.5 block text-left" />
+          </div>
+          <div className="bg-white p-6 rounded-3xl shadow-[0_4px_20px_rgba(15,23,42,0.04)] border border-slate-100 flex-1">
+            <div className="mb-6">
+              <div className="flex justify-between items-center mb-2">
+                <label className="font-bold text-slate-700">{t('temp')}</label>
+                <div className="flex items-center gap-1 bg-slate-100 rounded-xl p-1 border border-slate-200/80">
+                  <span className={`px-2.5 py-0.5 rounded-lg text-xs transition-colors cursor-pointer ${isCelsius ? 'bg-white font-bold text-amber-600 shadow-sm' : 'text-slate-400 hover:text-slate-600'}`} onClick={() => setIsCelsius(true)}>°C</span>
+                  <span className={`px-2.5 py-0.5 rounded-lg text-xs transition-colors cursor-pointer ${!isCelsius ? 'bg-white font-bold text-amber-600 shadow-sm' : 'text-slate-400 hover:text-slate-600'}`} onClick={() => setIsCelsius(false)}>°F</span>
+                </div>
+              </div>
+              <div className="flex justify-end mb-2">
+                <span className="text-amber-600 font-extrabold text-xl">
+                  {isCelsius ? `${temp}°C` : `${(temp * 9 / 5 + 32).toFixed(1)}°F`}
+                </span>
+              </div>
+              <input type="range" min="15" max="35" value={temp} onChange={e => setTemp(e.target.value)} className="w-full accent-amber-500" />
+            </div>
+            <div className="mb-6"><label className="flex justify-between font-bold text-slate-700 mb-2"><span>{t('humidity')}</span><span className="text-blue-600 text-xl font-extrabold">{humidity}%</span></label><input type="range" min="20" max="90" value={humidity} onChange={e => setHumidity(e.target.value)} className="w-full accent-blue-500" /></div>
+            <div className={`p-4 mt-2 rounded-2xl border text-sm font-bold leading-relaxed transition-colors duration-300 ${statusBg}`}>{envStatus}</div>
+          </div>
+        </div>
+      </div>
+      <button onClick={shareToLine} className="w-full bg-[#06C755] hover:bg-[#05b34c] text-white font-bold py-4 rounded-2xl shadow-sm transition flex items-center justify-center gap-2">{t('send_line')}</button>
+    </div>
+  );
+};
+
+const F6GPSView = () => {
+  const { profile, lang, t, handleSendToLine, addExp, showToast } = useAppContext();
+  const [warning, setWarning] = useState('');
+  const [loadingGPS, setLoadingGPS] = useState(false);
+  const [weatherMock, setWeatherMock] = useState({ temp: '--', humid: '--', aqi: '--' });
+  const [isCelsius, setIsCelsius] = useState(true); 
+  const mapRef = useRef(null); const markersRef = useRef(null);
+
+  useEffect(() => {
+    let isMounted = true;
+    const loadL = async () => {
+      if (!document.getElementById('l-css')) { const l = document.createElement('link'); l.id='l-css'; l.rel='stylesheet'; l.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'; document.head.appendChild(l); }
+      if (!window.L) { const s = document.createElement('script'); s.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'; s.async=true; document.head.appendChild(s); await new Promise(r=>s.onload=r); }
+      if (!isMounted) return;
+      const mc = document.getElementById('gps-map');
+      if (window.L && !mapRef.current && mc) {
+        try {
+          mapRef.current = window.L.map('gps-map').setView([FALLBACK_COORDS.lat, FALLBACK_COORDS.lon], 13);
+          window.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(mapRef.current);
+          markersRef.current = window.L.layerGroup().addTo(mapRef.current);
+          // 開啟頁面時靜默預先定位至目前所在城市
+          const initLoc = await getSmartLocation(false);
+          if (isMounted && mapRef.current) {
+            mapRef.current.setView([initLoc.lat, initLoc.lon], 13);
+          }
+        } catch(e) {}
+      }
+    };
+    loadL();
+    return () => { isMounted = false; if (mapRef.current) { mapRef.current.remove(); mapRef.current = null; } };
+  }, []);
+
+  const processLoc = async (lat, lon) => {
+    let mTemp = '--', mHumid = '--', mAqi = '--';
+    try {
+      const weatherRes = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m`);
+      const aqiRes = await fetch(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lat}&longitude=${lon}&current=european_aqi`);
+      if (weatherRes.ok && aqiRes.ok) {
+        const weatherData = await weatherRes.json(); const aqiData = await aqiRes.json();
+        mTemp = Math.round(weatherData.current.temperature_2m); mHumid = Math.round(weatherData.current.relative_humidity_2m); mAqi = Math.round(aqiData.current.european_aqi);
+        setWeatherMock({ temp: mTemp, humid: mHumid, aqi: mAqi });
+      } else throw new Error("API failed");
+    } catch (e) {
+      mTemp = Math.floor(Math.random()*15)+20; mHumid = Math.floor(Math.random()*40)+50; mAqi = Math.floor(Math.random()*100)+20;    
+      setWeatherMock({temp: mTemp, humid: mHumid, aqi: mAqi});
+    }
+    
+    if (mapRef.current && window.L) {
+      mapRef.current.setView([lat, lon], 14);
+      if (markersRef.current) markersRef.current.clearLayers(); else markersRef.current = window.L.layerGroup().addTo(mapRef.current);
+      const userIcon = window.L.divIcon({html:'<div style="font-size:24px; filter: drop-shadow(0px 2px 2px rgba(0,0,0,0.4));">📍</div>', className:'', iconSize:[24,24], iconAnchor:[12,24]});
+      window.L.marker([lat, lon], {icon: userIcon}).bindPopup(`<b>Location</b>`).addTo(markersRef.current);
+    }
+    const prompt = `Coord:${lat},${lon}. Profile:${JSON.stringify(profile)}. (Atopic:${profile?.atopicDermatitis}). Temp:${mTemp}, Humid:${mHumid}, AQI:${mAqi}. Format: 1.🌍【Location】 2.🚨【Alert】(Mention skin if atopic) 3.🎒【Advice】. Language:${lang}`;
+    try { setWarning(await callGemini(prompt)); addExp(5); } catch(e) { showToast(e.message, 'error'); }
+    setLoadingGPS(false);
+  };
+
+    const getLoc = async () => {
+    setLoadingGPS(true); setWarning('');
+    const { lat, lon } = await getSmartLocation(true);
+    await processLoc(lat, lon);
+  };
+
+  return (
+    <div className="p-4 sm:p-6 max-w-5xl mx-auto flex flex-col lg:flex-row gap-6">
+      <div className="flex-1 flex flex-col gap-4">
+        <div className="bg-white p-6 rounded-3xl shadow-[0_4px_20px_rgba(15,23,42,0.04)] border border-slate-100">
+          <div className="flex justify-between items-center mb-4">
+            <div>
+              <h2 className="text-xl font-extrabold text-slate-900">{t('f6_map_title')}</h2>
+              <ArSub k="f6_map_title" className="text-xs text-slate-400 font-normal mt-0.5 block text-left" />
+            </div>
+            <button onClick={getLoc} disabled={loadingGPS} className={`text-white px-4 py-2 rounded-xl font-bold transition-all duration-300 ${loadingGPS ? 'bg-sky-400 opacity-70 cursor-wait' : 'bg-sky-600 hover:bg-sky-700 shadow-sm'}`}>
+              {loadingGPS ? t('f4_analyzing') : t('f6_click_locate')}
+            </button>
+          </div>
+          <div className="relative w-full h-64 md:h-80 rounded-2xl bg-slate-100 border border-slate-200 overflow-hidden"><div id="gps-map" className="w-full h-full z-0"></div></div>
+        </div>
+        <div className="grid grid-cols-3 gap-4">
+          <div className="bg-white p-4 rounded-3xl shadow-[0_4px_20px_rgba(15,23,42,0.04)] border border-slate-100 text-center flex flex-col items-center justify-center">
+            <div className="w-full flex justify-between items-center mb-1">
+               <span className="text-xs sm:text-sm font-bold text-slate-500">{t('temp')}</span>
+               <div className="flex items-center gap-0.5 bg-slate-100 rounded-lg p-0.5 border border-slate-200">
+                  <span className={`px-1.5 py-0.5 rounded text-[10px] cursor-pointer transition-colors ${isCelsius ? 'bg-white font-bold text-amber-600 shadow-sm' : 'text-slate-400'}`} onClick={() => setIsCelsius(true)}>°C</span>
+                  <span className={`px-1.5 py-0.5 rounded text-[10px] cursor-pointer transition-colors ${!isCelsius ? 'bg-white font-bold text-amber-600 shadow-sm' : 'text-slate-400'}`} onClick={() => setIsCelsius(false)}>°F</span>
+               </div>
+            </div>
+            <span className="font-black text-2xl text-slate-800 mt-2">{weatherMock.temp === '--' ? '--' : (isCelsius ? `${weatherMock.temp}°C` : `${(weatherMock.temp * 9/5 + 32).toFixed(1)}°F`)}</span>
+          </div>
+          <div className="bg-white p-4 rounded-3xl shadow-[0_4px_20px_rgba(15,23,42,0.04)] border border-slate-100 text-center flex flex-col items-center justify-center"><span className="text-xs sm:text-sm font-bold text-slate-500 mb-1">{t('humid')}</span><span className="font-black text-2xl text-slate-800">{weatherMock.humid}{weatherMock.humid !== '--' ? '%' : ''}</span></div>
+          <div className="bg-white p-4 rounded-3xl shadow-[0_4px_20px_rgba(15,23,42,0.04)] border border-slate-100 text-center flex flex-col items-center justify-center"><span className="text-xs sm:text-sm font-bold text-slate-500 mb-1">{t('aqi')}</span><span className="font-black text-2xl text-slate-800">{weatherMock.aqi}</span></div>
+        </div>
+      </div>
+      <div className="flex-1">
+        <div className="bg-white p-6 rounded-3xl shadow-[0_4px_20px_rgba(15,23,42,0.04)] border border-slate-100 h-full">
+          <div className="mb-4 border-b border-slate-100 pb-3">
+            <h2 className="text-xl font-extrabold text-slate-900">🛡️ {t('f6_title')}</h2>
+            <ArSub k="f6_title" className="text-xs text-slate-400 font-normal mt-0.5 block text-left" />
+          </div>
+          <div className="overflow-y-auto min-h-[300px]">
+            {loadingGPS ? <p className="animate-pulse font-bold text-slate-500">{t('f4_analyzing')}</p> : warning ? <><div className="text-base text-slate-700 leading-relaxed whitespace-pre-wrap">{warning}</div><button onClick={() => handleSendToLine(`📍 AllergenZero Warning:\n\n${warning}`)} className="mt-6 w-full bg-[#06C755] hover:bg-[#05b34c] text-white font-bold py-3 rounded-xl shadow-sm transition flex justify-center items-center gap-2">{t('send_line')}</button></> : <p className="font-bold text-slate-400">{t('f6_click_locate')}</p>}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const F7EmergencyView = () => {
+  const { profile, lang, t, handleSendToLine, addExp, showToast } = useAppContext();
+  const [item, setItem] = useState(''); const [symptoms, setSymptoms] = useState('');
+  const [advice, setAdvice] = useState('');
+  const [docMessage, setDocMessage] = useState(null);
+  const [isGeneratingDoc, setIsGeneratingDoc] = useState(false);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [loadingAdvice, setLoadingAdvice] = useState(false);
+  const [loadingMap, setLoadingMap] = useState(false);
+  const mapRef = useRef(null); const markersRef = useRef(null);
+
+  useEffect(() => {
+    let isMounted = true;
+    const loadL = async () => {
+      if (!document.getElementById('l-css')) { const l = document.createElement('link'); l.id='l-css'; l.rel='stylesheet'; l.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'; document.head.appendChild(l); }
+      if (!window.L) { const s = document.createElement('script'); s.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'; s.async=true; document.head.appendChild(s); await new Promise(r=>s.onload=r); }
+      if (!isMounted) return;
+      const mc = document.getElementById('emergency-map');
+      if (window.L && !mapRef.current && mc) {
+        try {
+          mapRef.current = window.L.map('emergency-map').setView([FALLBACK_COORDS.lat, FALLBACK_COORDS.lon], 13);
+          window.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(mapRef.current);
+          markersRef.current = window.L.layerGroup().addTo(mapRef.current);
+          const initLoc = await getSmartLocation(false);
+          if (isMounted && mapRef.current) {
+            mapRef.current.setView([initLoc.lat, initLoc.lon], 13);
+          }
+        } catch(e) {}
+      }
+    };
+    loadL();
+    return () => { isMounted = false; if (mapRef.current) { mapRef.current.remove(); mapRef.current = null; } };
+  }, []);
+
+  const getEmergencyAdvice = async (e) => {
+    e.preventDefault(); if (!item || !symptoms) return;
+    setLoadingAdvice(true);
+    const prompt = `User Profile: ${JSON.stringify(profile)}. Exposed to: ${item}. Symptoms: ${symptoms}. Provide emergency first aid advice. Add disclaimer to call 911 if severe. Format: 1.🚨【Assess】 2.🩹【Action】 3.🚫【Avoid】. Language: ${lang}`;
+    try { setAdvice(await callGemini(prompt)); addExp(5); } catch(e) { showToast(e.message, 'error'); }
+    setLoadingAdvice(false);
+  };
+
+  // 🚀 展場鎖定：強制鎖定矽谷座標生成急救卡
+  const generateDoctorMessage = async () => {
+    if (!item || !symptoms) { showToast(t('errRequiredField'), 'error'); return; }
+    setIsGeneratingDoc(true); setDocMessage(null); setIsPlaying(false);
+    
+    const processLoc = async (lat, lon) => {
+      const suspected = profile?.suspectedAllergy ? `(Suspected: ${profile.suspectedAllergy})` : '';
+      const userAllergies = `Air: ${profile?.airAllergy?.join(',')}, Food: ${profile?.foodAllergy?.join(',')}, Cosmetics: ${profile?.cosmeticAllergy?.join(',')}. Custom: ${profile?.customAirAllergy}, ${profile?.customFoodAllergy}, ${profile?.customCosmeticAllergy}. ${suspected}`;
+      const prompt = `You are a medical translator. GPS: ${lat}, ${lon}. Allergies: ${userAllergies}. Exposed to: ${item}. Symptoms: ${symptoms}. Identify the primary official language at GPS. Draft an urgent message for a local doctor. Return ONLY JSON: {"localLangCode": "BCP-47 code (e.g. 'ja-JP', 'en-US')", "localLangName": "Language name", "messageLocal": "Translated message", "messageUser": "Message in ${lang}"}`;
+
+      try {
+        let resText = await callGemini(prompt, "Return valid JSON");
+        setDocMessage(JSON.parse(cleanJSON(resText))); addExp(10);
+      } catch (e) { showToast(t('toast_doc_gen_failed'), 'error'); }
+      setIsGeneratingDoc(false);
+    };
+
+    const { lat, lon } = await getSmartLocation(true);
+    await processLoc(lat, lon);
+  };
+
+  const playAudio = () => {
+    if (!docMessage?.messageLocal || !('speechSynthesis' in window)) return;
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(docMessage.messageLocal);
+    utterance.lang = docMessage.localLangCode; utterance.rate = 0.9;
+    utterance.onend = () => setIsPlaying(false); utterance.onerror = () => setIsPlaying(false);
+    setIsPlaying(true); window.speechSynthesis.speak(utterance);
+  };
+
+  const stopAudio = () => { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); setIsPlaying(false); };
+
+  // 🚀 展場鎖定：強制鎖定矽谷座標找醫院
+  const locateHospitals = async () => {
+    setLoadingMap(true);
+    const processLoc = async (lat, lon) => {
+      if (mapRef.current && window.L) {
+        mapRef.current.setView([lat, lon], 13);
+        if (markersRef.current) markersRef.current.clearLayers(); else markersRef.current = window.L.layerGroup().addTo(mapRef.current);
+        const userIcon = window.L.divIcon({html:'<div style="font-size:24px; filter: drop-shadow(0px 2px 2px rgba(0,0,0,0.5));">📍</div>', className:'', iconSize:[24,24], iconAnchor:[12,24]});
+        window.L.marker([lat, lon], {icon: userIcon}).bindPopup(`<b>Your Location</b>`).addTo(markersRef.current);
+        const hospIcon = window.L.divIcon({html:'<div style="font-size:24px; filter: drop-shadow(0px 2px 2px rgba(0,0,0,0.3));">🚑</div>', className:'', iconSize:[24,24], iconAnchor:[12,12], popupAnchor:[0,-12]});
+        
+        let foundOSM = false;
+        try {
+          const query = `[out:json];nwr["amenity"~"hospital|clinic"](around:5000,${lat},${lon});out center;`;
+          const res = await fetch('https://overpass-api.de/api/interpreter', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: `data=${encodeURIComponent(query)}` });
+          if (res.ok) {
+            const data = await res.json();
+            if (data.elements && data.elements.length > 0) {
+              foundOSM = true;
+              data.elements.forEach(el => {
+                const hLat = el.lat || el.center?.lat, hLon = el.lon || el.center?.lon;
+                const name = el.tags?.name || 'Medical Facility';
+                if(hLat && hLon) window.L.marker([hLat,hLon], {icon: hospIcon}).bindPopup(`<b>🚑 ${name}</b><br><a href="https://www.google.com/maps/dir/?api=1&origin=${lat},${lon}&destination=${hLat},${hLon}" target="_blank">Navigate</a>`).addTo(markersRef.current);
+              });
+            }
+          }
+        } catch(e) {}
+
+        if (!foundOSM) {
+          showToast('⚠️ Demo Medical Network Enabled.', 'success');
+          const mockHospitals = [
+            { name: "Local Medical Center", lat: lat + 0.015, lon: lon + 0.012 }, { name: "Health Care Clinic", lat: lat - 0.008, lon: lon - 0.018 }, { name: "Emergency ER", lat: lat + 0.010, lon: lon - 0.005 }
+          ];
+          mockHospitals.forEach(h => window.L.marker([h.lat, h.lon], {icon: hospIcon}).bindPopup(`<b>🚑 ${h.name}</b><br><a href="https://www.google.com/maps/dir/?api=1&origin=${lat},${lon}&destination=${h.lat},${h.lon}" target="_blank">Navigate</a>`).addTo(markersRef.current));
+        }
+      }
+      setLoadingMap(false);
+    };
+
+    const { lat, lon } = await getSmartLocation(true);
+    await processLoc(lat, lon);
+  };
+
+  return (
+    <div className="p-4 sm:p-6 max-w-6xl mx-auto pb-12">
+      <div className="text-center mb-8">
+        <h2 className="text-2xl sm:text-3xl font-extrabold text-rose-600">{t('f7_title')}</h2>
+        <ArSub k="f7_title" className="text-sm sm:text-base text-rose-400 font-semibold mt-1 block" />
+      </div>
+      <div className="flex flex-col lg:flex-row gap-6">
+        <div className="flex-1 flex flex-col gap-4">
+          <div className="bg-white p-6 rounded-3xl shadow-[0_4px_20px_rgba(15,23,42,0.04)] border border-rose-100 flex flex-col h-full">
+            <div className="border-b border-slate-100 pb-3 mb-4">
+              <h3 className="text-xl font-extrabold text-rose-700">{t('f7_assessment')}</h3>
+              <ArSub k="f7_assessment" className="text-xs text-rose-400 font-normal mt-0.5 block text-left" />
+            </div>
+            <form onSubmit={getEmergencyAdvice} className="space-y-4 mb-6">
+              <div>
+                <label className="block text-sm font-bold text-slate-700 mb-1">{t('f7_item_label')}</label>
+                <div className="flex gap-2">
+                  <input required type="text" placeholder="e.g. Seafood" value={item} onChange={e=>setItem(e.target.value)} className="w-full bg-slate-50/80 focus:bg-white border border-slate-200 p-3 rounded-xl focus:border-rose-500 focus:ring-2 focus:ring-rose-200 outline-none transition" />
+                  <MicButton onResult={(text) => setItem(prev => prev ? prev + ' ' + text : text)} />
+                </div>
+              </div>
+              <div>
+                <label className="block text-sm font-bold text-slate-700 mb-1">{t('f7_symptoms_label')}</label>
+                <div className="flex gap-2">
+                  <input required type="text" placeholder="e.g. Skin rash" value={symptoms} onChange={e=>setSymptoms(e.target.value)} className="w-full bg-slate-50/80 focus:bg-white border border-slate-200 p-3 rounded-xl focus:border-rose-500 focus:ring-2 focus:ring-rose-200 outline-none transition" />
+                  <MicButton onResult={(text) => setSymptoms(prev => prev ? prev + ' ' + text : text)} />
+                </div>
+              </div>
+              <button type="submit" disabled={loadingAdvice} className="w-full bg-rose-600 hover:bg-rose-700 text-white font-bold py-3 rounded-xl shadow-sm transition disabled:opacity-50">{loadingAdvice ? t('f4_analyzing') : t('f7_get_advice')}</button>
+            </form>
+            <div className="flex-1 bg-slate-50/80 rounded-2xl p-5 overflow-y-auto border border-slate-100 min-h-[200px] max-h-[300px]">
+              {advice ? <div className="text-slate-800 whitespace-pre-wrap leading-relaxed text-[15px]">{advice}</div> : <div className="h-full flex items-center justify-center text-rose-300 flex-col space-y-3"><span className="text-5xl">🩺</span><span className="font-bold text-sm text-center text-slate-400">{t('f7_input_hint')}</span></div>}
+            </div>
+            <div className="mt-4 border-t border-slate-100 pt-4">
+              <button onClick={generateDoctorMessage} disabled={isGeneratingDoc || !item || !symptoms} className="w-full bg-amber-500 hover:bg-amber-600 text-white font-bold py-3 rounded-xl shadow-sm transition disabled:opacity-50 flex items-center justify-center gap-2">
+                {isGeneratingDoc ? <span className="animate-pulse">{t('translating_gps')}</span> : t('f7_gen_doc_msg')}
+              </button>
+            </div>
+            {docMessage && (
+              <div className="mt-4 bg-amber-50/70 border border-amber-200 rounded-2xl p-5 shadow-sm animate-[fadeIn_0.5s_ease-out]">
+                <div className="flex justify-between items-center border-b border-amber-200/70 pb-2 mb-3">
+                  <div>
+                    <h3 className="font-bold text-amber-900 text-lg">{t('f7_doc_card_title')}</h3>
+                    <ArSub k="f7_doc_card_title" className="text-xs text-amber-700/80 font-normal mt-0.5 block text-left" />
+                  </div>
+                  <span className="bg-amber-200/80 text-amber-900 text-xs font-bold px-2.5 py-1 rounded-full">📍 {docMessage.localLangName}</span>
+                </div>
+                <div className="mb-4 text-xl font-bold text-slate-800 leading-relaxed whitespace-pre-wrap">{docMessage.messageLocal}</div>
+                <div className="text-sm text-slate-500 mb-4 whitespace-pre-wrap border-l-4 border-amber-300 pl-3">( {docMessage.messageUser} )</div>
+                <button onClick={isPlaying ? stopAudio : playAudio} className={`w-full text-white font-bold py-3 rounded-xl shadow-sm transition flex justify-center items-center gap-2 ${isPlaying ? 'bg-rose-500 hover:bg-rose-600 animate-pulse' : 'bg-[#06C755] hover:bg-[#05b34c]'}`}>{isPlaying ? t('f7_stop_audio') : t('f7_play_audio')}</button>
+              </div>
+            )}
+          </div>
+        </div>
+        <div className="flex-1 flex flex-col gap-4">
+          <div className="bg-white p-6 rounded-3xl shadow-[0_4px_20px_rgba(15,23,42,0.04)] border border-slate-100 h-[600px] flex flex-col">
+            <div className="flex justify-between items-center mb-4 border-b border-slate-100 pb-3">
+              <div>
+                <h3 className="text-xl font-extrabold text-slate-900">{t('f7_map_title')}</h3>
+                <ArSub k="f7_map_title" className="text-xs text-slate-400 font-normal mt-0.5 block text-left" />
+              </div>
+              <button onClick={locateHospitals} disabled={loadingMap} className="bg-blue-600 hover:bg-blue-700 text-white font-bold px-4 py-2 rounded-xl text-sm transition shadow-sm flex items-center gap-2 disabled:opacity-50">{loadingMap ? t('f7_searching') : t('f7_locate_hospitals')}</button>
+            </div>
+            <div className="relative w-full flex-1 rounded-2xl overflow-hidden bg-slate-100 border border-slate-200">
+              <div id="emergency-map" className="w-full h-full z-0"></div>
+              {!loadingMap && !markersRef.current?.getLayers().length && <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-slate-100/80 text-slate-500 font-bold p-4 text-center"><p>{t('f7_click_locate_hospitals')}</p></div>}
+            </div>
+            <p className="text-xs text-slate-400 mt-3 text-center">{t('f7_map_hint')}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default function App() {
+  const [lang, setLang] = useState('zh-TW'); 
+  const t = (key) => i18n[lang]?.[key] || i18n['en-US']?.[key] || key;
+  
+  const [baseUser, setBaseUser] = useState(null);
+  const [appUser, setAppUser] = useState(null);
+  const [profile, setProfile] = useState(null);
+  const [view, setView] = useState('home'); 
+  const [loading, setLoading] = useState(true);
+  const [appTheme, setAppTheme] = useState('teal');
+  const [darkMode, setDarkMode] = useState(() => {
+    try { return localStorage.getItem('allergenzero_dark_mode') === 'true'; } catch (e) { return false; }
+  });
+
+  const toggleDarkMode = () => {
+    setDarkMode(prev => {
+      const next = !prev;
+      try { localStorage.setItem('allergenzero_dark_mode', String(next)); } catch (e) {}
+      return next;
+    });
+  };
+
+  useEffect(() => {
+    document.body.style.backgroundColor = darkMode ? '#0B1120' : '#F4F7FA';
+  }, [darkMode]);
+
+  const tColor = THEMES[appTheme] || THEMES.teal;
+
+const [toast, setToast] = useState({ visible: false, message: '', type: 'success' });
+  const toastTimerRef = useRef(null);
+  const cleaningAlertTimerRef = useRef(null);
+  const audioCtxRef = useRef(null);
+
+  // 🔓 首次點擊或按鍵時解鎖瀏覽器音效權限（確保 iPad / Safari / 手機正常發聲）
+  useEffect(() => {
+    const unlockAudio = () => {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      if (!audioCtxRef.current) audioCtxRef.current = new AudioCtx();
+      if (audioCtxRef.current.state === 'suspended') {
+        audioCtxRef.current.resume().catch(() => {});
+      }
+    };
+    window.addEventListener('pointerdown', unlockAudio, { once: true });
+    window.addEventListener('keydown', unlockAudio, { once: true });
+    return () => {
+      window.removeEventListener('pointerdown', unlockAudio);
+      window.removeEventListener('keydown', unlockAudio);
+    };
+  }, []);
+
+  // 🔊 內建商業級提示音效（依訊息類型播放不同提示音）
+  const playToastSound = (type = 'success') => {
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      if (!audioCtxRef.current) {
+        audioCtxRef.current = new AudioCtx();
+      }
+      const ctx = audioCtxRef.current;
+      if (ctx.state === 'suspended') {
+        ctx.resume().catch(() => {});
+      }
+
+      const now = ctx.currentTime;
+      const playTone = (freq, startOffset, duration, waveType = 'sine', volume = 0.16) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = waveType;
+        osc.frequency.setValueAtTime(freq, now + startOffset);
+
+        gain.gain.setValueAtTime(0.0001, now + startOffset);
+        gain.gain.linearRampToValueAtTime(volume, now + startOffset + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + startOffset + duration);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + startOffset);
+        osc.stop(now + startOffset + duration + 0.02);
+      };
+
+      if (type === 'warning') {
+        // 🔔 居家防蟎提醒／信箱通知：清脆雙音鈴聲
+        playTone(783.99, 0, 0.22, 'sine', 0.22);       // G5
+        playTone(1046.5, 0.14, 0.42, 'sine', 0.22);    // C6
+      } else if (type === 'error') {
+        // ⚠️ 錯誤提示：柔和低沉雙音
+        playTone(329.63, 0, 0.16, 'triangle', 0.16);   // E4
+        playTone(261.63, 0.13, 0.26, 'triangle', 0.16); // C4
+      } else {
+        // ✨ 成功訊息（登入、儲存等）：輕快上揚提示音
+        playTone(587.33, 0, 0.16, 'sine', 0.15);       // D5
+        playTone(880.0, 0.1, 0.32, 'sine', 0.15);      // A5
+      }
+    } catch (e) {
+      // 瀏覽器阻擋播放時安靜略過，不影響介面運作
+    }
+  };
+
+  const showToast = (message, type = 'success', duration = 3000) => {
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    playToastSound(type);
+    setToast({ visible: true, message, type });
+    toastTimerRef.current = setTimeout(() => {
+      setToast(prev => ({ ...prev, visible: false }));
+    }, duration);
+  };
+  
+  const [showLineSettings, setShowLineSettings] = useState(false);
+  const [showSosConfirm, setShowSosConfirm] = useState(false);
+  const [showInbox, setShowInbox] = useState(false);
+  const [showMedicalID, setShowMedicalID] = useState(false);
+  const [inboxMessages, setInboxMessages] = useState([]);
+  const [lineApiUrl, setLineApiUrl] = useState('');
+  const [lineBotLink, setLineBotLink] = useState('');
+
+  useEffect(() => {
+    document.title = t('appTitle');
+  }, [lang]);
+
+  useEffect(() => {
+    const initAuth = async () => {
+      try {
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) { try { await signInWithCustomToken(auth, __initial_auth_token); } catch (tokenErr) { await signInAnonymously(auth); } } else { await signInAnonymously(auth); }
+      } catch (e) {}
+    };
+    initAuth();
+    const unsubscribe = onAuthStateChanged(auth, (currentUser) => { setBaseUser(currentUser); setLoading(false); });
+    return () => unsubscribe();
+  }, []);
+
+  useEffect(() => {
+    if (profile) { setLineApiUrl(profile.lineApiUrl || ''); setLineBotLink(profile.lineBotLink || ''); if (profile.themeColor) setAppTheme(profile.themeColor); } else { setAppTheme('teal'); }
+  }, [profile]);
+
+  // 📬 登入進入主頁時：自動檢查「居家防蟎管理」狀態、寫入信箱並跳出提醒訊息
+  useEffect(() => {
+    if (!baseUser || !appUser) {
+      setInboxMessages([]);
+      setShowInbox(false);
+      if (cleaningAlertTimerRef.current) clearTimeout(cleaningAlertTimerRef.current);
+      return;
+    }
+
+    let isCancelled = false;
+
+    const checkCleaningAndSyncInbox = async () => {
+      try {
+        const now = Date.now();
+        const cleaningRef = doc(db, 'artifacts', appId, 'public', 'data', 'cleaning', appUser);
+        const inboxRef = doc(db, 'artifacts', appId, 'public', 'data', 'inbox', appUser);
+
+        const [cleanSnap, inboxSnap] = await Promise.all([getDoc(cleaningRef), getDoc(inboxRef)]);
+
+        // 讀取清潔紀錄（與 F5 預設邏輯一致）
+        let cleanData = {
+          pillow: [now - 86400000 * 32, now - 86400000 * 16, now - 86400000 * 3],
+          duvet: [now - 86400000 * 50, now - 86400000 * 22],
+          pad: []
+        };
+        if (cleanSnap.exists()) {
+          const d = cleanSnap.data();
+          cleanData = { pillow: [], duvet: [], pad: [] };
+          ['pillow', 'duvet', 'pad'].forEach(k => {
+            if (Array.isArray(d[k])) cleanData[k] = d[k];
+            else if (d[k]) cleanData[k] = [d[k]];
+          });
+        }
+
+        const existingMsgs = inboxSnap.exists() && Array.isArray(inboxSnap.data().messages)
+          ? inboxSnap.data().messages
+          : [];
+
+        const scheduleRules = [
+          { key: 'pillow', days: 14 },
+          { key: 'duvet', days: 21 },
+          { key: 'pad', days: 28 }
+        ];
+
+        const activeAlerts = [];
+        const newMessages = [];
+
+        scheduleRules.forEach(({ key, days }) => {
+          const arr = cleanData[key] || [];
+          let alertObj = null;
+
+          if (arr.length === 0) {
+            alertObj = { itemKey: key, status: 'never', days: 0 };
+          } else {
+            const lastCleanMs = arr[arr.length - 1];
+            const remain = days - Math.floor((now - lastCleanMs) / 86400000);
+            if (remain <= 0) {
+              alertObj = { itemKey: key, status: 'overdue', days: Math.abs(remain) };
+            } else if (remain <= 3) {
+              alertObj = { itemKey: key, status: 'soon', days: remain };
+            }
+          }
+
+          if (alertObj) {
+            activeAlerts.push(alertObj);
+            // 若信箱中尚未有同項目且同狀態的未讀訊息，才新增一筆存入信箱（避免重複洗版）
+            const alreadyUnread = existingMsgs.some(
+              m => !m.read && m.itemKey === alertObj.itemKey && m.status === alertObj.status
+            );
+            if (!alreadyUnread) {
+              newMessages.push({
+                id: `${alertObj.itemKey}_${now}_${Math.random().toString(36).slice(2, 6)}`,
+                ...alertObj,
+                timestamp: now,
+                read: false
+              });
+            }
+          }
+        });
+
+        const mergedMessages = [...newMessages, ...existingMsgs].sort((a, b) => b.timestamp - a.timestamp);
+
+        if (newMessages.length > 0) {
+          await setDoc(inboxRef, { messages: mergedMessages }, { merge: true });
+        }
+
+        if (isCancelled) return;
+        setInboxMessages(mergedMessages);
+
+        // 延遲 2.2 秒跳出防蟎提醒（避免蓋掉「登入成功！」訊息）
+        if (activeAlerts.length > 0) {
+          cleaningAlertTimerRef.current = setTimeout(() => {
+            const itemNames = activeAlerts.map(a => t(a.itemKey)).join('、');
+            const alertToastText = lang.startsWith('zh')
+              ? `居家防蟎提醒：${itemNames} 需要清洗，已存入信箱！`
+              : `Home Care Alert: ${activeAlerts.map(a => t(a.itemKey)).join(', ')} need cleaning. Saved to Inbox!`;
+            showToast(alertToastText, 'warning', 4500);
+          }, 2200);
+        }
+      } catch (err) {
+        console.warn('檢查防蟎提醒與信箱失敗:', err);
+      }
+    };
+
+    checkCleaningAndSyncInbox();
+    return () => {
+      isCancelled = true;
+      if (cleaningAlertTimerRef.current) clearTimeout(cleaningAlertTimerRef.current);
+    };
+  }, [baseUser, appUser]);
+
+  // 📬 信箱操作函式（全部同步雲端）
+  const saveInboxToCloud = async (nextMessages) => {
+    setInboxMessages(nextMessages);
+    if (!baseUser || !appUser) return;
+    try {
+      await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'inbox', appUser), { messages: nextMessages }, { merge: true });
+    } catch (err) {}
+  };
+
+  const markMessageRead = (id) => {
+    const updated = inboxMessages.map(m => (m.id === id ? { ...m, read: true } : m));
+    saveInboxToCloud(updated);
+  };
+
+  const markAllMessagesRead = () => {
+    const updated = inboxMessages.map(m => ({ ...m, read: true }));
+    saveInboxToCloud(updated);
+  };
+
+  const deleteInboxMessage = (id) => {
+    const updated = inboxMessages.filter(m => m.id !== id);
+    saveInboxToCloud(updated);
+    showToast(lang.startsWith('zh') ? '已刪除此則訊息' : 'Message deleted');
+  };
+
+  const clearReadMessages = () => {
+    const updated = inboxMessages.filter(m => !m.read);
+    saveInboxToCloud(updated);
+    showToast(lang.startsWith('zh') ? '已清除所有已讀訊息' : 'Cleared read messages');
+  };
+
+  const clearAllMessages = () => {
+    saveInboxToCloud([]);
+    showToast(lang.startsWith('zh') ? '已清空信箱' : 'Inbox cleared');
+  };
+
+  const handleLogout = () => { setAppUser(null); setProfile(null); setView('home'); };
+
+  const handleSendToLine = async (text) => {
+    if (profile?.lineApiUrl) {
+      try { await fetch(profile.lineApiUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: text, username: profile.username }) }); showToast(lang === 'zh-TW' || lang === 'zh-CN' ? '✅ 訊息已透過 API 傳送至 LINE 群組！' : '✅ Message sent via API!'); } 
+      catch (err) { showToast(lang === 'zh-TW' || lang === 'zh-CN' ? '❌ API 傳送失敗，切換為分享模式。' : '❌ API failed.', 'error'); window.open(`https://line.me/R/msg/text/?${encodeURIComponent(text)}`, '_blank'); }
+    } else { window.open(`https://line.me/R/msg/text/?${encodeURIComponent(text)}`, '_blank'); }
+  };
+
+  // 🚀 全站常駐 SOS 緊急求救執行函式
+  // 🚀 全站常駐 SOS 緊急求救執行函式（使用真實定位）
+  const triggerSOS = async () => {
+    showToast('🚨 ' + t('toast_sos_triggered'), 'success');
+
+    const known = [profile?.airAllergy, profile?.foodAllergy, profile?.cosmeticAllergy].flat().filter(x => x && x !== 'none');
+    const custom = [profile?.customAirAllergy, profile?.customFoodAllergy, profile?.customCosmeticAllergy].filter(x => x);
+    const suspected = profile?.suspectedAllergy || '';
+
+    const translateAllergen = (key) => t(key) !== key ? t(key) : key;
+    const translatedKnown = known.map(translateAllergen);
+    let allAllergens = [...translatedKnown, ...custom].join(', ') || t('none');
+    if (suspected) allAllergens += ` (Suspected: ${suspected})`;
+
+    let speakText = `Emergency! I am having a severe allergic reaction. My allergens are: ${allAllergens}. Please call emergency services or find medical help immediately!`;
+
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(speakText);
+      utterance.volume = 1;
+      utterance.rate = 0.9;
+      utterance.lang = 'en-US';
+      window.speechSynthesis.speak(utterance);
+    }
+
+    const sendSOSMsg = (lat, lon) => {
+      let locText = `https://www.google.com/maps/search/?api=1&query=${lat},${lon}`;
+      let msg = `🆘 【SOS Emergency】 🆘\n\nI am having a severe allergic reaction!\n📍 Location: ${locText}\n\n⚠️ Allergens: ${allAllergens}\n\nPlease contact me or send help immediately!`;
+      handleSendToLine(msg);
+    };
+
+    const { lat, lon } = await getSmartLocation(true);
+    sendSOSMsg(lat, lon);
+  };
+
+  const addExp = async (points) => {
+    if (!profile || !baseUser) return;
+    const newExp = (profile.exp || 0) + points;
+    setProfile(prev => ({ ...prev, exp: newExp }));
+    try { await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'profiles', profile.username), { exp: newExp }, { merge: true }); } catch(e) {}
+  };
+
+  const ToastNotification = () => {
+    if (!toast.visible) return null;
+    const isError = toast.type === 'error';
+    const isWarning = toast.type === 'warning';
+    const bgClass = isError ? 'bg-rose-500' : isWarning ? 'bg-amber-600' : 'bg-slate-900';
+    const icon = isError ? '⚠️' : isWarning ? '🔔' : '✨';
+    return (
+      <div className="fixed top-24 left-1/2 transform -translate-x-1/2 z-50 w-[92%] max-w-lg flex justify-center pointer-events-none animate-[bounceIn_0.3s_ease-out]">
+        <div className={`px-6 py-3 rounded-2xl shadow-xl text-white font-bold flex items-center gap-2 text-sm sm:text-base ${bgClass}`}>
+          <span className="shrink-0">{icon}</span>
+          <span>{toast.message}</span>
+        </div>
+      </div>
+    );
+  };
+
+  const contextValue = {
+    lang, setLang, t, baseUser, appUser, setAppUser, profile, setProfile, view, setView,
+    appTheme, setAppTheme, tColor, darkMode, toggleDarkMode, showToast, showLineSettings, setShowLineSettings,
+    showSosConfirm, setShowSosConfirm, triggerSOS,
+    showInbox, setShowInbox, showMedicalID, setShowMedicalID, inboxMessages,
+    lineApiUrl, setLineApiUrl, lineBotLink, setLineBotLink, handleLogout, handleSendToLine, addExp, db, appId
+  };
+
+  if (loading) {
+    return (
+      <div className={`min-h-screen flex items-center justify-center font-bold ${darkMode ? 'bg-[#0B1120] text-slate-300' : 'bg-[#F4F7FA] text-slate-500'}`}>
+        Loading...
+      </div>
+    );
+  }
+
+  return (
+    <AppContext.Provider value={contextValue}>
+      <div className={`min-h-screen font-sans antialiased transition-colors duration-300 ${darkMode ? 'dark-theme bg-[#0B1120] text-slate-100' : 'bg-[#F4F7FA] text-slate-800'}`}>
+        <style>{`
+          @keyframes bounceIn { 0% { transform: translate(-50%, -100%); opacity: 0; } 60% { transform: translate(-50%, 10%); opacity: 1; } 100% { transform: translate(-50%, 0); opacity: 1; } }
+          @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+          /* 🌙 全站深色醫療科技主題（Dark Mode） */
+          .dark-theme { color-scheme: dark; }
+          .dark-theme header, .dark-theme footer { background-color: rgba(15, 23, 42, 0.92) !important; border-color: #1e293b !important; }
+          .dark-theme .bg-white { background-color: #111827 !important; }
+          .dark-theme img.bg-white, .dark-theme .bg-black .bg-white { background-color: #ffffff !important; }
+          .dark-theme .bg-black .text-gray-800 { color: #1e293b !important; }
+          .dark-theme .bg-\\[\\#F4F7FA\\] { background-color: #0B1120 !important; }
+          .dark-theme .bg-slate-50, .dark-theme .bg-slate-50\\/80, .dark-theme .bg-slate-50\\/70, .dark-theme .bg-gray-50 { background-color: rgba(30, 41, 59, 0.65) !important; }
+          .dark-theme .bg-slate-100, .dark-theme .bg-slate-100\\/80, .dark-theme .bg-slate-200\\/70, .dark-theme .bg-gray-100 { background-color: #1e293b !important; }
+          .dark-theme .bg-slate-200, .dark-theme .bg-gray-200 { background-color: #334155 !important; }
+          .dark-theme .bg-slate-900 { background-color: #1e293b !important; border: 1px solid #334155; }
+
+          .dark-theme .hover\\:bg-slate-50:hover, .dark-theme .hover\\:bg-slate-50\\/70:hover, .dark-theme .hover\\:bg-slate-50\\/80:hover { background-color: #1e293b !important; }
+          .dark-theme .hover\\:bg-slate-100:hover, .dark-theme .hover\\:bg-slate-100\\/70:hover, .dark-theme .hover\\:bg-slate-100\\/80:hover, .dark-theme .hover\\:bg-slate-200:hover, .dark-theme .hover\\:bg-gray-100:hover { background-color: #334155 !important; }
+          .dark-theme .hover\\:bg-slate-800:hover { background-color: #334155 !important; }
+
+          .dark-theme .text-slate-900, .dark-theme .text-slate-800, .dark-theme .text-gray-800 { color: #f1f5f9 !important; }
+          .dark-theme .text-slate-700, .dark-theme .text-gray-700 { color: #cbd5e1 !important; }
+          .dark-theme .text-slate-600, .dark-theme .text-slate-500, .dark-theme .text-gray-600, .dark-theme .text-gray-500 { color: #94a3b8 !important; }
+          .dark-theme .hover\\:text-slate-900:hover { color: #ffffff !important; }
+
+          .dark-theme .border-slate-100, .dark-theme .border-slate-100\\/90, .dark-theme .border-slate-200, .dark-theme .border-slate-200\\/70, .dark-theme .border-slate-200\\/80, .dark-theme .border-slate-200\\/90, .dark-theme .border-gray-100, .dark-theme .border-gray-200 { border-color: #1e293b !important; }
+          .dark-theme .border-white { border-color: #334155 !important; }
+
+          /* 柔和圖示徽章與狀態色塊深色適配 */
+          .dark-theme .bg-blue-50, .dark-theme .bg-blue-50\\/80 { background-color: rgba(37, 99, 235, 0.18) !important; }
+          .dark-theme .text-blue-600, .dark-theme .text-blue-800, .dark-theme .text-blue-900 { color: #60a5fa !important; }
+          .dark-theme .border-blue-100, .dark-theme .ring-blue-100 { border-color: rgba(59, 130, 246, 0.3) !important; --tw-ring-color: rgba(59, 130, 246, 0.3) !important; }
+
+          .dark-theme .bg-emerald-50, .dark-theme .bg-emerald-50\\/70, .dark-theme .bg-emerald-100 { background-color: rgba(16, 185, 129, 0.16) !important; }
+          .dark-theme .text-emerald-600, .dark-theme .text-emerald-800, .dark-theme .text-emerald-900, .dark-theme .text-emerald-950 { color: #34d399 !important; }
+          .dark-theme .border-emerald-100, .dark-theme .ring-emerald-100 { border-color: rgba(16, 185, 129, 0.3) !important; --tw-ring-color: rgba(16, 185, 129, 0.3) !important; }
+
+          .dark-theme .bg-violet-50 { background-color: rgba(139, 92, 246, 0.18) !important; }
+          .dark-theme .text-violet-600 { color: #a78bfa !important; }
+          .dark-theme .ring-violet-100 { --tw-ring-color: rgba(139, 92, 246, 0.3) !important; }
+
+          .dark-theme .bg-amber-50, .dark-theme .bg-amber-50\\/70, .dark-theme .bg-amber-100, .dark-theme .bg-yellow-50 { background-color: rgba(245, 158, 11, 0.16) !important; }
+          .dark-theme .text-amber-600, .dark-theme .text-amber-700, .dark-theme .text-amber-800, .dark-theme .text-amber-900, .dark-theme .text-yellow-800 { color: #fbbf24 !important; }
+          .dark-theme .border-amber-200, .dark-theme .border-amber-200\\/70, .dark-theme .ring-amber-100 { border-color: rgba(245, 158, 11, 0.32) !important; --tw-ring-color: rgba(245, 158, 11, 0.32) !important; }
+
+          .dark-theme .bg-sky-50 { background-color: rgba(14, 165, 233, 0.18) !important; }
+          .dark-theme .text-sky-600 { color: #38bdf8 !important; }
+          .dark-theme .ring-sky-100 { --tw-ring-color: rgba(14, 165, 233, 0.3) !important; }
+
+          .dark-theme .bg-rose-50, .dark-theme .bg-rose-50\\/70, .dark-theme .bg-rose-100 { background-color: rgba(244, 63, 94, 0.16) !important; }
+          .dark-theme .text-rose-600, .dark-theme .text-rose-700, .dark-theme .text-rose-800, .dark-theme .text-rose-900, .dark-theme .text-rose-950 { color: #fb7185 !important; }
+          .dark-theme .border-rose-100, .dark-theme .border-rose-200, .dark-theme .ring-rose-100 { border-color: rgba(244, 63, 94, 0.32) !important; --tw-ring-color: rgba(244, 63, 94, 0.32) !important; }
+
+          .dark-theme .bg-indigo-50, .dark-theme .bg-indigo-50\\/40 { background-color: rgba(99, 102, 241, 0.16) !important; }
+          .dark-theme .text-indigo-600, .dark-theme .text-indigo-700 { color: #818cf8 !important; }
+          .dark-theme .border-indigo-100, .dark-theme .ring-indigo-100 { border-color: rgba(99, 102, 241, 0.3) !important; --tw-ring-color: rgba(99, 102, 241, 0.3) !important; }
+
+          .dark-theme .bg-teal-50 { background-color: rgba(20, 184, 166, 0.16) !important; }
+          .dark-theme .text-teal-600, .dark-theme .text-teal-700, .dark-theme .text-teal-800 { color: #2dd4bf !important; }
+          .dark-theme .border-teal-100, .dark-theme .border-teal-200\\/80 { border-color: rgba(20, 184, 166, 0.3) !important; }
+
+          .dark-theme .bg-purple-50 { background-color: rgba(168, 85, 247, 0.16) !important; }
+          .dark-theme .text-purple-600, .dark-theme .text-purple-800 { color: #c084fc !important; }
+          .dark-theme .border-purple-100 { border-color: rgba(168, 85, 247, 0.3) !important; }
+
+          /* 輸入框與圖表深色適配 */
+          .dark-theme input[type="text"], .dark-theme input[type="password"], .dark-theme input[type="date"], .dark-theme select, .dark-theme textarea {
+            background-color: #0f172a !important;
+            border-color: #334155 !important;
+            color: #f1f5f9 !important;
+          }
+          .dark-theme input::placeholder { color: #64748b !important; }
+          .dark-theme .recharts-cartesian-axis-tick-value, .dark-theme .recharts-polar-angle-axis-tick-value { fill: #94a3b8 !important; }
+          .dark-theme .recharts-cartesian-grid line, .dark-theme .recharts-polar-grid line { stroke: #1e293b !important; }
+          .dark-theme .recharts-default-tooltip { background-color: #0f172a !important; border: 1px solid #334155 !important; color: #f1f5f9 !important; }
+        `}</style>
+        <TopBar showBack={view !== 'home' && view !== 'login' && view !== 'register'} />
+        <LineSettingsModal />
+        <SOSConfirmModal />
+        <InboxModal />
+        <MedicalIDModal />
+        <ToastNotification />
+        <main key={view} className={`${appUser ? 'pb-32' : 'pb-10'} animate-[fadeIn_0.4s_ease-out_forwards]`}>
+          {view === 'home' && <HomeView />}
+          {view === 'login' && <LoginView />}
+          {view === 'register' && <ProfileFormView isEdit={false} />}
+          {view === 'profile' && <ProfileFormView isEdit={true} />}
+          {view === 'dashboard' && <DashboardView />}
+          {view === 'f2' && <F2ImageRecView />}
+          {view === 'f3' && <F3HubView />}
+          {view === 'f4' && <F4LogsView />}
+          {view === 'f5' && <F5EnvironmentView />}
+          {view === 'f6' && <F6GPSView />}
+          {view === 'f7' && <F7EmergencyView />}
+        </main>
+        <BottomBar />
+      </div>
+    </AppContext.Provider>
+  );
+}
