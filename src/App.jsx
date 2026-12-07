@@ -41,8 +41,8 @@ const cleanJSON = (text) => {
   return text.replace(new RegExp(marker + "json", "g"), "").replace(new RegExp(marker, "g"), "").trim();
 };
 
-// 📍 備援預設座標（僅在裝置 GPS 與網路定位皆失效時使用；目前設為科威特市，可依需求修改）
-const FALLBACK_COORDS = { lat: 29.3759, lon: 47.9774 };
+// 📍 備援預設座標（僅在裝置 GPS 與網路定位皆失效時使用；目前設為高雄市，可依需求修改）
+const FALLBACK_COORDS = { lat: 22.6273, lon: 120.3014 };
 
 // 🛰️ 三層智慧定位：1. 裝置真實 GPS ➔ 2. 網路 IP 定位 ➔ 3. 預設備援座標
 const getSmartLocation = async (useGps = true) => {
@@ -169,59 +169,13 @@ const THEMES = {
   amber: { name: 'theme_amber', bg: 'bg-amber-600', hover: 'hover:bg-amber-700', darkBg: 'bg-amber-700', hoverBg: 'hover:bg-amber-500', text: 'text-amber-600', textDark: 'text-amber-800', textLight: 'text-amber-500', border: 'border-amber-600', borderLight: 'border-amber-300', borderMedium: 'border-amber-500', borderSoft: 'border-amber-100', ring: 'focus:ring-amber-500', focusBorder: 'focus:border-amber-500', mainBg: 'bg-amber-500', lightBg: 'bg-amber-50', disabledBg: 'disabled:bg-amber-400' },
 };
 
-/* 🇸🇦 英文介面專屬：商業版專業阿拉伯文副標 */
-const arSubtitles = {
-  appTitle: 'AllergenZero: نظام التحليل الذكي الشامل لمسببات الحساسية',
-  login: 'تسجيل الدخول',
-  register: 'إنشاء حساب',
-  menu_profile: 'الملف الصحي والإعدادات',
-  regTitle: 'إنشاء الملف الصحي للحساسية',
-  themeSelect: 'لون سمة التطبيق',
-  allergies: 'الحساسيات المعروفة',
-  airAllergy: 'مسببات الحساسية الهوائية',
-  foodAllergy: 'حساسية الطعام',
-  cosmeticAllergy: 'حساسية مستحضرات التجميل',
-  suspectedLabel: 'مسببات حساسية مشتبه بها',
-  atopicDermatitis: 'التهاب الجلد التأتبي (الإكزيما)',
-  btn_sos: 'استغاثة طارئة SOS',
-  sos_confirm_title: 'تأكيد إرسال نداء الطوارئ SOS؟',
-  menu_f2: 'فحص المكونات بالذكاء الاصطناعي',
-  menu_f3: 'الاستشارة الذكية والتدريب',
-  menu_f4: 'تتبع الأعراض والمحفزات',
-  menu_f5: 'إدارة مسببات الحساسية المنزلية',
-  menu_f6: 'توقعات المخاطر المحلية',
-  menu_f7: 'الرعاية الطارئة والعيادات',
-  menu_f8: 'مستشار AllergenZero الذكي',
-  ai_passport: 'فحص المكونات بالذكاء الاصطناعي',
-  f2_photo_section: 'التقاط صورة / رفع صورة',
-  barcode_query: 'قاعدة البيانات العالمية والبحث',
-  breakdown_title: 'التحليل البصري للمكونات',
-  game_hub_title: 'مركز الاستشارة والتدريب الذكي',
-  game_survival_title: 'تدريب التعرف على المخاطر',
-  game_quiz_title: 'تقييم الوعي بالحساسية',
-  f3_title: 'تدريب التعرف على المخاطر',
-  game_over: 'اكتمل التدريب',
-  review_mistakes: 'مراجعة نقاط المخاطر',
-  f4_title: 'تتبع الأعراض والمحفزات',
-  f4_history: 'السجل الصحي السابق',
-  f4_chart_title: 'تحليل تكرار المحفزات',
-  analyzeLog: 'تقرير الاتجاهات بالذكاء الاصطناعي',
-  f5_calendar_title: 'إدارة مسببات الحساسية المنزلية',
-  f5_chart_sub: 'دورات التنظيف الوقائي',
-  f5_envTitle: 'مراقبة المناخ الداخلي',
-  f6_map_title: 'خريطة المخاطر البيئية',
-  f6_title: 'توقعات المخاطر المحلية',
-  f7_title: 'الرعاية الطارئة والعيادات',
-  f7_assessment: 'التقييم الطبي الطارئ',
-  f7_doc_card_title: 'بطاقة الترجمة الطبية الفورية',
-  f7_map_title: 'المستشفيات والعيادات القريبة',
-  lineModalTitle: 'إعدادات مزامنة التنبيهات (LINE)',
-};
+/* IEYI 版：已停用英文介面阿拉伯文副標 */
+const arSubtitles = {};
 
 /* 🌍 6 國語言商業健康 App 專業字典檔 */
 const i18n = {
   'en-US': {
-    appTitle: 'AllergenZero: An AI-Powered Comprehensive Allergen Detection and Analysis System', login: 'Login', register: 'Register', username: 'Health ID (AllergenZero ID)', password: 'Password', submit: 'Submit', cancel: 'Cancel', logout: 'Logout', back: 'Back', language: 'Language',
+    appTitle: 'DermaCare: An AI-Powered Comprehensive Skin & Allergen Care System', login: 'Login', register: 'Register', username: 'Health ID (DermaCare ID)', password: 'Password', submit: 'Submit', cancel: 'Cancel', logout: 'Logout', back: 'Back', language: 'Language',
     nav_home: 'Home', sos_action: 'Activate SOS', care_score: 'Safety Index',
     sos_confirm_title: 'Confirm Emergency SOS?', sos_confirm_desc: 'This will play a voice alert and send your GPS location along with your allergen profile to LINE.', sos_confirm_btn: 'Trigger SOS',
     dashboardSubtitle: 'Personal allergen protection active', themeSelect: 'App Theme Color', theme_teal: 'Teal', theme_blue: 'Ocean Blue', theme_rose: 'Rose Pink', theme_purple: 'Lavender', theme_amber: 'Sunset Amber',
@@ -238,10 +192,10 @@ const i18n = {
     errRequired: 'Please fill in all required fields.', errLoginFailed: 'Invalid ID or password.', saveSuccess: 'Saved successfully!', sysConnecting: 'Connecting...', usernameTaken: 'This ID is already registered', errRequiredField: 'This field is required', locPlaceholder: 'e.g. Taipei, humid climate',
     lineApiBtn: 'Alert Sync', lineModalTitle: 'Alert Sync Settings (LINE)', lineApiUrlLabel: 'Webhook / API Endpoint URL', lineBotLinkLabel: 'LINE Bot / Family Group Invite Link', saveClose: 'Save & Close', close: 'Close',
     game_hub_title: 'AI Care & Training Center', game_survival_title: 'Risk Recognition Drill', game_survival_desc: 'Rapid daily scenario allergen training', game_quiz_title: 'Allergy Literacy Check', game_quiz_desc: 'Assess your personalized safety knowledge', back_to_hub: 'Back to Care & Training', new_badge_msg: 'Milestone Unlocked',
-    ai_greeting: 'Hello! I am your AllergenZero AI Allergy Copilot. Ask me anything about ingredient safety, hidden allergens, or daily prevention.', align_barcode: 'Align the barcode within the frame', btn_query: 'Search', drawing: 'Generating visual breakdown...', badge_first_shield: 'Protection Active', badge_survivor: 'Drill Certified', badge_ai_eye: 'Scan Specialist', badge_log_master: 'Tracking Pro', btn_sos: 'Emergency SOS',
+    ai_greeting: 'Hello! I am your DermaCare AI Skin & Allergy Copilot. Ask me anything about ingredient safety, atopic dermatitis care, or daily prevention.', align_barcode: 'Align the barcode within the frame', btn_query: 'Search', drawing: 'Generating visual breakdown...', badge_first_shield: 'Protection Active', badge_survivor: 'Drill Certified', badge_ai_eye: 'Scan Specialist', badge_log_master: 'Tracking Pro', btn_sos: 'Emergency SOS',
     toast_login_success: 'Signed in successfully!', toast_save_failed: 'Save failed: ', toast_mic_unsupported: 'Speech recognition is not supported on this browser', toast_mic_error: 'Voice input error', toast_sos_triggered: 'Emergency SOS activated. Broadcasting voice alert and sending location!', toast_game_gen_failed: 'Failed to prepare scenarios. Please retry.', toast_camera_error: 'Camera access failed.', toast_img_gen_failed: 'Visual breakdown unavailable, switched to risk radar.', toast_quiz_gen_failed: 'Failed to prepare assessment. Please retry.', toast_log_added: 'Record added!', toast_clean_recorded: 'Care cycle logged!', toast_doc_gen_failed: 'Failed to generate medical card.', toast_hosp_fallback: 'Switched to backup medical directory.', toast_line_sent: 'Alert synced via API!',
     suspectedLabel: 'Suspected / Unconfirmed Allergens', suspectedPlaceholder: 'e.g., Suspected kiwi sensitivity', quiz_exp: 'Clinical Note:', camera_aim: 'Aim camera at label', camera_passport: 'Scan Label / Menu', camera_barcode: 'Scan Barcode', btn_back_scan: '← Scan Again',
-    game_chat_desc: '24/7 Personalized Allergy Copilot', scan_barcode: 'Scan Barcode', start_analysis: 'Start Screening', generate_breakdown: 'Generate Visual Ingredient Breakdown', breakdown_title: 'Visual Ingredient Analysis', send_to_line: 'Sync Report to LINE', mic_lang_label: 'Voice Language:', mic_lang_default: '(Follow UI)', chat_placeholder: 'Ask your allergy question...', ai_detective_name: 'AllergenZero AI Copilot', download_word: 'Export Report',
+    game_chat_desc: '24/7 Personalized Allergy Copilot', scan_barcode: 'Scan Barcode', start_analysis: 'Start Screening', generate_breakdown: 'Generate Visual Ingredient Breakdown', breakdown_title: 'Visual Ingredient Analysis', send_to_line: 'Sync Report to LINE', mic_lang_label: 'Voice Language:', mic_lang_default: '(Follow UI)', chat_placeholder: 'Ask your allergy question...', ai_detective_name: 'DermaCare AI Copilot', download_word: 'Export Report',
     warning_result: 'Alert! Potential Allergen Detected', safe_result: 'Cleared — No Matched Allergens',
     f4_history: 'Record History', f4_chart_title: 'Trigger Frequency Chart', f4_generate: 'Generate AI Report', f4_click_analyze: 'Tap above to generate your trend report', f4_analyzing: 'Analyzing...', f4_no_data: 'No records yet',
     f5_calendar_title: 'Home Allergen Care', f5_days_left: '', f5_days: ' days remaining', f5_overdue: 'Overdue — Cleaning Recommended', f5_chart_title: 'Cleaning Cycle Trend (Target: ', f5_chart_title_end: ' days)', f5_target: 'Target Cycle', f5_need_more_data: 'Add more records to display trend', f5_no_clean_record: 'No care records yet', f5_no_record: 'No records yet',
@@ -252,7 +206,7 @@ const i18n = {
     unknown_allergen: 'Unidentified', perfect_clear: '🎉 100% Accuracy Achieved!', btn_send: 'Send', translating_gps: 'Locating & translating medical card...', drawing_image: 'Generating ingredient layout...', send_line: 'Sync Report to LINE'
   },
   'zh-TW': {
-    appTitle: '零敏度｜AllergenZero：全方位過敏原智慧分析系統', login: '登入帳號', register: '註冊帳號', username: '健康帳號 (零敏度 ID)', password: '密碼', submit: '送出', cancel: '取消', logout: '登出', back: '返回', language: 'Language',
+    appTitle: '異起舒膚｜DermaCare：全方位過敏與肌膚智慧照護系統', login: '登入帳號', register: '註冊帳號', username: '健康帳號 (異起舒膚 ID)', password: '密碼', submit: '送出', cancel: '取消', logout: '登出', back: '返回', language: 'Language',
     nav_home: '主頁', sos_action: '立即求救', care_score: '防護指數',
     sos_confirm_title: '確認啟動緊急求救 (SOS)？', sos_confirm_desc: '確認後將立即播放英文語音求救廣播，並將您的定位與過敏原資訊傳送至 LINE。', sos_confirm_btn: '確認啟動 SOS',
     dashboardSubtitle: '個人過敏防護監測中', themeSelect: '應用程式主題色', theme_teal: '青檸綠', theme_blue: '海洋藍', theme_rose: '玫瑰粉', theme_purple: '薰衣草紫', theme_amber: '日落橘',
@@ -269,10 +223,10 @@ const i18n = {
     errRequired: '請填寫所有必填欄位', errLoginFailed: '帳號或密碼錯誤', saveSuccess: '已儲存變更！', sysConnecting: '系統連線中...', usernameTaken: '此帳號已被註冊', errRequiredField: '此為必填欄位', locPlaceholder: '例如：高雄、潮濕氣候區',
     lineApiBtn: '警報通知串接', lineModalTitle: '警報通知串接設定 (LINE)', lineApiUrlLabel: '通知 API 網址 (Webhook / GAS)', lineBotLinkLabel: 'LINE Bot / 家人群組邀請連結', saveClose: '儲存並關閉', close: '關閉',
     game_hub_title: 'AI 顧問與衛教中心', game_survival_title: '情境風險演練', game_survival_desc: '模擬日常情境，強化過敏原即時辨識反應', game_quiz_title: '防敏認知評量', game_quiz_desc: '檢視個人化防敏知識與急救處置觀念', back_to_hub: '返回顧問與衛教中心', new_badge_msg: '達成新防護里程碑',
-    ai_greeting: '您好！我是 AllergenZero AI 專屬防敏顧問，任何關於成分判讀、隱藏過敏原或日常防護的問題，都可以隨時向我諮詢。', align_barcode: '請將條碼對準掃描框內', btn_query: '查詢', drawing: '正在生成視覺化成分圖...', badge_first_shield: '基礎防護啟用', badge_survivor: '風險演練認證', badge_ai_eye: '成分快篩專家', badge_log_master: '長期追蹤認證', btn_sos: 'SOS 緊急求救',
+    ai_greeting: '您好！我是 異起舒膚｜DermaCare AI 專屬照護顧問，任何關於成分判讀、過敏原防護或異位性皮膚炎日常照護的問題，都可以隨時向我諮詢。', align_barcode: '請將條碼對準掃描框內', btn_query: '查詢', drawing: '正在生成視覺化成分圖...', badge_first_shield: '基礎防護啟用', badge_survivor: '風險演練認證', badge_ai_eye: '成分快篩專家', badge_log_master: '長期追蹤認證', btn_sos: 'SOS 緊急求救',
     toast_login_success: '登入成功！', toast_save_failed: '儲存失敗: ', toast_mic_unsupported: '此瀏覽器不支援語音輸入', toast_mic_error: '語音辨識發生錯誤', toast_sos_triggered: '已啟動緊急求救，正在播放語音廣播並傳送定位！', toast_game_gen_failed: '建置演練情境失敗，請重試', toast_camera_error: '相機存取失敗，請確認權限或改用上傳照片', toast_img_gen_failed: '視覺成分圖生成逾時，已切換至風險雷達圖。', toast_quiz_gen_failed: '建置評量失敗，請重試', toast_log_added: '已新增追蹤紀錄！', toast_clean_recorded: '已記錄本次防蟎清潔！', toast_doc_gen_failed: '無法生成就醫翻譯卡', toast_hosp_fallback: '網路受限，已切換至備援醫療院所清單', toast_line_sent: '報告已透過警報通知 API 傳送！',
     suspectedLabel: '疑似 / 待確認過敏原', suspectedPlaceholder: '例如：疑似對奇異果敏感', quiz_exp: '專業解析：', camera_aim: '請將鏡頭對準成分標示', camera_passport: '拍攝菜單 / 成分表', camera_barcode: '掃描條碼', btn_back_scan: '← 重新掃描',
-    game_chat_desc: '24 小時個人化過敏防護諮詢', scan_barcode: '掃描條碼', start_analysis: '開始快篩', generate_breakdown: '生成視覺化成分分解圖', breakdown_title: '視覺化成分分析', send_to_line: '同步報告至 LINE', mic_lang_label: '語音輸入語系：', mic_lang_default: '(跟隨介面)', chat_placeholder: '輸入您想諮詢的過敏防護問題...', ai_detective_name: 'AllergenZero AI 防敏顧問', download_word: '匯出報告',
+    game_chat_desc: '24 小時個人化過敏防護諮詢', scan_barcode: '掃描條碼', start_analysis: '開始快篩', generate_breakdown: '生成視覺化成分分解圖', breakdown_title: '視覺化成分分析', send_to_line: '同步報告至 LINE', mic_lang_label: '語音輸入語系：', mic_lang_default: '(跟隨介面)', chat_placeholder: '輸入您想諮詢的過敏防護問題...', ai_detective_name: '異起舒膚｜DermaCare AI 照護顧問', download_word: '匯出報告',
     warning_result: '警示！檢出潛在風險成分', safe_result: '安全通過 — 未檢出您的過敏原',
     f4_history: '追蹤紀錄歷史', f4_chart_title: '觸發項目頻率統計', f4_generate: '產出 AI 分析報告', f4_click_analyze: '點擊上方按鈕產出個人趨勢報告', f4_analyzing: '分析中...', f4_no_data: '目前尚無追蹤資料',
     f5_calendar_title: '居家防蟎管理', f5_days_left: '距離下次清潔尚餘 ', f5_days: ' 天', f5_overdue: '已逾建議週期，建議儘速清潔！', f5_chart_title: '清潔間隔趨勢 (建議週期：', f5_chart_title_end: ' 天)', f5_target: '建議週期', f5_need_more_data: '累積更多清潔紀錄即可顯示趨勢圖', f5_no_clean_record: '尚無清潔紀錄', f5_no_record: '尚無紀錄',
@@ -283,7 +237,7 @@ const i18n = {
     unknown_allergen: '未識別項目', perfect_clear: '🎉 正確率 100%！防護判斷非常精準！', btn_send: '傳送', translating_gps: 'AI 正在定位並翻譯就醫溝通卡...', drawing_image: '正在繪製成分視覺圖...', send_line: '同步報告至 LINE'
   },
   'zh-CN': {
-    appTitle: '零敏度｜AllergenZero：全方位过敏原智慧分析系统', login: '登录账号', register: '注册账号', username: '健康账号 (零敏度 ID)', password: '密码', submit: '提交', cancel: '取消', logout: '退出', back: '返回', language: 'Language',
+    appTitle: '异起舒肤｜DermaCare：全方位过敏与肌肤智慧照护系统', login: '登录账号', register: '注册账号', username: '健康账号 (异起舒肤 ID)', password: '密码', submit: '提交', cancel: '取消', logout: '退出', back: '返回', language: 'Language',
     nav_home: '主页', sos_action: '立即求救', care_score: '防护指数',
     sos_confirm_title: '确认启动紧急求救 (SOS)？', sos_confirm_desc: '确认后将立即播放语音求救广播，并将您的定位与过敏原资讯传送至 LINE。', sos_confirm_btn: '确认启动 SOS',
     dashboardSubtitle: '个人过敏防护监测中', themeSelect: '应用程序主题色', theme_teal: '青柠绿', theme_blue: '海洋蓝', theme_rose: '玫瑰粉', theme_purple: '薰衣草紫', theme_amber: '日落橘',
@@ -300,10 +254,10 @@ const i18n = {
     errRequired: '请填写所有必填字段', errLoginFailed: '账号或密码错误', saveSuccess: '已保存变更！', sysConnecting: '系统连线中...', usernameTaken: '此账号已被注册', errRequiredField: '此为必填字段', locPlaceholder: '例如：北京、干燥气候区',
     lineApiBtn: '警报通知串接', lineModalTitle: '警报通知串接设定 (LINE)', lineApiUrlLabel: '通知 API 网址 (Webhook / GAS)', lineBotLinkLabel: 'LINE Bot / 家人群组邀请链接', saveClose: '保存并关闭', close: '关闭',
     game_hub_title: 'AI 顾问与卫教中心', game_survival_title: '情境风险演练', game_survival_desc: '模拟日常情境，强化过敏原即时识别反应', game_quiz_title: '防敏认知评量', game_quiz_desc: '检视个人化防敏知识与急救处置观念', back_to_hub: '返回顾问与卫教中心', new_badge_msg: '达成新防护里程碑',
-    ai_greeting: '您好！我是 AllergenZero AI 专属防敏顾问，任何关于成分判读、隐藏过敏原或日常防护的问题，都可以随时向我咨询。', align_barcode: '请将条码对准扫描框内', btn_query: '查询', drawing: '正在生成视觉化成分图...', badge_first_shield: '基础防护启用', badge_survivor: '风险演练认证', badge_ai_eye: '成分快筛专家', badge_log_master: '长期追踪认证', btn_sos: 'SOS 紧急求救',
+    ai_greeting: '您好！我是 异起舒肤｜DermaCare AI 专属照护顾问，任何关于成分判读、过敏原防护或特应性皮炎日常照护的问题，都可以随时向我咨询。', align_barcode: '请将条码对准扫描框内', btn_query: '查询', drawing: '正在生成视觉化成分图...', badge_first_shield: '基础防护启用', badge_survivor: '风险演练认证', badge_ai_eye: '成分快筛专家', badge_log_master: '长期追踪认证', btn_sos: 'SOS 紧急求救',
     toast_login_success: '登录成功！', toast_save_failed: '保存失败: ', toast_mic_unsupported: '此浏览器不支持语音输入', toast_mic_error: '语音识别发生错误', toast_sos_triggered: '已启动紧急求救，正在播放语音广播并传送定位！', toast_game_gen_failed: '建置演练情境失败，请重试', toast_camera_error: '相机访问失败，请确认权限或改用上传照片', toast_img_gen_failed: '视觉成分图生成超时，已切换至风险雷达图。', toast_quiz_gen_failed: '建置评量失败，请重试', toast_log_added: '已新增追踪纪录！', toast_clean_recorded: '已记录本次防螨清洁！', toast_doc_gen_failed: '无法生成就医翻译卡', toast_hosp_fallback: '网络受限，已切换至备援医疗院所清单', toast_line_sent: '报告已透过警报通知 API 传送！',
     suspectedLabel: '疑似 / 待确认过敏原', suspectedPlaceholder: '例如：疑似对猕猴桃敏感', quiz_exp: '专业解析：', camera_aim: '请将镜头对准成分标示', camera_passport: '拍摄菜单 / 成分表', camera_barcode: '扫描条码', btn_back_scan: '← 重新扫描',
-    game_chat_desc: '24 小时个人化过敏防护咨询', scan_barcode: '扫描条码', start_analysis: '开始快筛', generate_breakdown: '生成视觉化成分分解图', breakdown_title: '视觉化成分分析', send_to_line: '同步报告至 LINE', mic_lang_label: '语音输入语系：', mic_lang_default: '(跟随介面)', chat_placeholder: '输入您想咨询的过敏防护问题...', ai_detective_name: 'AllergenZero AI 防敏顾问', download_word: '导出报告',
+    game_chat_desc: '24 小时个人化过敏防护咨询', scan_barcode: '扫描条码', start_analysis: '开始快筛', generate_breakdown: '生成视觉化成分分解图', breakdown_title: '视觉化成分分析', send_to_line: '同步报告至 LINE', mic_lang_label: '语音输入语系：', mic_lang_default: '(跟随介面)', chat_placeholder: '输入您想咨询的过敏防护问题...', ai_detective_name: '异起舒肤｜DermaCare AI 照护顾问', download_word: '导出报告',
     warning_result: '警示！检出潜在风险成分', safe_result: '安全通过 — 未检出您的过敏原',
     f4_history: '追踪纪录历史', f4_chart_title: '触发项目频率统计', f4_generate: '产出 AI 分析报告', f4_click_analyze: '点击上方按钮产出个人趋势报告', f4_analyzing: '分析中...', f4_no_data: '目前尚无追踪资料',
     f5_calendar_title: '居家防螨管理', f5_days_left: '距离下次清洁尚余 ', f5_days: ' 天', f5_overdue: '已逾建议周期，建议尽速清洁！', f5_chart_title: '清洁间隔趋势 (建议周期：', f5_chart_title_end: ' 天)', f5_target: '建议周期', f5_need_more_data: '累积更多清洁纪录即可显示趋势图', f5_no_clean_record: '尚无清洁纪录', f5_no_record: '尚无纪录',
@@ -314,7 +268,7 @@ const i18n = {
     unknown_allergen: '未识别项目', perfect_clear: '🎉 正确率 100%！防护判断非常精准！', btn_send: '发送', translating_gps: 'AI 正在定位并翻译就医沟通卡...', drawing_image: '正在绘制成分视觉图...', send_line: '同步报告至 LINE'
   },
   'ja-JP': {
-    appTitle: 'AllergenZero：全方位アレルゲンAI分析システム', login: 'ログイン', register: '登録', username: 'ヘルスID', password: 'パスワード', submit: '送信', cancel: 'キャンセル', logout: 'ログアウト', back: '戻る', language: '言語',
+    appTitle: '異起舒膚｜DermaCare：全方位スキンケア・アレルゲンAIシステム', login: 'ログイン', register: '登録', username: 'ヘルスID', password: 'パスワード', submit: '送信', cancel: 'キャンセル', logout: 'ログアウト', back: '戻る', language: '言語',
     nav_home: 'ホーム', sos_action: 'SOS発信', care_score: '防護指数',
     sos_confirm_title: '緊急SOSを発信しますか？', sos_confirm_desc: '音声アラートを再生し、現在地とアレルゲン情報をLINEに送信します。', sos_confirm_btn: 'SOSを発信する',
     dashboardSubtitle: 'パーソナル・アレルゲン防護モニタリング中',
@@ -325,7 +279,7 @@ const i18n = {
     btn_sos: 'SOS 緊急', warning_result: '警告！リスク成分を検出', safe_result: '安全確認済み', unknown_allergen: '不明', btn_send: '送信'
   },
   'ko-KR': {
-    appTitle: 'AllergenZero: 전방위 알레르겐 AI 분석 시스템', login: '로그인', register: '등록', username: '헬스 ID', password: '비밀번호', submit: '제출', cancel: '취소', logout: '로그아웃', back: '뒤로', language: '언어',
+    appTitle: '異起舒膚｜DermaCare: 전방위 피부 케어 및 알레르겐 AI 시스템', login: '로그인', register: '등록', username: '헬스 ID', password: '비밀번호', submit: '제출', cancel: '취소', logout: '로그아웃', back: '뒤로', language: '언어',
     nav_home: '홈', sos_action: '긴급 호출', care_score: '안전 지수',
     sos_confirm_title: '긴급 SOS를 발신하시겠습니까?', sos_confirm_desc: '음성 경보를 재생하고 현재 위치와 알레르기 정보를 LINE으로 전송합니다.', sos_confirm_btn: 'SOS 발신 확인',
     dashboardSubtitle: '맞춤형 알레르기 보호 모니터링 활성',
@@ -336,7 +290,7 @@ const i18n = {
     btn_sos: 'SOS 긴급', warning_result: '경고! 위험 성분 감지', safe_result: '안전 확인됨', unknown_allergen: '알 수 없음', btn_send: '전송'
   },
   'es-ES': {
-    appTitle: 'AllergenZero: Sistema Inteligente de Análisis de Alérgenos', login: 'Iniciar sesión', register: 'Registrarse', username: 'ID de Salud', password: 'Contraseña', submit: 'Enviar', cancel: 'Cancelar', logout: 'Cerrar sesión', back: 'Volver', language: 'Idioma',
+    appTitle: 'DermaCare: Sistema Inteligente de Cuidado de la Piel y Alérgenos', login: 'Iniciar sesión', register: 'Registrarse', username: 'ID de Salud', password: 'Contraseña', submit: 'Enviar', cancel: 'Cancelar', logout: 'Cerrar sesión', back: 'Volver', language: 'Idioma',
     nav_home: 'Inicio', sos_action: 'Activar SOS', care_score: 'Índice de Seguridad',
     sos_confirm_title: '¿Confirmar SOS de emergencia?', sos_confirm_desc: 'Se emitirá una alerta de voz y se enviará su ubicación GPS y perfil de alergias a LINE.', sos_confirm_btn: 'Sí, activar SOS',
     dashboardSubtitle: 'Protección personal contra alérgenos activa',
@@ -349,15 +303,6 @@ const i18n = {
 };
 
 // 🌐 補齊醫療識別卡表單、主頁按鈕、成分分析面板與症狀輸入提示的多語系翻譯
-Object.assign(arSubtitles, {
-  med_id_section: 'معلومات بطاقة الهوية الطبية (اختياري)',
-  blood_type: 'فصيلة الدم',
-  emergency_med: 'أدوية الطوارئ',
-  emergency_contact_name: 'جهة اتصال الطوارئ',
-  emergency_contact_phone: 'رقم هاتف الطوارئ',
-  medical_id: 'الهوية الطبية',
-  inbox: 'الإشعارات'
-});
 
 const extraI18n = {
   'en-US': {
@@ -476,14 +421,8 @@ Object.keys(extraI18n).forEach((k) => {
 const AppContext = createContext();
 const useAppContext = () => useContext(AppContext);
 
-/* 🇸🇦 英文模式專屬：自動在標題下方顯示阿拉伯文副標 */
-const ArSub = ({ k, className = "text-xs font-normal opacity-80 mt-0.5 block leading-snug" }) => {
-  const { lang } = useAppContext();
-  if (lang !== 'en-US') return null;
-  const text = arSubtitles[k];
-  if (!text) return null;
-  return <span dir="rtl" className={className}>{text}</span>;
-};
+/* IEYI 版：不顯示阿拉伯文副標 */
+const ArSub = () => null;
 
 const CheckboxGroup = ({ title, category, options, formData, handleCheck, setFormData, t, tColor }) => (
   <div className="mb-4 bg-slate-50/80 p-4 rounded-2xl border border-slate-200/70">
@@ -694,11 +633,6 @@ const SOSConfirmModal = () => {
           <AlertTriangle size={28} />
         </div>
         <h3 className="text-xl font-extrabold text-slate-900">{titleText}</h3>
-        {lang === 'en-US' && (
-          <span dir="rtl" className="text-xs text-rose-500 font-medium mt-1 block">
-            تأكيد إرسال نداء الطوارئ SOS؟
-          </span>
-        )}
         <p className="text-sm text-slate-500 mt-3 mb-6 leading-relaxed">{descText}</p>
         <div className="flex gap-3">
           <button
@@ -722,7 +656,7 @@ const SOSConfirmModal = () => {
   );
 };
 
-/* 🪪 免 Gemini 三語數位醫療識別卡（離線詞庫 ➔ 免費翻譯端點 ➔ 瀏覽器原生 Translator API，具防卡死逾時保護） */
+/* 🪪 免 Gemini 雙語數位醫療識別卡（離線詞庫 ➔ 免費翻譯端點 ➔ 瀏覽器原生 Translator API，具防卡死逾時保護） */
 const MedicalIDModal = () => {
   const { showMedicalID, setShowMedicalID, profile, lang, t, setView } = useAppContext();
   const [isSpeaking, setIsSpeaking] = useState(false);
@@ -873,7 +807,7 @@ const MedicalIDModal = () => {
       return;
     }
 
-    const cacheKey = `allergenzero_medid_free_tr_v3_${lang}_${payloadKey}`;
+    const cacheKey = `dermacare_medid_free_tr_v4_${lang}_${payloadKey}`;
     if (retryTick === 0) {
       try {
         const cached = localStorage.getItem(cacheKey);
@@ -981,7 +915,7 @@ const MedicalIDModal = () => {
         await Promise.all(uniqueTexts.map(async (rawText) => {
           const [enRes, arRes, uiRes] = await Promise.all([
             translateSingle(rawText, 'en', browserPromiseCache),
-            translateSingle(rawText, 'ar', browserPromiseCache),
+            Promise.resolve({ text: '', engine: 'offline' }),
             uiTarget === 'en'
               ? Promise.resolve(null)
               : translateSingle(rawText, uiTarget, browserPromiseCache)
@@ -1112,7 +1046,7 @@ const MedicalIDModal = () => {
     if (isTranslating) return isZh ? '正在自動翻譯您填寫的醫療資料...' : 'Translating medical details...';
     if (translateSource === 'browser') return isZh ? '✅ 已透過瀏覽器內建翻譯完成（免 API 額度）' : '✅ Translated via Built-in Browser Translator';
     if (translateSource === 'offline') return isZh ? '✅ 已透過內建離線醫療詞庫完成翻譯' : '✅ Translated via Built-in Offline Dictionary';
-    if (translateSource === 'free-api') return isZh ? '✅ 已完成多語醫療對照翻譯（英／阿文）' : '✅ Auto-translated (EN / AR Ready)';
+    if (translateSource === 'free-api') return isZh ? '✅ 已完成雙語醫療對照翻譯' : '✅ Auto-translated (EN Ready)';
     if (translateSource === 'error') return isZh ? '離線模式：顯示原文與內建詞庫' : 'Offline mode: showing built-in terms';
     return '';
   };
@@ -1176,9 +1110,6 @@ const MedicalIDModal = () => {
               <h3 className="text-lg font-black mt-0.5">
                 {isZh ? '數位醫療識別卡' : 'Medical ID Card'}
               </h3>
-              <div dir="rtl" className="text-xs font-semibold text-left mt-0.5" style={{ color: '#ffe4e6' }}>
-                بطاقة الهوية الطبية للطوارئ
-              </div>
             </div>
           </div>
           <button
@@ -1247,11 +1178,6 @@ const MedicalIDModal = () => {
               {locTr.primary && (
                 <div className="text-xs mt-0.5 break-words" style={{ color: '#64748b' }}>
                   <span>📍 {locTr.primary}</span>
-                  {locTr.ar && (
-                    <span dir="rtl" className="block text-[11px] text-left" style={{ color: '#94a3b8' }}>
-                      {locTr.ar}
-                    </span>
-                  )}
                 </div>
               )}
             </div>
@@ -1278,9 +1204,6 @@ const MedicalIDModal = () => {
                 <AlertTriangle size={15} />
                 {isZh ? '已知過敏原 / Severe Allergies' : 'Severe Allergies'}
               </span>
-              <span dir="rtl" className="text-xs font-bold" style={{ color: '#e11d48' }}>
-                الحساسية الشديدة
-              </span>
             </div>
 
             {allergenTags.length > 0 ? (
@@ -1292,17 +1215,12 @@ const MedicalIDModal = () => {
                     style={{ backgroundColor: '#ffffff', color: '#be123c', border: '1px solid #fda4af' }}
                   >
                     <span>{tag.primary}</span>
-                    {tag.ar && (
-                      <span dir="rtl" className="block text-[11px] font-semibold mt-0.5" style={{ color: '#9f1239' }}>
-                        {tag.ar}
-                      </span>
-                    )}
                   </div>
                 ))}
               </div>
             ) : (
               <div className="text-xs font-semibold" style={{ color: '#64748b' }}>
-                {isZh ? '無 (None)' : 'None'} / <span dir="rtl">لا يوجد</span>
+                {isZh ? '無 (None)' : 'None'}
               </div>
             )}
 
@@ -1312,11 +1230,6 @@ const MedicalIDModal = () => {
                 style={{ borderTop: '1px dashed #fda4af', color: '#b45309' }}
               >
                 <div>⚠️ {isZh ? '疑似過敏原' : 'Suspected'}: {suspectedTr.primary}</div>
-                {suspectedTr.ar && (
-                  <div dir="rtl" className="text-[11px] font-semibold text-left mt-0.5" style={{ color: '#d97706' }}>
-                    مشتبه به: {suspectedTr.ar}
-                  </div>
-                )}
               </div>
             )}
           </div>
@@ -1332,24 +1245,13 @@ const MedicalIDModal = () => {
                   <Pill size={14} /> {isZh ? '隨身急救藥物' : 'Emergency Meds'}
                 </span>
               </div>
-              <div dir="rtl" className="text-[10px] text-left mb-1.5" style={{ color: '#14b8a6' }}>
-                أدوية الطوارئ
-              </div>
               {medTr.primary ? (
                 <div className="text-sm font-bold break-words" style={{ color: '#134e4a' }}>
                   <div>{medTr.primary}</div>
-                  {medTr.ar && (
-                    <div dir="rtl" className="text-xs font-semibold text-left mt-0.5" style={{ color: '#0f766e' }}>
-                      {medTr.ar}
-                    </div>
-                  )}
                 </div>
               ) : (
                 <div className="text-sm font-bold" style={{ color: '#134e4a' }}>
                   {isZh ? '無 (None)' : 'None'}
-                  <div dir="rtl" className="text-xs font-semibold text-left mt-0.5" style={{ color: '#0f766e' }}>
-                    لا يوجد
-                  </div>
                 </div>
               )}
             </div>
@@ -1361,24 +1263,13 @@ const MedicalIDModal = () => {
               <div className="text-[11px] font-extrabold mb-1" style={{ color: '#334155' }}>
                 {isZh ? '相關病史 / Conditions' : 'Medical Conditions'}
               </div>
-              <div dir="rtl" className="text-[10px] text-left mb-1.5" style={{ color: '#64748b' }}>
-                الحالات الطبية
-              </div>
               <div className="text-xs font-bold space-y-1.5" style={{ color: '#1e293b' }}>
                 <div>
                   <div>{isZh ? '慢性病' : 'Chronic'}: {chronicTr.primary || (isZh ? '無 (None)' : 'None')}</div>
-                  {(chronicTr.ar || !chronicTr.primary) && (
-                    <div dir="rtl" className="text-[11px] font-semibold text-left" style={{ color: '#64748b' }}>
-                      {chronicTr.ar || 'لا يوجد'}
-                    </div>
-                  )}
                 </div>
                 <div>
                   <div>
                     {isZh ? '異位性皮膚炎' : 'Atopic Dermatitis'}: {profile?.atopicDermatitis ? (isZh ? '有 (Yes)' : 'Yes') : (isZh ? '無 (No)' : 'No')}
-                  </div>
-                  <div dir="rtl" className="text-[11px] font-semibold text-left" style={{ color: '#64748b' }}>
-                    الإكزيما: {profile?.atopicDermatitis ? 'نعم' : 'لا'}
                   </div>
                 </div>
               </div>
@@ -1394,17 +1285,9 @@ const MedicalIDModal = () => {
               <div className="text-[11px] font-extrabold" style={{ color: '#1d4ed8' }}>
                 {isZh ? '緊急聯絡人 / Emergency Contact' : 'Emergency Contact'}
               </div>
-              <div dir="rtl" className="text-[10px] text-left mb-1" style={{ color: '#3b82f6' }}>
-                جهة اتصال الطوارئ
-              </div>
               <div className="text-sm font-black break-words" style={{ color: '#1e3a8a' }}>
                 {contactTr.primary || (isZh ? '尚未設定聯絡人' : 'Not set')}
               </div>
-              {contactTr.ar && (
-                <div dir="rtl" className="text-xs font-semibold text-left" style={{ color: '#1d4ed8' }}>
-                  {contactTr.ar}
-                </div>
-              )}
               {profile?.emergencyContactPhone && (
                 <div className="text-xs font-bold mt-0.5" style={{ color: '#2563eb' }}>
                   {profile.emergencyContactPhone}
@@ -1475,7 +1358,6 @@ const InboxModal = () => {
 
   const ui = {
     title: isZh ? '通知信箱' : 'Notification Inbox',
-    subtitleAr: 'صندوق الإشعارات والتنبيهات',
     markAllRead: isZh ? '全部已讀' : 'Mark All Read',
     clearRead: isZh ? '清除已讀' : 'Clear Read',
     clearAll: isZh ? '清空信箱' : 'Clear All',
@@ -1538,11 +1420,6 @@ const InboxModal = () => {
                   </span>
                 )}
               </div>
-              {lang === 'en-US' && (
-                <span dir="rtl" className="text-xs text-slate-400 font-medium block mt-0.5 text-left">
-                  {ui.subtitleAr}
-                </span>
-              )}
             </div>
           </div>
           <button
@@ -1708,11 +1585,6 @@ const BottomBar = () => {
           <AlertTriangle size={24} className="shrink-0" />
           <div className="text-left leading-tight">
             <span className="block">{t('btn_sos')}</span>
-            {lang === 'en-US' && (
-              <span dir="rtl" className="text-xs font-medium text-rose-100 leading-none mt-1 block">
-                استغاثة طارئة
-              </span>
-            )}
           </div>
         </button>
 
@@ -1835,7 +1707,8 @@ const ProfileFormView = ({ isEdit = false }) => {
   const [formData, setFormData] = useState({
     username: '', password: '', airAllergy: [], foodAllergy: [], cosmeticAllergy: [],
     customAir: '', customFood: '', customCosmetic: '', dob: '', location: '', race: '', chronic: '',
-    atopicDermatitis: false, avatarBase64: '', themeColor: appTheme, suspectedAllergy: '', exp: 0
+    atopicDermatitis: false, avatarBase64: '', themeColor: appTheme, suspectedAllergy: '', exp: 0,
+    bloodType: '', emergencyMed: '', emergencyContactName: '', emergencyContactPhone: ''
   });
   const [showPassword, setShowPassword] = useState(false);
   const [err, setErr] = useState('');
@@ -2018,7 +1891,7 @@ const ProfileFormView = ({ isEdit = false }) => {
             </label>
           </div>
 
-          {/* 🪪 數位醫療識別卡專屬欄位（全語系同步翻譯＋英文模式阿拉伯文副標） */}
+          {/* 🪪 數位醫療識別卡專屬欄位（全語系同步翻譯） */}
           <div className="border-t border-slate-100 pt-5 mt-5 space-y-4">
             <div>
               <div className="flex items-center gap-2">
@@ -2189,11 +2062,6 @@ const DashboardView = () => {
                    <CreditCard size={18} className="text-rose-600 shrink-0" />
                    <div className="text-left leading-tight">
                      <span className="block">{t('medical_id')}</span>
-                     {lang === 'en-US' && (
-                       <span dir="rtl" className="text-[10px] font-medium opacity-80 block leading-none mt-0.5">
-                         الهوية الطبية
-                       </span>
-                     )}
                    </div>
                  </button>
 
@@ -2210,11 +2078,6 @@ const DashboardView = () => {
                    <Mail size={18} className={unreadCount > 0 ? 'text-amber-600' : 'text-slate-500'} />
                    <div className="text-left leading-tight">
                      <span className="block">{t('inbox')}</span>
-                     {lang === 'en-US' && (
-                       <span dir="rtl" className="text-[10px] font-medium opacity-75 block leading-none mt-0.5">
-                         الإشعارات
-                       </span>
-                     )}
                    </div>
                    {unreadCount > 0 && (
                      <span className="min-w-[20px] h-5 px-1.5 rounded-full bg-rose-500 text-white text-xs font-extrabold flex items-center justify-center shadow-sm">
@@ -2284,7 +2147,6 @@ const F2ImageRecView = () => {
   const isEn = lang === 'en-US';
   const hText = {
     title: isZh ? '歷史掃描紀錄' : 'Scan History',
-    subAr: 'سجل الفحص السابق',
     searchPlaceholder: isZh ? '搜尋品名、條碼或過敏原...' : 'Search product, barcode, or allergen...',
     all: isZh ? '全部' : 'All',
     safe: isZh ? '安全' : 'Safe',
@@ -2623,11 +2485,6 @@ const F2ImageRecView = () => {
               <Trash2 size={24} />
             </div>
             <h3 className="text-lg font-extrabold text-slate-900">{hText.confirmClearTitle}</h3>
-            {isEn && (
-              <span dir="rtl" className="text-xs text-rose-500 font-medium mt-0.5 block">
-                هل تريد مسح جميع سجلات الفحص؟
-              </span>
-            )}
             <p className="text-xs text-slate-500 mt-2.5 mb-5 leading-relaxed">{hText.confirmClearDesc}</p>
             <div className="flex gap-3">
               <button
@@ -2817,7 +2674,7 @@ const F2ImageRecView = () => {
                 </div>
               )}
 
-              <button onClick={() => handleSendToLine(`🕵️‍♂️ AllergenZero AI Analysis Report：\n\n${result.product_name ? `📦 ${result.product_name}\n` : ''}${result.desc}\n\n${result.full_analysis}`)} className="w-full flex items-center justify-center py-3.5 bg-[#06C755] hover:bg-[#05b34c] text-white rounded-2xl font-bold shadow-sm active:scale-95 transition mt-4">
+              <button onClick={() => handleSendToLine(`🕵️‍♂️ 異起舒膚｜DermaCare AI 成分分析報告：\n\n${result.product_name ? `📦 ${result.product_name}\n` : ''}${result.desc}\n\n${result.full_analysis}`)} className="w-full flex items-center justify-center py-3.5 bg-[#06C755] hover:bg-[#05b34c] text-white rounded-2xl font-bold shadow-sm active:scale-95 transition mt-4">
                 <Share2 size={20} className="mr-2" />
                 {t('send_to_line')}
               </button>
@@ -2840,11 +2697,6 @@ const F2ImageRecView = () => {
                   {scanHistory.length}
                 </span>
               </h3>
-              {isEn && (
-                <span dir="rtl" className="text-xs text-slate-400 font-medium block text-left mt-0.5">
-                  {hText.subAr}
-                </span>
-              )}
             </div>
           </div>
 
@@ -3457,7 +3309,6 @@ const F4LogsView = () => {
     emptyHint: isZh ? '尚無紀錄，請先從上方新增第一筆追蹤資料。' : 'No records yet. Add your first entry above.',
     exportBtn: isZh ? '醫師就診報告 (PDF / 列印)' : 'Clinical Summary (PDF / Print)',
     reportTitle: isZh ? '過敏原追蹤與醫師就診摘要報告' : 'Clinical Allergy & Symptom Summary Report',
-    reportSubAr: 'التقرير الطبي الموجز لتتبع الحساسية والأعراض',
     printNow: isZh ? '列印 / 另存 PDF' : 'Print / Save as PDF',
     printHint: isZh ? '提示：在列印視窗的「目的地」選擇「另存為 PDF」即可下載檔案。' : 'Tip: Choose "Save as PDF" as the destination in the print dialog to download.',
     secProfile: isZh ? '一、病患基本資料與過敏檔案' : '1. Patient & Allergy Profile',
@@ -3466,8 +3317,8 @@ const F4LogsView = () => {
     secLogs: isZh ? '四、近期接觸與症狀紀錄明細' : '4. Chronological Symptom & Exposure Log',
     noAIHint: isZh ? '尚未產出 AI 趨勢分析（可先點擊「產出 AI 分析報告」後再重新匯出完整版）。' : 'AI trend report not generated yet. Run "Generate AI Report" first to include clinical insights.',
     disclaimer: isZh
-      ? '免責聲明：本摘要報告由 AllergenZero 系統依據使用者自行登錄之過敏檔案與日常紀錄彙整生成，僅供門診醫師問診參考，不構成正式醫療診斷或處方。'
-      : 'Disclaimer: This summary is generated by AllergenZero from user-logged data for clinical consultation reference only and does not replace professional medical diagnosis.'
+      ? '免責聲明：本摘要報告由 異起舒膚｜DermaCare 系統依據使用者自行登錄之過敏與肌膚照護檔案及日常紀錄彙整生成，僅供門診醫師問診參考，不構成正式醫療診斷或處方。'
+      : 'Disclaimer: This summary is generated by DermaCare (異起舒膚) from user-logged data for clinical consultation reference only and does not replace professional medical diagnosis.'
   };
 
   useEffect(() => {
@@ -3569,7 +3420,7 @@ const F4LogsView = () => {
   const generatedTime = new Date().toLocaleString(isZh ? 'zh-TW' : 'en-US', {
     year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit'
   });
-  const reportSerial = `AZ-${new Date().toISOString().slice(0, 10).replace(/-/g, '')}-${(profile?.username || 'USER').slice(0, 4).toUpperCase()}`;
+  const reportSerial = `DC-${new Date().toISOString().slice(0, 10).replace(/-/g, '')}-${(profile?.username || 'USER').slice(0, 4).toUpperCase()}`;
 
   const escapeHtml = (str) => String(str ?? '')
     .replace(/&/g, '&amp;')
@@ -3614,7 +3465,7 @@ const F4LogsView = () => {
 <html lang="${isZh ? 'zh-Hant' : 'en'}">
 <head>
   <meta charset="UTF-8" />
-  <title>AllergenZero - ${escapeHtml(uiText.reportTitle)}</title>
+  <title>異起舒膚｜DermaCare - ${escapeHtml(uiText.reportTitle)}</title>
   <style>
     @page { size: A4; margin: 14mm; }
     * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
@@ -3649,9 +3500,8 @@ const F4LogsView = () => {
 <body>
   <div class="header">
     <div>
-      <div class="brand">AllergenZero Smart Health System</div>
+      <div class="brand">異起舒膚｜DermaCare Smart Skin &amp; Allergen Care System</div>
       <div class="title">${escapeHtml(uiText.reportTitle)}</div>
-      ${isEn ? `<div class="sub-ar">${uiText.reportSubAr}</div>` : ''}
     </div>
     <div class="meta">
       <div><strong>ID:</strong> ${escapeHtml(reportSerial)}</div>
@@ -3792,16 +3642,11 @@ const F4LogsView = () => {
                 <div style={{ borderBottom: '2px solid #0f766e', paddingBottom: '12px' }} className="flex flex-wrap justify-between gap-3">
                   <div>
                     <div style={{ color: '#0f766e', fontSize: '11px', fontWeight: 800, letterSpacing: '0.06em' }}>
-                      ALLERGENZERO SMART HEALTH SYSTEM
+                      異起舒膚｜DERMACARE SMART SKIN & ALLERGEN CARE
                     </div>
                     <div style={{ color: '#0f172a', fontSize: '19px', fontWeight: 800, marginTop: '4px' }}>
                       {uiText.reportTitle}
                     </div>
-                    {isEn && (
-                      <div dir="rtl" style={{ color: '#64748b', fontSize: '12px', textAlign: 'left', marginTop: '2px' }}>
-                        {uiText.reportSubAr}
-                      </div>
-                    )}
                   </div>
                   <div style={{ color: '#475569', fontSize: '11px', lineHeight: 1.7 }} className="sm:text-right">
                     <div><strong>ID:</strong> {reportSerial}</div>
@@ -3945,11 +3790,6 @@ const F4LogsView = () => {
               <Trash2 size={24} />
             </div>
             <h3 className="text-lg font-extrabold text-slate-900">{uiText.confirmDelTitle}</h3>
-            {isEn && (
-              <span dir="rtl" className="text-xs text-rose-500 font-medium mt-0.5 block">
-                هل تريد حذف هذا السجل؟
-              </span>
-            )}
             <div className="mt-3 p-3 bg-slate-50 rounded-2xl border border-slate-100 text-left">
               <div className="text-sm font-bold text-slate-800 truncate">{deleteTarget.item}</div>
               <div className="text-xs text-rose-500 font-medium truncate mt-0.5">{deleteTarget.symptoms}</div>
@@ -4108,7 +3948,7 @@ const F4LogsView = () => {
                 <>
                   <div className="text-base text-slate-800 whitespace-pre-wrap leading-relaxed">{analysis}</div>
                   <div className="mt-6 flex flex-col sm:flex-row gap-2.5">
-                    <button onClick={() => handleSendToLine(`📊 AllergenZero Analysis:\n\n${analysis}`)} className="flex-1 bg-[#06C755] hover:bg-[#05b34c] text-white font-bold py-3 rounded-xl shadow-sm transition flex items-center justify-center gap-2">
+                    <button onClick={() => handleSendToLine(`📊 異起舒膚｜DermaCare 趨勢分析報告:\n\n${analysis}`)} className="flex-1 bg-[#06C755] hover:bg-[#05b34c] text-white font-bold py-3 rounded-xl shadow-sm transition flex items-center justify-center gap-2">
                       {t('send_line')}
                     </button>
                     <button type="button" onClick={() => setShowReportModal(true)} className="flex-1 bg-teal-600 hover:bg-teal-700 text-white font-bold py-3 rounded-xl shadow-sm transition flex items-center justify-center gap-2">
@@ -4250,7 +4090,7 @@ const F5EnvironmentView = () => {
         const fontBase = '-apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", sans-serif';
         ctx.fillStyle = '#0f766e';
         ctx.font = `700 12px ${fontBase}`;
-        ctx.fillText('ALLERGENZERO • HOME ALLERGEN CARE', padX, 30);
+        ctx.fillText('異起舒膚｜DERMACARE • HOME ALLERGEN CARE', padX, 30);
 
         ctx.fillStyle = '#0f172a';
         ctx.font = `800 20px ${fontBase}`;
@@ -4292,7 +4132,7 @@ const F5EnvironmentView = () => {
 
         const dateTag = new Date().toISOString().slice(0, 10);
         const link = document.createElement('a');
-        link.download = `AllergenZero_${activeTab}_trend_${dateTag}.png`;
+        link.download = `DermaCare_${activeTab}_trend_${dateTag}.png`;
         link.href = canvas.toDataURL('image/png');
         document.body.appendChild(link);
         link.click();
@@ -4337,7 +4177,7 @@ const F5EnvironmentView = () => {
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `AllergenZero_${activeTab}_trend_${new Date().toISOString().slice(0, 10)}.csv`;
+    link.download = `DermaCare_${activeTab}_trend_${new Date().toISOString().slice(0, 10)}.csv`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -4565,7 +4405,7 @@ const F6GPSView = () => {
             <ArSub k="f6_title" className="text-xs text-slate-400 font-normal mt-0.5 block text-left" />
           </div>
           <div className="overflow-y-auto min-h-[300px]">
-            {loadingGPS ? <p className="animate-pulse font-bold text-slate-500">{t('f4_analyzing')}</p> : warning ? <><div className="text-base text-slate-700 leading-relaxed whitespace-pre-wrap">{warning}</div><button onClick={() => handleSendToLine(`📍 AllergenZero Warning:\n\n${warning}`)} className="mt-6 w-full bg-[#06C755] hover:bg-[#05b34c] text-white font-bold py-3 rounded-xl shadow-sm transition flex justify-center items-center gap-2">{t('send_line')}</button></> : <p className="font-bold text-slate-400">{t('f6_click_locate')}</p>}
+            {loadingGPS ? <p className="animate-pulse font-bold text-slate-500">{t('f4_analyzing')}</p> : warning ? <><div className="text-base text-slate-700 leading-relaxed whitespace-pre-wrap">{warning}</div><button onClick={() => handleSendToLine(`📍 異起舒膚｜DermaCare 在地環境預警:\n\n${warning}`)} className="mt-6 w-full bg-[#06C755] hover:bg-[#05b34c] text-white font-bold py-3 rounded-xl shadow-sm transition flex justify-center items-center gap-2">{t('send_line')}</button></> : <p className="font-bold text-slate-400">{t('f6_click_locate')}</p>}
           </div>
         </div>
       </div>
@@ -4615,7 +4455,7 @@ const F7EmergencyView = () => {
     setLoadingAdvice(false);
   };
 
-  // 🚀 展場鎖定：強制鎖定矽谷座標生成急救卡
+  // 🛰️ 智慧定位生成多語就醫卡
   const generateDoctorMessage = async () => {
     if (!item || !symptoms) { showToast(t('errRequiredField'), 'error'); return; }
     setIsGeneratingDoc(true); setDocMessage(null); setIsPlaying(false);
@@ -4647,7 +4487,7 @@ const F7EmergencyView = () => {
 
   const stopAudio = () => { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); setIsPlaying(false); };
 
-  // 🚀 展場鎖定：強制鎖定矽谷座標找醫院
+  // 🛰️ 智慧定位搜尋鄰近醫療院所
   const locateHospitals = async () => {
     setLoadingMap(true);
     const processLoc = async (lat, lon) => {
@@ -4765,6 +4605,188 @@ const F7EmergencyView = () => {
   );
 };
 
+/* 🌌 沉靜夜幕星空（深色模式：左上月亮）＆ 晴朗藍天（淺色模式：右上太陽）背景元件 */
+const SKY_STARS = [
+  { x: 6, y: 14, s: 2, o: 0.85, d: 0.2, dur: 3.4 }, { x: 14, y: 26, s: 1.5, o: 0.65, d: 1.1, dur: 4.2 },
+  { x: 22, y: 11, s: 2.4, o: 0.9, d: 0.7, dur: 3.8 }, { x: 31, y: 19, s: 1.5, o: 0.6, d: 2.1, dur: 4.8 },
+  { x: 39, y: 9, s: 2, o: 0.8, d: 1.6, dur: 3.6 }, { x: 47, y: 16, s: 1.4, o: 0.55, d: 0.4, dur: 5.0 },
+  { x: 54, y: 8, s: 2.6, o: 0.95, d: 2.5, dur: 3.2 }, { x: 63, y: 15, s: 1.6, o: 0.7, d: 0.9, dur: 4.4 },
+  { x: 71, y: 10, s: 2.1, o: 0.85, d: 1.9, dur: 3.9 }, { x: 79, y: 18, s: 1.5, o: 0.6, d: 0.3, dur: 4.7 },
+  { x: 87, y: 12, s: 2.5, o: 0.9, d: 2.8, dur: 3.5 }, { x: 94, y: 22, s: 1.6, o: 0.7, d: 1.3, dur: 4.1 },
+  { x: 9, y: 38, s: 1.8, o: 0.7, d: 1.8, dur: 4.5 }, { x: 18, y: 45, s: 2.2, o: 0.85, d: 0.6, dur: 3.7 },
+  { x: 27, y: 33, s: 1.4, o: 0.55, d: 2.3, dur: 5.1 }, { x: 35, y: 42, s: 1.9, o: 0.75, d: 1.0, dur: 4.0 },
+  { x: 44, y: 29, s: 1.5, o: 0.6, d: 2.9, dur: 4.6 }, { x: 52, y: 36, s: 2.3, o: 0.85, d: 0.5, dur: 3.3 },
+  { x: 61, y: 27, s: 1.4, o: 0.5, d: 1.7, dur: 5.2 }, { x: 69, y: 39, s: 2.0, o: 0.8, d: 2.4, dur: 3.8 },
+  { x: 77, y: 31, s: 1.6, o: 0.65, d: 0.8, dur: 4.3 }, { x: 85, y: 43, s: 2.4, o: 0.9, d: 1.5, dur: 3.6 },
+  { x: 93, y: 35, s: 1.5, o: 0.6, d: 2.6, dur: 4.9 }, { x: 5, y: 58, s: 2.1, o: 0.75, d: 0.9, dur: 4.1 },
+  { x: 15, y: 66, s: 1.4, o: 0.5, d: 2.2, dur: 5.0 }, { x: 24, y: 55, s: 1.9, o: 0.75, d: 1.4, dur: 3.9 },
+  { x: 33, y: 69, s: 2.3, o: 0.85, d: 0.1, dur: 3.5 }, { x: 42, y: 59, s: 1.5, o: 0.55, d: 2.7, dur: 4.8 },
+  { x: 51, y: 64, s: 1.8, o: 0.7, d: 1.2, dur: 4.2 }, { x: 59, y: 53, s: 2.5, o: 0.9, d: 0.4, dur: 3.4 },
+  { x: 68, y: 67, s: 1.5, o: 0.6, d: 2.0, dur: 4.6 }, { x: 76, y: 57, s: 2.0, o: 0.8, d: 1.1, dur: 3.7 },
+  { x: 84, y: 65, s: 1.6, o: 0.65, d: 2.5, dur: 4.4 }, { x: 92, y: 54, s: 2.2, o: 0.85, d: 0.6, dur: 3.8 },
+  { x: 8, y: 82, s: 1.5, o: 0.55, d: 1.7, dur: 4.9 }, { x: 19, y: 78, s: 2.0, o: 0.75, d: 0.3, dur: 3.6 },
+  { x: 29, y: 88, s: 1.4, o: 0.5, d: 2.4, dur: 5.1 }, { x: 38, y: 80, s: 2.2, o: 0.8, d: 1.0, dur: 4.0 },
+  { x: 48, y: 86, s: 1.6, o: 0.6, d: 2.1, dur: 4.5 }, { x: 58, y: 79, s: 1.9, o: 0.75, d: 0.8, dur: 3.9 },
+  { x: 67, y: 89, s: 2.3, o: 0.85, d: 1.5, dur: 3.4 }, { x: 78, y: 82, s: 1.5, o: 0.6, d: 2.8, dur: 4.7 },
+  { x: 88, y: 76, s: 2.1, o: 0.8, d: 0.5, dur: 3.8 }, { x: 95, y: 87, s: 1.5, o: 0.6, d: 1.9, dur: 4.3 },
+  { x: 12, y: 94, s: 1.8, o: 0.65, d: 1.3, dur: 4.1 }, { x: 45, y: 47, s: 1.4, o: 0.5, d: 0.7, dur: 5.0 },
+  { x: 73, y: 48, s: 1.8, o: 0.7, d: 2.2, dur: 4.2 }, { x: 26, y: 23, s: 1.6, o: 0.65, d: 1.5, dur: 4.6 },
+  { x: 82, y: 25, s: 1.9, o: 0.75, d: 0.2, dur: 3.7 }, { x: 56, y: 21, s: 1.5, o: 0.6, d: 2.6, dur: 4.8 },
+];
+
+const SKY_SPARKLES = [
+  { x: 20, y: 17, size: 10, d: 0.4, dur: 4.2 },
+  { x: 76, y: 14, size: 11, d: 1.8, dur: 3.8 },
+  { x: 89, y: 31, size: 9, d: 2.6, dur: 4.6 },
+  { x: 14, y: 62, size: 9, d: 1.1, dur: 4.4 },
+  { x: 84, y: 72, size: 10, d: 0.9, dur: 4.0 },
+];
+
+const SkyBackdrop = ({ darkMode }) => {
+  return (
+    <div
+      aria-hidden="true"
+      className="fixed inset-0 pointer-events-none overflow-hidden z-0 transition-all duration-500"
+      style={{
+        background: darkMode
+          ? 'linear-gradient(165deg, #050d1a 0%, #09182e 42%, #0c2238 76%, #071524 100%)'
+          : 'linear-gradient(180deg, #52a9f4 0%, #82c8fa 36%, #bce2fe 72%, #e8f5ff 100%)'
+      }}
+    >
+      {darkMode ? (
+        <>
+          {/* 柔和深夜星雲微光（純星空，不含草木） */}
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                'radial-gradient(circle at 12% 16%, rgba(186, 230, 253, 0.10) 0%, transparent 34%), radial-gradient(circle at 82% 24%, rgba(45, 212, 191, 0.08) 0%, transparent 42%), radial-gradient(circle at 50% 82%, rgba(56, 189, 248, 0.07) 0%, transparent 48%)'
+            }}
+          />
+
+          {/* 繁星點點 */}
+          {SKY_STARS.map((st, idx) => (
+            <span
+              key={idx}
+              className="absolute rounded-full bg-sky-100"
+              style={{
+                left: `${st.x}%`,
+                top: `${st.y}%`,
+                width: `${st.s}px`,
+                height: `${st.s}px`,
+                opacity: st.o,
+                boxShadow: st.s >= 2 ? '0 0 6px rgba(186, 230, 253, 0.85)' : 'none',
+                animation: `starTwinkle ${st.dur}s ease-in-out ${st.d}s infinite`
+              }}
+            />
+          ))}
+
+          {/* 少量微閃星芒 */}
+          {SKY_SPARKLES.map((sp, idx) => (
+            <svg
+              key={idx}
+              viewBox="0 0 24 24"
+              className="absolute text-teal-100/90"
+              style={{
+                left: `${sp.x}%`,
+                top: `${sp.y}%`,
+                width: `${sp.size}px`,
+                height: `${sp.size}px`,
+                filter: 'drop-shadow(0 0 4px rgba(153, 246, 228, 0.8))',
+                animation: `starTwinkle ${sp.dur}s ease-in-out ${sp.d}s infinite`
+              }}
+              fill="currentColor"
+            >
+              <path d="M12 1 L14.2 9.8 L23 12 L14.2 14.2 L12 23 L9.8 14.2 L1 12 L9.8 9.8 Z" />
+            </svg>
+          ))}
+
+          {/* 🌙 左上角小巧微光弦月（位置避開頂部導覽列，不過大） */}
+          <div
+            className="absolute top-[86px] left-5 sm:top-[94px] sm:left-8 w-11 h-11 sm:w-12 sm:h-12 flex items-center justify-center"
+            style={{ animation: 'celestialFloat 7s ease-in-out infinite' }}
+          >
+            <div
+              className="absolute inset-0 rounded-full"
+              style={{
+                background: 'radial-gradient(circle, rgba(254, 243, 199, 0.34) 0%, rgba(186, 230, 253, 0.12) 52%, transparent 74%)',
+                transform: 'scale(1.65)'
+              }}
+            />
+            <svg
+              viewBox="0 0 64 64"
+              className="w-9 h-9 sm:w-10 sm:h-10 relative"
+              style={{ filter: 'drop-shadow(0 0 10px rgba(254, 240, 138, 0.55))' }}
+            >
+              <defs>
+                <linearGradient id="duskMoonGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stopColor="#fffbeb" />
+                  <stop offset="60%" stopColor="#fef08a" />
+                  <stop offset="100%" stopColor="#fde047" />
+                </linearGradient>
+              </defs>
+              <path
+                d="M41.5 11.5C30.8 12.2 22.4 21.1 22.4 32c0 11.4 9.2 20.6 20.6 20.6 4.1 0 7.9-1.2 11.1-3.3-3.5 5.4-9.6 9-16.6 9-10.9 0-19.8-8.9-19.8-19.8 0-10.9 8.9-19.8 19.8-19.8 1.4 0 2.7.1 4 .4z"
+                fill="url(#duskMoonGrad)"
+              />
+            </svg>
+          </div>
+        </>
+      ) : (
+        <>
+          {/* 晴朗藍天柔和光感（純藍天，不含草木） */}
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                'radial-gradient(circle at 90% 15%, rgba(255, 251, 235, 0.55) 0%, rgba(254, 249, 195, 0.18) 28%, transparent 56%), radial-gradient(circle at 20% 80%, rgba(255, 255, 255, 0.35) 0%, transparent 50%)'
+            }}
+          />
+
+          {/* ☀️ 右上角小巧溫暖太陽（位置避開頂部導覽列，不過大） */}
+          <div
+            className="absolute top-[86px] right-5 sm:top-[94px] sm:right-8 w-11 h-11 sm:w-12 sm:h-12 flex items-center justify-center"
+            style={{ animation: 'celestialFloat 7s ease-in-out infinite' }}
+          >
+            <div
+              className="absolute inset-0 rounded-full"
+              style={{
+                background: 'radial-gradient(circle, rgba(254, 240, 138, 0.65) 0%, rgba(253, 224, 71, 0.24) 52%, transparent 74%)',
+                transform: 'scale(1.85)',
+                animation: 'sunPulse 5s ease-in-out infinite'
+              }}
+            />
+            <svg
+              viewBox="0 0 64 64"
+              className="w-10 h-10 sm:w-11 sm:h-11 relative"
+              style={{ filter: 'drop-shadow(0 0 10px rgba(251, 191, 36, 0.55))' }}
+            >
+              <defs>
+                <radialGradient id="daySunGrad" cx="42%" cy="38%" r="60%">
+                  <stop offset="0%" stopColor="#fffbeb" />
+                  <stop offset="55%" stopColor="#fde047" />
+                  <stop offset="100%" stopColor="#f59e0b" />
+                </radialGradient>
+              </defs>
+              <g stroke="#fef08a" strokeWidth="2.8" strokeLinecap="round" opacity="0.9">
+                <line x1="32" y1="6" x2="32" y2="12" />
+                <line x1="32" y1="52" x2="32" y2="58" />
+                <line x1="6" y1="32" x2="12" y2="32" />
+                <line x1="52" y1="32" x2="58" y2="32" />
+                <line x1="13.6" y1="13.6" x2="17.9" y2="17.9" />
+                <line x1="46.1" y1="46.1" x2="50.4" y2="50.4" />
+                <line x1="50.4" y1="13.6" x2="46.1" y2="17.9" />
+                <line x1="17.9" y1="46.1" x2="13.6" y2="50.4" />
+              </g>
+              <circle cx="32" cy="32" r="14" fill="url(#daySunGrad)" />
+            </svg>
+          </div>
+        </>
+      )}
+    </div>
+  );
+};
+
 export default function App() {
   const [lang, setLang] = useState('zh-TW'); 
   const t = (key) => i18n[lang]?.[key] || i18n['en-US']?.[key] || key;
@@ -4776,19 +4798,22 @@ export default function App() {
   const [loading, setLoading] = useState(true);
   const [appTheme, setAppTheme] = useState('teal');
   const [darkMode, setDarkMode] = useState(() => {
-    try { return localStorage.getItem('allergenzero_dark_mode') === 'true'; } catch (e) { return false; }
+    try {
+      const saved = localStorage.getItem('dermacare_dark_mode');
+      return saved === null ? true : saved === 'true';
+    } catch (e) { return true; }
   });
 
   const toggleDarkMode = () => {
     setDarkMode(prev => {
       const next = !prev;
-      try { localStorage.setItem('allergenzero_dark_mode', String(next)); } catch (e) {}
+      try { localStorage.setItem('dermacare_dark_mode', String(next)); } catch (e) {}
       return next;
     });
   };
 
   useEffect(() => {
-    document.body.style.backgroundColor = darkMode ? '#0B1120' : '#F4F7FA';
+    document.body.style.backgroundColor = darkMode ? '#050d1a' : '#82c8fa';
   }, [darkMode]);
 
   const tColor = THEMES[appTheme] || THEMES.teal;
@@ -5119,12 +5144,20 @@ const [toast, setToast] = useState({ visible: false, message: '', type: 'success
     appTheme, setAppTheme, tColor, darkMode, toggleDarkMode, showToast, showLineSettings, setShowLineSettings,
     showSosConfirm, setShowSosConfirm, triggerSOS,
     showInbox, setShowInbox, showMedicalID, setShowMedicalID, inboxMessages,
+    markMessageRead, markAllMessagesRead, deleteInboxMessage, clearReadMessages, clearAllMessages,
     lineApiUrl, setLineApiUrl, lineBotLink, setLineBotLink, handleLogout, handleSendToLine, addExp, db, appId
   };
 
   if (loading) {
     return (
-      <div className={`min-h-screen flex items-center justify-center font-bold ${darkMode ? 'bg-[#0B1120] text-slate-300' : 'bg-[#F4F7FA] text-slate-500'}`}>
+      <div
+        className={`min-h-screen flex items-center justify-center font-bold ${darkMode ? 'text-sky-100' : 'text-sky-900'}`}
+        style={{
+          background: darkMode
+            ? 'linear-gradient(165deg, #050d1a 0%, #09182e 50%, #0c2238 100%)'
+            : 'linear-gradient(180deg, #52a9f4 0%, #82c8fa 45%, #e8f5ff 100%)'
+        }}
+      >
         Loading...
       </div>
     );
@@ -5132,82 +5165,129 @@ const [toast, setToast] = useState({ visible: false, message: '', type: 'success
 
   return (
     <AppContext.Provider value={contextValue}>
-      <div className={`min-h-screen font-sans antialiased transition-colors duration-300 ${darkMode ? 'dark-theme bg-[#0B1120] text-slate-100' : 'bg-[#F4F7FA] text-slate-800'}`}>
+      <div className={`min-h-screen relative font-sans antialiased transition-colors duration-500 ${darkMode ? 'dark-theme text-slate-100' : 'light-theme text-slate-800'}`}>
+        <SkyBackdrop darkMode={darkMode} />
         <style>{`
           @keyframes bounceIn { 0% { transform: translate(-50%, -100%); opacity: 0; } 60% { transform: translate(-50%, 10%); opacity: 1; } 100% { transform: translate(-50%, 0); opacity: 1; } }
           @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+          @keyframes starTwinkle { 0%, 100% { opacity: 0.35; transform: scale(0.92); } 50% { opacity: 1; transform: scale(1.18); } }
+          @keyframes celestialFloat { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-4px); } }
+          @keyframes sunPulse { 0%, 100% { opacity: 0.78; transform: scale(1.75); } 50% { opacity: 1; transform: scale(2.0); } }
 
-          /* 🌙 全站深色醫療科技主題（Dark Mode） */
+          /* ☀️ 淺色模式：晴朗藍天琉璃舒膚風格（Light Sky Theme） */
+          .light-theme { color-scheme: light; }
+          .light-theme header, .light-theme footer {
+            background-color: rgba(255, 255, 255, 0.76) !important;
+            backdrop-filter: blur(18px) saturate(140%);
+            -webkit-backdrop-filter: blur(18px) saturate(140%);
+            border-color: rgba(255, 255, 255, 0.85) !important;
+            box-shadow: 0 6px 24px rgba(14, 116, 144, 0.10) !important;
+          }
+          .light-theme .bg-white {
+            background-color: rgba(255, 255, 255, 0.82) !important;
+            backdrop-filter: blur(14px) saturate(130%);
+            -webkit-backdrop-filter: blur(14px) saturate(130%);
+            border-color: rgba(255, 255, 255, 0.90) !important;
+            box-shadow: 0 10px 28px rgba(14, 116, 144, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+          }
+          .light-theme button.bg-white:hover {
+            background-color: rgba(255, 255, 255, 0.94) !important;
+            border-color: rgba(125, 211, 252, 0.95) !important;
+            box-shadow: 0 14px 32px rgba(14, 165, 233, 0.18), inset 0 1px 0 rgba(255, 255, 255, 1);
+          }
+          .light-theme .fixed .bg-white { background-color: rgba(255, 255, 255, 0.96) !important; }
+          .light-theme img.bg-white, .light-theme .bg-black .bg-white { background-color: #ffffff !important; backdrop-filter: none !important; }
+          .light-theme .bg-\\[\\#F4F7FA\\] { background-color: transparent !important; }
+
+          /* 🌌 深色模式：E 款沉靜夜幕星空舒緩風格（Soothing Dusk Theme） */
           .dark-theme { color-scheme: dark; }
-          .dark-theme header, .dark-theme footer { background-color: rgba(15, 23, 42, 0.92) !important; border-color: #1e293b !important; }
-          .dark-theme .bg-white { background-color: #111827 !important; }
-          .dark-theme img.bg-white, .dark-theme .bg-black .bg-white { background-color: #ffffff !important; }
+          .dark-theme header, .dark-theme footer {
+            background-color: rgba(8, 20, 38, 0.72) !important;
+            backdrop-filter: blur(18px) saturate(140%);
+            -webkit-backdrop-filter: blur(18px) saturate(140%);
+            border-color: rgba(94, 234, 212, 0.16) !important;
+            box-shadow: 0 8px 28px rgba(2, 8, 23, 0.45) !important;
+          }
+          .dark-theme .bg-white {
+            background-color: rgba(12, 27, 48, 0.72) !important;
+            backdrop-filter: blur(16px) saturate(135%);
+            -webkit-backdrop-filter: blur(16px) saturate(135%);
+            border-color: rgba(125, 211, 252, 0.18) !important;
+            box-shadow: 0 10px 32px rgba(2, 8, 23, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+          }
+          .dark-theme button.bg-white:hover {
+            background-color: rgba(17, 37, 64, 0.84) !important;
+            border-color: rgba(94, 234, 212, 0.42) !important;
+            box-shadow: 0 12px 34px rgba(20, 184, 166, 0.18), 0 0 18px rgba(56, 189, 248, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.10);
+          }
+          .dark-theme .fixed .bg-white { background-color: rgba(10, 23, 42, 0.94) !important; }
+          .dark-theme img.bg-white, .dark-theme .bg-black .bg-white { background-color: #ffffff !important; backdrop-filter: none !important; }
           .dark-theme .bg-black .text-gray-800 { color: #1e293b !important; }
-          .dark-theme .bg-\\[\\#F4F7FA\\] { background-color: #0B1120 !important; }
-          .dark-theme .bg-slate-50, .dark-theme .bg-slate-50\\/80, .dark-theme .bg-slate-50\\/70, .dark-theme .bg-gray-50 { background-color: rgba(30, 41, 59, 0.65) !important; }
-          .dark-theme .bg-slate-100, .dark-theme .bg-slate-100\\/80, .dark-theme .bg-slate-200\\/70, .dark-theme .bg-gray-100 { background-color: #1e293b !important; }
-          .dark-theme .bg-slate-200, .dark-theme .bg-gray-200 { background-color: #334155 !important; }
-          .dark-theme .bg-slate-900 { background-color: #1e293b !important; border: 1px solid #334155; }
+          .dark-theme .bg-\\[\\#F4F7FA\\] { background-color: transparent !important; }
+          .dark-theme .bg-slate-50, .dark-theme .bg-slate-50\\/80, .dark-theme .bg-slate-50\\/70, .dark-theme .bg-gray-50 { background-color: rgba(19, 39, 66, 0.58) !important; }
+          .dark-theme .bg-slate-100, .dark-theme .bg-slate-100\\/80, .dark-theme .bg-slate-200\\/70, .dark-theme .bg-gray-100 { background-color: rgba(24, 47, 78, 0.74) !important; }
+          .dark-theme .bg-slate-200, .dark-theme .bg-gray-200 { background-color: rgba(38, 66, 102, 0.85) !important; }
+          .dark-theme .bg-slate-900 { background-color: rgba(15, 34, 58, 0.88) !important; border: 1px solid rgba(94, 234, 212, 0.24); }
 
-          .dark-theme .hover\\:bg-slate-50:hover, .dark-theme .hover\\:bg-slate-50\\/70:hover, .dark-theme .hover\\:bg-slate-50\\/80:hover { background-color: #1e293b !important; }
-          .dark-theme .hover\\:bg-slate-100:hover, .dark-theme .hover\\:bg-slate-100\\/70:hover, .dark-theme .hover\\:bg-slate-100\\/80:hover, .dark-theme .hover\\:bg-slate-200:hover, .dark-theme .hover\\:bg-gray-100:hover { background-color: #334155 !important; }
-          .dark-theme .hover\\:bg-slate-800:hover { background-color: #334155 !important; }
+          .dark-theme .hover\\:bg-slate-50:hover, .dark-theme .hover\\:bg-slate-50\\/70:hover, .dark-theme .hover\\:bg-slate-50\\/80:hover { background-color: rgba(20, 44, 74, 0.82) !important; }
+          .dark-theme .hover\\:bg-slate-100:hover, .dark-theme .hover\\:bg-slate-100\\/70:hover, .dark-theme .hover\\:bg-slate-100\\/80:hover, .dark-theme .hover\\:bg-slate-200:hover, .dark-theme .hover\\:bg-gray-100:hover { background-color: rgba(32, 60, 96, 0.9) !important; }
+          .dark-theme .hover\\:bg-slate-800:hover { background-color: rgba(30, 58, 92, 0.95) !important; }
 
-          .dark-theme .text-slate-900, .dark-theme .text-slate-800, .dark-theme .text-gray-800 { color: #f1f5f9 !important; }
+          .dark-theme .text-slate-900, .dark-theme .text-slate-800, .dark-theme .text-gray-800 { color: #f0f9ff !important; }
           .dark-theme .text-slate-700, .dark-theme .text-gray-700 { color: #cbd5e1 !important; }
-          .dark-theme .text-slate-600, .dark-theme .text-slate-500, .dark-theme .text-gray-600, .dark-theme .text-gray-500 { color: #94a3b8 !important; }
+          .dark-theme .text-slate-600, .dark-theme .text-slate-500, .dark-theme .text-gray-600, .dark-theme .text-gray-500 { color: #93adc6 !important; }
           .dark-theme .hover\\:text-slate-900:hover { color: #ffffff !important; }
 
-          .dark-theme .border-slate-100, .dark-theme .border-slate-100\\/90, .dark-theme .border-slate-200, .dark-theme .border-slate-200\\/70, .dark-theme .border-slate-200\\/80, .dark-theme .border-slate-200\\/90, .dark-theme .border-gray-100, .dark-theme .border-gray-200 { border-color: #1e293b !important; }
-          .dark-theme .border-white { border-color: #334155 !important; }
+          .dark-theme .border-slate-100, .dark-theme .border-slate-100\\/90, .dark-theme .border-slate-200, .dark-theme .border-slate-200\\/70, .dark-theme .border-slate-200\\/80, .dark-theme .border-slate-200\\/90, .dark-theme .border-gray-100, .dark-theme .border-gray-200 { border-color: rgba(125, 211, 252, 0.16) !important; }
+          .dark-theme .border-white { border-color: rgba(148, 163, 184, 0.28) !important; }
 
-          /* 柔和圖示徽章與狀態色塊深色適配 */
-          .dark-theme .bg-blue-50, .dark-theme .bg-blue-50\\/80 { background-color: rgba(37, 99, 235, 0.18) !important; }
-          .dark-theme .text-blue-600, .dark-theme .text-blue-800, .dark-theme .text-blue-900 { color: #60a5fa !important; }
-          .dark-theme .border-blue-100, .dark-theme .ring-blue-100 { border-color: rgba(59, 130, 246, 0.3) !important; --tw-ring-color: rgba(59, 130, 246, 0.3) !important; }
+          /* 夜幕微光徽章與狀態色塊適配 */
+          .dark-theme .bg-blue-50, .dark-theme .bg-blue-50\\/80 { background-color: rgba(56, 189, 248, 0.16) !important; }
+          .dark-theme .text-blue-600, .dark-theme .text-blue-800, .dark-theme .text-blue-900 { color: #7dd3fc !important; }
+          .dark-theme .border-blue-100, .dark-theme .ring-blue-100 { border-color: rgba(56, 189, 248, 0.34) !important; --tw-ring-color: rgba(56, 189, 248, 0.34) !important; }
 
-          .dark-theme .bg-emerald-50, .dark-theme .bg-emerald-50\\/70, .dark-theme .bg-emerald-100 { background-color: rgba(16, 185, 129, 0.16) !important; }
-          .dark-theme .text-emerald-600, .dark-theme .text-emerald-800, .dark-theme .text-emerald-900, .dark-theme .text-emerald-950 { color: #34d399 !important; }
-          .dark-theme .border-emerald-100, .dark-theme .ring-emerald-100 { border-color: rgba(16, 185, 129, 0.3) !important; --tw-ring-color: rgba(16, 185, 129, 0.3) !important; }
+          .dark-theme .bg-emerald-50, .dark-theme .bg-emerald-50\\/70, .dark-theme .bg-emerald-100 { background-color: rgba(45, 212, 191, 0.15) !important; }
+          .dark-theme .text-emerald-600, .dark-theme .text-emerald-800, .dark-theme .text-emerald-900, .dark-theme .text-emerald-950 { color: #5eead4 !important; }
+          .dark-theme .border-emerald-100, .dark-theme .ring-emerald-100 { border-color: rgba(45, 212, 191, 0.34) !important; --tw-ring-color: rgba(45, 212, 191, 0.34) !important; }
 
-          .dark-theme .bg-violet-50 { background-color: rgba(139, 92, 246, 0.18) !important; }
-          .dark-theme .text-violet-600 { color: #a78bfa !important; }
-          .dark-theme .ring-violet-100 { --tw-ring-color: rgba(139, 92, 246, 0.3) !important; }
+          .dark-theme .bg-violet-50 { background-color: rgba(167, 139, 250, 0.18) !important; }
+          .dark-theme .text-violet-600 { color: #c4b5fd !important; }
+          .dark-theme .ring-violet-100 { --tw-ring-color: rgba(167, 139, 250, 0.34) !important; }
 
-          .dark-theme .bg-amber-50, .dark-theme .bg-amber-50\\/70, .dark-theme .bg-amber-100, .dark-theme .bg-yellow-50 { background-color: rgba(245, 158, 11, 0.16) !important; }
-          .dark-theme .text-amber-600, .dark-theme .text-amber-700, .dark-theme .text-amber-800, .dark-theme .text-amber-900, .dark-theme .text-yellow-800 { color: #fbbf24 !important; }
-          .dark-theme .border-amber-200, .dark-theme .border-amber-200\\/70, .dark-theme .ring-amber-100 { border-color: rgba(245, 158, 11, 0.32) !important; --tw-ring-color: rgba(245, 158, 11, 0.32) !important; }
+          .dark-theme .bg-amber-50, .dark-theme .bg-amber-50\\/70, .dark-theme .bg-amber-100, .dark-theme .bg-yellow-50 { background-color: rgba(251, 191, 36, 0.15) !important; }
+          .dark-theme .text-amber-600, .dark-theme .text-amber-700, .dark-theme .text-amber-800, .dark-theme .text-amber-900, .dark-theme .text-yellow-800 { color: #fcd34d !important; }
+          .dark-theme .border-amber-200, .dark-theme .border-amber-200\\/70, .dark-theme .ring-amber-100 { border-color: rgba(251, 191, 36, 0.34) !important; --tw-ring-color: rgba(251, 191, 36, 0.34) !important; }
 
-          .dark-theme .bg-sky-50 { background-color: rgba(14, 165, 233, 0.18) !important; }
-          .dark-theme .text-sky-600 { color: #38bdf8 !important; }
-          .dark-theme .ring-sky-100 { --tw-ring-color: rgba(14, 165, 233, 0.3) !important; }
+          .dark-theme .bg-sky-50 { background-color: rgba(56, 189, 248, 0.18) !important; }
+          .dark-theme .text-sky-600 { color: #7dd3fc !important; }
+          .dark-theme .ring-sky-100 { --tw-ring-color: rgba(56, 189, 248, 0.34) !important; }
 
-          .dark-theme .bg-rose-50, .dark-theme .bg-rose-50\\/70, .dark-theme .bg-rose-100 { background-color: rgba(244, 63, 94, 0.16) !important; }
-          .dark-theme .text-rose-600, .dark-theme .text-rose-700, .dark-theme .text-rose-800, .dark-theme .text-rose-900, .dark-theme .text-rose-950 { color: #fb7185 !important; }
-          .dark-theme .border-rose-100, .dark-theme .border-rose-200, .dark-theme .ring-rose-100 { border-color: rgba(244, 63, 94, 0.32) !important; --tw-ring-color: rgba(244, 63, 94, 0.32) !important; }
+          .dark-theme .bg-rose-50, .dark-theme .bg-rose-50\\/70, .dark-theme .bg-rose-100 { background-color: rgba(251, 113, 133, 0.16) !important; }
+          .dark-theme .text-rose-600, .dark-theme .text-rose-700, .dark-theme .text-rose-800, .dark-theme .text-rose-900, .dark-theme .text-rose-950 { color: #fda4af !important; }
+          .dark-theme .border-rose-100, .dark-theme .border-rose-200, .dark-theme .ring-rose-100 { border-color: rgba(251, 113, 133, 0.34) !important; --tw-ring-color: rgba(251, 113, 133, 0.34) !important; }
 
-          .dark-theme .bg-indigo-50, .dark-theme .bg-indigo-50\\/40 { background-color: rgba(99, 102, 241, 0.16) !important; }
-          .dark-theme .text-indigo-600, .dark-theme .text-indigo-700 { color: #818cf8 !important; }
-          .dark-theme .border-indigo-100, .dark-theme .ring-indigo-100 { border-color: rgba(99, 102, 241, 0.3) !important; --tw-ring-color: rgba(99, 102, 241, 0.3) !important; }
+          .dark-theme .bg-indigo-50, .dark-theme .bg-indigo-50\\/40 { background-color: rgba(129, 140, 248, 0.16) !important; }
+          .dark-theme .text-indigo-600, .dark-theme .text-indigo-700 { color: #a5b4fc !important; }
+          .dark-theme .border-indigo-100, .dark-theme .ring-indigo-100 { border-color: rgba(129, 140, 248, 0.34) !important; --tw-ring-color: rgba(129, 140, 248, 0.34) !important; }
 
-          .dark-theme .bg-teal-50 { background-color: rgba(20, 184, 166, 0.16) !important; }
-          .dark-theme .text-teal-600, .dark-theme .text-teal-700, .dark-theme .text-teal-800 { color: #2dd4bf !important; }
-          .dark-theme .border-teal-100, .dark-theme .border-teal-200\\/80 { border-color: rgba(20, 184, 166, 0.3) !important; }
+          .dark-theme .bg-teal-50 { background-color: rgba(45, 212, 191, 0.16) !important; }
+          .dark-theme .text-teal-600, .dark-theme .text-teal-700, .dark-theme .text-teal-800 { color: #5eead4 !important; }
+          .dark-theme .border-teal-100, .dark-theme .border-teal-200\\/80 { border-color: rgba(45, 212, 191, 0.34) !important; }
 
-          .dark-theme .bg-purple-50 { background-color: rgba(168, 85, 247, 0.16) !important; }
-          .dark-theme .text-purple-600, .dark-theme .text-purple-800 { color: #c084fc !important; }
-          .dark-theme .border-purple-100 { border-color: rgba(168, 85, 247, 0.3) !important; }
+          .dark-theme .bg-purple-50 { background-color: rgba(192, 132, 252, 0.16) !important; }
+          .dark-theme .text-purple-600, .dark-theme .text-purple-800 { color: #d8b4fe !important; }
+          .dark-theme .border-purple-100 { border-color: rgba(192, 132, 252, 0.34) !important; }
 
           /* 輸入框與圖表深色適配 */
           .dark-theme input[type="text"], .dark-theme input[type="password"], .dark-theme input[type="date"], .dark-theme select, .dark-theme textarea {
-            background-color: #0f172a !important;
-            border-color: #334155 !important;
-            color: #f1f5f9 !important;
+            background-color: rgba(8, 20, 38, 0.85) !important;
+            border-color: rgba(125, 211, 252, 0.22) !important;
+            color: #f0f9ff !important;
           }
           .dark-theme input::placeholder { color: #64748b !important; }
-          .dark-theme .recharts-cartesian-axis-tick-value, .dark-theme .recharts-polar-angle-axis-tick-value { fill: #94a3b8 !important; }
-          .dark-theme .recharts-cartesian-grid line, .dark-theme .recharts-polar-grid line { stroke: #1e293b !important; }
-          .dark-theme .recharts-default-tooltip { background-color: #0f172a !important; border: 1px solid #334155 !important; color: #f1f5f9 !important; }
+          .dark-theme .recharts-cartesian-axis-tick-value, .dark-theme .recharts-polar-angle-axis-tick-value { fill: #93adc6 !important; }
+          .dark-theme .recharts-cartesian-grid line, .dark-theme .recharts-polar-grid line { stroke: rgba(125, 211, 252, 0.14) !important; }
+          .dark-theme .recharts-default-tooltip { background-color: rgba(8, 20, 38, 0.95) !important; border: 1px solid rgba(94, 234, 212, 0.3) !important; color: #f0f9ff !important; }
         `}</style>
         <TopBar showBack={view !== 'home' && view !== 'login' && view !== 'register'} />
         <LineSettingsModal />
@@ -5215,7 +5295,7 @@ const [toast, setToast] = useState({ visible: false, message: '', type: 'success
         <InboxModal />
         <MedicalIDModal />
         <ToastNotification />
-        <main key={view} className={`${appUser ? 'pb-32' : 'pb-10'} animate-[fadeIn_0.4s_ease-out_forwards]`}>
+        <main key={view} className={`relative z-10 ${appUser ? 'pb-32' : 'pb-10'} animate-[fadeIn_0.4s_ease-out_forwards]`}>
           {view === 'home' && <HomeView />}
           {view === 'login' && <LoginView />}
           {view === 'register' && <ProfileFormView isEdit={false} />}
