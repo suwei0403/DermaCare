@@ -181,27 +181,27 @@ const i18n = {
     dashboardSubtitle: 'Personal allergen protection active', themeSelect: 'App Theme Color', theme_teal: 'Teal', theme_blue: 'Ocean Blue', theme_rose: 'Rose Pink', theme_purple: 'Lavender', theme_amber: 'Sunset Amber',
     regTitle: 'Create Health & Allergy Profile', allergies: 'Known Allergies', airAllergy: 'Air Allergens', foodAllergy: 'Food Allergens', cosmeticAllergy: 'Cosmetic Allergens', none: 'None', custom: 'Custom', dob: 'Date of Birth', location: 'Living Area', race: 'Ethnicity / Region', chronic: 'Chronic Conditions', atopicDermatitis: 'Atopic Dermatitis', avatarHint: 'Tap camera to update profile photo',
     dust: 'Dust Mites', pollen: 'Pollen', mold: 'Mold', pet: 'Pet Dander', peanut: 'Peanut', milk: 'Milk', egg: 'Egg', seafood: 'Seafood', fragrance: 'Fragrance', preservative: 'Preservatives', alcohol: 'Alcohol',
-    menu_f2: 'AI Ingredient Scan', menu_f3: 'AI Care & Training', menu_f4: 'Symptom & Trigger Log', menu_f5: 'Home Allergen Care', menu_f6: 'Local Risk Forecast', menu_f7: 'Emergency Care & Clinics', menu_profile: 'Health Profile & Settings', menu_f8: 'AI Allergy Copilot',
-    f2_title: 'AI Global Ingredient Scan', f2_desc: 'Capture menus, ingredient labels, or cosmetics in any language for instant AI allergen screening.', takePhoto: 'Take Photo', uploadPhoto: 'Upload Photo', openCamera: 'Open Camera', captureBtn: 'Capture', reselectBtn: 'Retake', analyzing: 'AI Analyzing...',
-    f3_title: 'Risk Recognition Drill', f3_desc: 'Practice rapid allergen identification across daily food, cosmetic, and environmental scenarios.', startQuiz: 'Start Drill', startQuizQA: 'Start Assessment', generatingQuiz: 'AI preparing personalized scenarios...', quizScore: 'Assessment Score', btn_safe: '⭕ Safe', btn_danger: '🚨 Risk', game_over: 'Session Complete', combo: 'Streak', score: 'Score', play_again: 'Practice Again', review_mistakes: 'Risk Review', timeout: 'Timed Out',
-    f4_title: 'Symptom & Trigger Log', addLog: 'Add Record', logItem: 'Exposure Item (Food / Cosmetic / Env)', logSymptoms: 'Observed Symptoms', analyzeLog: 'AI Clinical Trend Report',
-    f5_title: 'Home Allergen Care', f5_envTitle: 'Indoor Microclimate Monitor', temp: 'Temperature', humidity: 'Humidity', warningMite: '⚠️ High dust mite risk at current temperature and humidity. Dehumidification recommended.', warningDry: '⚠️ Low humidity detected. Increased risk of skin dryness or eczema flare-ups.', warningMold: '⚠️ Excess humidity detected. High risk of mold and dust mite growth.', envSafe: '✅ Indoor temperature and humidity are within optimal range.', f5_cleanTitle: 'Preventive Care Schedule', pillow: 'Pillows / Sheets', duvet: 'Duvet Cover', pad: 'Mattress Protector', cleanedToday: 'Log Cleaning Today',
-    f6_title: 'Local Risk Forecast', getLocation: 'Locate', f6_desc: 'Analyze real-time local weather and air quality to forecast personalized allergy risks.',
-    f7_title: 'Emergency Care & Clinics', f7_desc: 'Enter your exposure and current symptoms for immediate first-aid guidance and nearby clinics.', f7_item_label: 'Suspected Exposure Item', f7_symptoms_label: 'Current Symptoms', f7_get_advice: 'Get First-Aid Guidance', f7_map_title: 'Nearby Hospitals & Clinics',
+    menu_f2: 'AI Image Scan', menu_f3: 'Game Center', menu_f4: 'Allergy Log', menu_f5: 'Home Dust Mite Care', menu_f6: 'GPS Alert', menu_f7: 'Emergency Aid', menu_profile: 'Profile & Settings', menu_f8: 'DermaCare AI Advisor',
+    f2_title: 'AI Image Allergen Recognition', f2_desc: 'Capture menus, ingredient labels, or cosmetics in any language for instant AI allergen screening.', takePhoto: 'Take Photo', uploadPhoto: 'Upload Photo', openCamera: 'Open Camera', captureBtn: 'Capture', reselectBtn: 'Retake', analyzing: 'AI Analyzing...',
+    f3_title: 'Allergy Survival Game', f3_desc: 'Challenge yourself to rapidly identify safe and dangerous daily items before time runs out!', startQuiz: 'Start Game', startQuizQA: 'Start Quiz', generatingQuiz: 'AI preparing personalized game...', quizScore: 'Your Score', btn_safe: '⭕ Safe', btn_danger: '🚨 Danger', game_over: 'Game Over', combo: 'Combo', score: 'Score', play_again: 'Play Again', review_mistakes: 'Review Mistakes', timeout: 'Timed Out',
+    f4_title: 'Allergy Log & Trend Analysis', addLog: 'Add Record', logItem: 'Exposure Item (Food / Cosmetic / Env)', logSymptoms: 'Observed Symptoms', analyzeLog: 'AI Clinical Trend Report',
+    f5_title: 'Smart Home & Dust Mite Care', f5_envTitle: 'Indoor Temp & Humidity Monitor', temp: 'Temperature', humidity: 'Humidity', warningMite: '⚠️ High dust mite risk at current temperature and humidity. Dehumidification recommended.', warningDry: '⚠️ Low humidity detected. Increased risk of skin dryness or eczema flare-ups.', warningMold: '⚠️ Excess humidity detected. High risk of mold and dust mite growth.', envSafe: '✅ Indoor temperature and humidity are within optimal range.', f5_cleanTitle: 'Preventive Care Schedule', pillow: 'Pillows / Sheets', duvet: 'Duvet Cover', pad: 'Mattress Protector', cleanedToday: 'Log Cleaning Today',
+    f6_title: 'GPS Local Allergy Alert', getLocation: 'Locate', f6_desc: 'Analyze real-time local weather and air quality to forecast personalized allergy risks.',
+    f7_title: 'Emergency Aid & Nearby Clinics', f7_desc: 'Enter your exposure and current symptoms for immediate first-aid guidance and nearby clinics.', f7_item_label: 'Suspected Exposure Item', f7_symptoms_label: 'Current Symptoms', f7_get_advice: 'Get First-Aid Guidance', f7_map_title: 'Nearby Hospitals & Clinics',
     f7_gen_doc_msg: 'Generate Multilingual Doctor Card (Auto-Locate)', f7_doc_card_title: 'Multilingual Medical Translation Card', f7_play_audio: '🔊 Play Audio for Doctor', f7_stop_audio: '⏹️ Stop Audio',
     errRequired: 'Please fill in all required fields.', errLoginFailed: 'Invalid ID or password.', saveSuccess: 'Saved successfully!', sysConnecting: 'Connecting...', usernameTaken: 'This ID is already registered', errRequiredField: 'This field is required', locPlaceholder: 'e.g. Taipei, humid climate',
     lineApiBtn: 'Alert Sync', lineModalTitle: 'Alert Sync Settings (LINE)', lineApiUrlLabel: 'Webhook / API Endpoint URL', lineBotLinkLabel: 'LINE Bot / Family Group Invite Link', saveClose: 'Save & Close', close: 'Close',
-    game_hub_title: 'AI Care & Training Center', game_survival_title: 'Risk Recognition Drill', game_survival_desc: 'Rapid daily scenario allergen training', game_quiz_title: 'Allergy Literacy Check', game_quiz_desc: 'Assess your personalized safety knowledge', back_to_hub: 'Back to Care & Training', new_badge_msg: 'Milestone Unlocked',
+    game_hub_title: 'Game & Challenge Center', game_survival_title: 'Allergy Survival Game', game_survival_desc: 'Beat the clock to spot safe vs. dangerous daily items', game_quiz_title: 'Allergy Knowledge Quiz', game_quiz_desc: 'Test your personalized allergy safety & first-aid knowledge', back_to_hub: 'Back to Game Center', new_badge_msg: 'Milestone Unlocked',
     ai_greeting: 'Hello! I am your DermaCare AI Skin & Allergy Copilot. Ask me anything about ingredient safety, atopic dermatitis care, or daily prevention.', align_barcode: 'Align the barcode within the frame', btn_query: 'Search', drawing: 'Generating visual breakdown...', badge_first_shield: 'Protection Active', badge_survivor: 'Drill Certified', badge_ai_eye: 'Scan Specialist', badge_log_master: 'Tracking Pro', btn_sos: 'Emergency SOS',
     toast_login_success: 'Signed in successfully!', toast_save_failed: 'Save failed: ', toast_mic_unsupported: 'Speech recognition is not supported on this browser', toast_mic_error: 'Voice input error', toast_sos_triggered: 'Emergency SOS activated. Broadcasting voice alert and sending location!', toast_game_gen_failed: 'Failed to prepare scenarios. Please retry.', toast_camera_error: 'Camera access failed.', toast_img_gen_failed: 'Visual breakdown unavailable, switched to risk radar.', toast_quiz_gen_failed: 'Failed to prepare assessment. Please retry.', toast_log_added: 'Record added!', toast_clean_recorded: 'Care cycle logged!', toast_doc_gen_failed: 'Failed to generate medical card.', toast_hosp_fallback: 'Switched to backup medical directory.', toast_line_sent: 'Alert synced via API!',
     suspectedLabel: 'Suspected / Unconfirmed Allergens', suspectedPlaceholder: 'e.g., Suspected kiwi sensitivity', quiz_exp: 'Clinical Note:', camera_aim: 'Aim camera at label', camera_passport: 'Scan Label / Menu', camera_barcode: 'Scan Barcode', btn_back_scan: '← Scan Again',
     game_chat_desc: '24/7 Personalized Allergy Copilot', scan_barcode: 'Scan Barcode', start_analysis: 'Start Screening', generate_breakdown: 'Generate Visual Ingredient Breakdown', breakdown_title: 'Visual Ingredient Analysis', send_to_line: 'Sync Report to LINE', mic_lang_label: 'Voice Language:', mic_lang_default: '(Follow UI)', chat_placeholder: 'Ask your allergy question...', ai_detective_name: 'DermaCare AI Copilot', download_word: 'Export Report',
     warning_result: 'Alert! Potential Allergen Detected', safe_result: 'Cleared — No Matched Allergens',
     f4_history: 'Record History', f4_chart_title: 'Trigger Frequency Chart', f4_generate: 'Generate AI Report', f4_click_analyze: 'Tap above to generate your trend report', f4_analyzing: 'Analyzing...', f4_no_data: 'No records yet',
-    f5_calendar_title: 'Home Allergen Care', f5_days_left: '', f5_days: ' days remaining', f5_overdue: 'Overdue — Cleaning Recommended', f5_chart_title: 'Cleaning Cycle Trend (Target: ', f5_chart_title_end: ' days)', f5_target: 'Target Cycle', f5_need_more_data: 'Add more records to display trend', f5_no_clean_record: 'No care records yet', f5_no_record: 'No records yet',
-    f6_map_title: 'Environmental Risk Map', f6_click_locate: 'Locate & Assess', humid: 'Humidity', aqi: 'AQI',
+    f5_calendar_title: 'Dust Mite Cleaning Calendar', f5_days_left: '', f5_days: ' days remaining', f5_overdue: 'Overdue — Cleaning Recommended', f5_chart_title: 'Cleaning Cycle Trend (Target: ', f5_chart_title_end: ' days)', f5_target: 'Target Cycle', f5_need_more_data: 'Add more records to display trend', f5_no_clean_record: 'No care records yet', f5_no_record: 'No records yet',
+    f6_map_title: 'GPS Location & Risk Map', f6_click_locate: 'Locate & Assess', humid: 'Humidity', aqi: 'AQI',
     f7_assessment: 'Emergency Triage & Guidance', f7_input_hint: 'Enter exposure and symptoms above for immediate guidance', f7_locate_hospitals: 'Find Nearby Clinics', f7_searching: 'Searching...', f7_click_locate_hospitals: 'Tap above to locate nearby hospitals', f7_map_hint: 'For reference only. In life-threatening emergencies, call local emergency services immediately.',
-    ai_passport: 'AI Ingredient Scan', take_photo: 'Camera Scan', upload_photo: 'Upload Image', barcode_input_placeholder: 'Enter barcode or product name', barcode_search: 'Search', barcode_query: 'Global Product & Barcode Lookup',
+    ai_passport: 'AI Allergy Passport', take_photo: 'Camera Scan', upload_photo: 'Upload Image', barcode_input_placeholder: 'Enter barcode or product name', barcode_search: 'Search', barcode_query: 'Global Product & Barcode Lookup',
     take_barcode_photo: 'Scan Product Barcode', scanning_barcode: 'Reading barcode & querying global DB...', or_manual_input: 'Or search manually by product name', fallback_radar_title: 'AI Risk Analysis Radar',
     unknown_allergen: 'Unidentified', perfect_clear: '🎉 100% Accuracy Achieved!', btn_send: 'Send', translating_gps: 'Locating & translating medical card...', drawing_image: 'Generating ingredient layout...', send_line: 'Sync Report to LINE'
   },
@@ -212,27 +212,27 @@ const i18n = {
     dashboardSubtitle: '個人過敏防護監測中', themeSelect: '應用程式主題色', theme_teal: '青檸綠', theme_blue: '海洋藍', theme_rose: '玫瑰粉', theme_purple: '薰衣草紫', theme_amber: '日落橘',
     regTitle: '建立個人過敏健康檔案', allergies: '已知過敏原', airAllergy: '空氣過敏原', foodAllergy: '食物過敏原', cosmeticAllergy: '化妝品過敏原', none: '無', custom: '自行輸入', dob: '出生年月日', location: '居住地區與生活環境', race: '族群 / 地區', chronic: '慢性病史', atopicDermatitis: '異位性皮膚炎病史', avatarHint: '點擊相機圖示更換大頭貼',
     dust: '塵蟎', pollen: '花粉', mold: '黴菌', pet: '寵物皮屑', peanut: '花生', milk: '牛奶', egg: '雞蛋', seafood: '海鮮', fragrance: '香料', preservative: '防腐劑', alcohol: '酒精',
-    menu_f2: 'AI 成分快篩', menu_f3: 'AI 顧問與衛教', menu_f4: '症狀追蹤與報告', menu_f5: '居家防蟎管理', menu_f6: '在地環境預警', menu_f7: '緊急醫療支援', menu_profile: '個人檔案與設定', menu_f8: 'AI 專屬防敏顧問',
-    f2_title: 'AI 跨國成分快篩', f2_desc: '拍攝各國餐廳菜單、食品成分表或化妝品標示，AI 自動辨識語言並進行過敏原風險快篩。', takePhoto: '拍照快篩', uploadPhoto: '上傳照片', openCamera: '開啟相機', captureBtn: '拍攝', reselectBtn: '重選 / 重拍', analyzing: 'AI 正在分析成分...',
-    f3_title: '情境風險演練', f3_desc: '透過日常飲食、美妝與環境情境演練，訓練快速辨識潛在過敏原的即時防護直覺。', startQuiz: '開始風險演練', startQuizQA: '開始認知評量', generatingQuiz: 'AI 正在依您的健康檔案建置演練情境...', quizScore: '本次評量分數', btn_safe: '⭕ 安全', btn_danger: '🚨 風險', game_over: '演練完成', combo: '連續正確', score: '分數', play_again: '重新演練', review_mistakes: '風險項目回顧', timeout: '逾時未答',
-    f4_title: '症狀追蹤與報告', addLog: '新增追蹤紀錄', logItem: '接觸項目 (飲食 / 美妝 / 環境)', logSymptoms: '症狀描述', analyzeLog: 'AI 趨勢分析報告',
-    f5_title: '居家防蟎管理', f5_envTitle: '室內微氣候監測', temp: '溫度', humidity: '濕度', warningMite: '⚠️ 提醒：目前溫濕度有利於塵蟎繁殖，建議開啟除濕設備。', warningDry: '⚠️ 提醒：環境濕度偏低，可能誘發皮膚乾癢或異位性皮膚炎不適。', warningMold: '⚠️ 提醒：環境濕度過高，黴菌與塵蟎滋生風險顯著上升。', envSafe: '✅ 目前室內溫濕度處於理想防敏區間。', f5_cleanTitle: '防蟎清潔排程', pillow: '枕套 / 床包', duvet: '被套', pad: '保潔墊', cleanedToday: '記錄今日已清潔',
-    f6_title: '在地環境預警', getLocation: '定位分析', f6_desc: '即時結合所在地的氣象與空氣品質指標，評估個人化過敏風險。',
-    f7_title: '緊急醫療支援', f7_desc: '輸入接觸物品與當下症狀，即時取得初步處置建議、多語就醫卡與附近醫療院所導航。', f7_item_label: '疑似接觸或食用項目', f7_symptoms_label: '目前身體症狀', f7_get_advice: '取得緊急處置建議', f7_map_title: '附近醫院與診所',
+    menu_f2: 'AI 影像辨識', menu_f3: '遊戲中心', menu_f4: '過敏日誌', menu_f5: '居家防蟎', menu_f6: 'GPS 預警', menu_f7: '緊急處置', menu_profile: '個人檔案與設定', menu_f8: '異起舒膚 AI 顧問',
+    f2_title: 'AI 影像過敏原辨識', f2_desc: '拍攝各國餐廳菜單、食品成分表或化妝品標示，AI 自動辨識語言並進行過敏原風險快篩。', takePhoto: '拍照快篩', uploadPhoto: '上傳照片', openCamera: '開啟相機', captureBtn: '拍攝', reselectBtn: '重選 / 重拍', analyzing: 'AI 正在分析成分...',
+    f3_title: '過敏原生存戰', f3_desc: '透過日常飲食、美妝與環境限時挑戰，訓練快速辨識潛在過敏原的即時反應力！', startQuiz: '開始挑戰', startQuizQA: '開始問答', generatingQuiz: 'AI 正在依您的健康檔案生成專屬題目...', quizScore: '本次得分', btn_safe: '⭕ 安全', btn_danger: '🚨 危險', game_over: '遊戲結束', combo: '連擊', score: '分數', play_again: '再玩一次', review_mistakes: '錯題回顧', timeout: '逾時未答',
+    f4_title: '過敏日誌與趨勢分析', addLog: '新增追蹤紀錄', logItem: '接觸項目 (飲食 / 美妝 / 環境)', logSymptoms: '症狀描述', analyzeLog: 'AI 趨勢分析報告',
+    f5_title: '智慧環境與防蟎', f5_envTitle: '室內溫濕度環境監測', temp: '溫度', humidity: '濕度', warningMite: '⚠️ 提醒：目前溫濕度有利於塵蟎繁殖，建議開啟除濕設備。', warningDry: '⚠️ 提醒：環境濕度偏低，可能誘發皮膚乾癢或異位性皮膚炎不適。', warningMold: '⚠️ 提醒：環境濕度過高，黴菌與塵蟎滋生風險顯著上升。', envSafe: '✅ 目前室內溫濕度處於理想防敏區間。', f5_cleanTitle: '防蟎清潔排程', pillow: '枕套 / 床包', duvet: '被套', pad: '保潔墊', cleanedToday: '記錄今日已清潔',
+    f6_title: 'GPS 當地過敏預警', getLocation: '定位分析', f6_desc: '即時結合所在地的氣象與空氣品質指標，評估個人化過敏風險。',
+    f7_title: '緊急處置與就醫支援', f7_desc: '輸入接觸物品與當下症狀，即時取得初步處置建議、多語就醫卡與附近醫療院所導航。', f7_item_label: '疑似接觸或食用項目', f7_symptoms_label: '目前身體症狀', f7_get_advice: '取得緊急處置建議', f7_map_title: '附近醫院與診所',
     f7_gen_doc_msg: '生成多語就醫溝通卡 (自動定位翻譯)', f7_doc_card_title: '跨國就醫語音翻譯卡', f7_play_audio: '🔊 播放給醫師聽', f7_stop_audio: '⏹️ 停止播放',
     errRequired: '請填寫所有必填欄位', errLoginFailed: '帳號或密碼錯誤', saveSuccess: '已儲存變更！', sysConnecting: '系統連線中...', usernameTaken: '此帳號已被註冊', errRequiredField: '此為必填欄位', locPlaceholder: '例如：高雄、潮濕氣候區',
     lineApiBtn: '警報通知串接', lineModalTitle: '警報通知串接設定 (LINE)', lineApiUrlLabel: '通知 API 網址 (Webhook / GAS)', lineBotLinkLabel: 'LINE Bot / 家人群組邀請連結', saveClose: '儲存並關閉', close: '關閉',
-    game_hub_title: 'AI 顧問與衛教中心', game_survival_title: '情境風險演練', game_survival_desc: '模擬日常情境，強化過敏原即時辨識反應', game_quiz_title: '防敏認知評量', game_quiz_desc: '檢視個人化防敏知識與急救處置觀念', back_to_hub: '返回顧問與衛教中心', new_badge_msg: '達成新防護里程碑',
+    game_hub_title: '遊戲與挑戰中心', game_survival_title: '過敏原生存戰', game_survival_desc: '限時挑戰！快速分辨生活中的安全與危險物品', game_quiz_title: '防敏知識問答', game_quiz_desc: '測驗個人化防敏知識與急救處置觀念', back_to_hub: '返回遊戲中心', new_badge_msg: '達成新防護里程碑',
     ai_greeting: '您好！我是 異起舒膚｜DermaCare AI 專屬照護顧問，任何關於成分判讀、過敏原防護或異位性皮膚炎日常照護的問題，都可以隨時向我諮詢。', align_barcode: '請將條碼對準掃描框內', btn_query: '查詢', drawing: '正在生成視覺化成分圖...', badge_first_shield: '基礎防護啟用', badge_survivor: '風險演練認證', badge_ai_eye: '成分快篩專家', badge_log_master: '長期追蹤認證', btn_sos: 'SOS 緊急求救',
     toast_login_success: '登入成功！', toast_save_failed: '儲存失敗: ', toast_mic_unsupported: '此瀏覽器不支援語音輸入', toast_mic_error: '語音辨識發生錯誤', toast_sos_triggered: '已啟動緊急求救，正在播放語音廣播並傳送定位！', toast_game_gen_failed: '建置演練情境失敗，請重試', toast_camera_error: '相機存取失敗，請確認權限或改用上傳照片', toast_img_gen_failed: '視覺成分圖生成逾時，已切換至風險雷達圖。', toast_quiz_gen_failed: '建置評量失敗，請重試', toast_log_added: '已新增追蹤紀錄！', toast_clean_recorded: '已記錄本次防蟎清潔！', toast_doc_gen_failed: '無法生成就醫翻譯卡', toast_hosp_fallback: '網路受限，已切換至備援醫療院所清單', toast_line_sent: '報告已透過警報通知 API 傳送！',
     suspectedLabel: '疑似 / 待確認過敏原', suspectedPlaceholder: '例如：疑似對奇異果敏感', quiz_exp: '專業解析：', camera_aim: '請將鏡頭對準成分標示', camera_passport: '拍攝菜單 / 成分表', camera_barcode: '掃描條碼', btn_back_scan: '← 重新掃描',
     game_chat_desc: '24 小時個人化過敏防護諮詢', scan_barcode: '掃描條碼', start_analysis: '開始快篩', generate_breakdown: '生成視覺化成分分解圖', breakdown_title: '視覺化成分分析', send_to_line: '同步報告至 LINE', mic_lang_label: '語音輸入語系：', mic_lang_default: '(跟隨介面)', chat_placeholder: '輸入您想諮詢的過敏防護問題...', ai_detective_name: '異起舒膚｜DermaCare AI 照護顧問', download_word: '匯出報告',
     warning_result: '警示！檢出潛在風險成分', safe_result: '安全通過 — 未檢出您的過敏原',
     f4_history: '追蹤紀錄歷史', f4_chart_title: '觸發項目頻率統計', f4_generate: '產出 AI 分析報告', f4_click_analyze: '點擊上方按鈕產出個人趨勢報告', f4_analyzing: '分析中...', f4_no_data: '目前尚無追蹤資料',
-    f5_calendar_title: '居家防蟎管理', f5_days_left: '距離下次清潔尚餘 ', f5_days: ' 天', f5_overdue: '已逾建議週期，建議儘速清潔！', f5_chart_title: '清潔間隔趨勢 (建議週期：', f5_chart_title_end: ' 天)', f5_target: '建議週期', f5_need_more_data: '累積更多清潔紀錄即可顯示趨勢圖', f5_no_clean_record: '尚無清潔紀錄', f5_no_record: '尚無紀錄',
-    f6_map_title: '在地環境風險地圖', f6_click_locate: '定位並評估', humid: '濕度', aqi: '空氣品質',
+    f5_calendar_title: '居家防蟎日曆', f5_days_left: '距離下次清潔尚餘 ', f5_days: ' 天', f5_overdue: '已逾建議週期，建議儘速清潔！', f5_chart_title: '清潔間隔趨勢 (建議週期：', f5_chart_title_end: ' 天)', f5_target: '建議週期', f5_need_more_data: '累積更多清潔紀錄即可顯示趨勢圖', f5_no_clean_record: '尚無清潔紀錄', f5_no_record: '尚無紀錄',
+    f6_map_title: 'GPS 定位與環境地圖', f6_click_locate: '定位並評估', humid: '濕度', aqi: '空氣品質',
     f7_assessment: '緊急評估與處置建議', f7_input_hint: '請輸入上方資訊以即時取得緊急處置建議', f7_locate_hospitals: '搜尋鄰近院所', f7_searching: '搜尋中...', f7_click_locate_hospitals: '點擊上方按鈕定位鄰近醫院與診所', f7_map_hint: '地圖與建議僅供緊急參考，若出現呼吸困難等嚴重症狀請立即撥打當地緊急救護電話。',
-    ai_passport: 'AI 成分快篩', take_photo: '拍照快篩', upload_photo: '上傳照片', barcode_input_placeholder: '輸入國際條碼或產品名稱', barcode_search: '查詢', barcode_query: '全球產品庫與條碼查詢',
+    ai_passport: 'AI 跨國過敏護照', take_photo: '拍照快篩', upload_photo: '上傳照片', barcode_input_placeholder: '輸入國際條碼或產品名稱', barcode_search: '查詢', barcode_query: '全球產品庫與條碼查詢',
     take_barcode_photo: '開啟相機掃描條碼', scanning_barcode: '正在解析條碼並連線全球資料庫...', or_manual_input: '或手動輸入產品名稱快篩', fallback_radar_title: 'AI 成分風險雷達圖',
     unknown_allergen: '未識別項目', perfect_clear: '🎉 正確率 100%！防護判斷非常精準！', btn_send: '傳送', translating_gps: 'AI 正在定位並翻譯就醫溝通卡...', drawing_image: '正在繪製成分視覺圖...', send_line: '同步報告至 LINE'
   },
@@ -243,27 +243,27 @@ const i18n = {
     dashboardSubtitle: '个人过敏防护监测中', themeSelect: '应用程序主题色', theme_teal: '青柠绿', theme_blue: '海洋蓝', theme_rose: '玫瑰粉', theme_purple: '薰衣草紫', theme_amber: '日落橘',
     regTitle: '建立个人过敏健康档案', allergies: '已知过敏原', airAllergy: '空气过敏原', foodAllergy: '食物过敏原', cosmeticAllergy: '化妆品过敏原', none: '无', custom: '自行输入', dob: '出生年月日', location: '居住地区与生活环境', race: '族群 / 地区', chronic: '慢性病史', atopicDermatitis: '特应性皮炎病史', avatarHint: '点击相机图标更换头像',
     dust: '尘螨', pollen: '花粉', mold: '霉菌', pet: '宠物皮屑', peanut: '花生', milk: '牛奶', egg: '鸡蛋', seafood: '海鲜', fragrance: '香料', preservative: '防腐剂', alcohol: '酒精',
-    menu_f2: 'AI 成分快筛', menu_f3: 'AI 顾问与卫教', menu_f4: '症状追踪与报告', menu_f5: '居家防螨管理', menu_f6: '在地环境预警', menu_f7: '紧急医疗支援', menu_profile: '个人档案与设定', menu_f8: 'AI 专属防敏顾问',
-    f2_title: 'AI 跨国成分快筛', f2_desc: '拍摄各国菜单、食品成分表或化妆品标示，AI 自动识别语言并进行过敏原风险快筛。', takePhoto: '拍照快筛', uploadPhoto: '上传照片', openCamera: '开启相机', captureBtn: '拍摄', reselectBtn: '重选 / 重拍', analyzing: 'AI 正在分析成分...',
-    f3_title: '情境风险演练', f3_desc: '通过日常饮食、美妆与环境情境演练，强化快速识别潜在过敏原的即时防护直觉。', startQuiz: '开始风险演练', startQuizQA: '开始认知评量', generatingQuiz: 'AI 正在依您的健康档案建置演练情境...', quizScore: '本次评量分数', btn_safe: '⭕ 安全', btn_danger: '🚨 风险', game_over: '演练完成', combo: '连续正确', score: '分数', play_again: '重新演练', review_mistakes: '风险项目回顾', timeout: '超时未答',
-    f4_title: '症状追踪与报告', addLog: '新增追踪纪录', logItem: '接触项目 (饮食 / 美妆 / 环境)', logSymptoms: '症状描述', analyzeLog: 'AI 趋势分析报告',
-    f5_title: '居家防螨管理', f5_envTitle: '室内微气候监测', temp: '温度', humidity: '湿度', warningMite: '⚠️ 提醒：目前温湿度有利于尘螨繁殖，建议开启除湿设备。', warningDry: '⚠️ 提醒：环境湿度偏低，可能诱发皮肤干痒或特应性皮炎不适。', warningMold: '⚠️ 提醒：环境湿度过高，霉菌与尘螨滋生风险显著上升。', envSafe: '✅ 目前室内温湿度处于理想防敏区间。', f5_cleanTitle: '防螨清洁排程', pillow: '枕套 / 床包', duvet: '被套', pad: '保洁垫', cleanedToday: '记录今日已清洁',
-    f6_title: '在地环境预警', getLocation: '定位分析', f6_desc: '即时结合所在地的气象与空气质量指标，评估个人化过敏风险。',
-    f7_title: '紧急医疗支援', f7_desc: '输入接触物品与当下症状，即时取得初步处置建议、多语就医卡与附近医疗院所导航。', f7_item_label: '疑似接触或食用项目', f7_symptoms_label: '目前身体症状', f7_get_advice: '取得紧急处置建议', f7_map_title: '附近医院与诊所',
+    menu_f2: 'AI 影像识别', menu_f3: '游戏中心', menu_f4: '过敏日志', menu_f5: '居家防螨', menu_f6: 'GPS 预警', menu_f7: '紧急处置', menu_profile: '个人档案与设定', menu_f8: '异起舒肤 AI 顾问',
+    f2_title: 'AI 影像过敏原识别', f2_desc: '拍摄各国菜单、食品成分表或化妆品标示，AI 自动识别语言并进行过敏原风险快筛。', takePhoto: '拍照快筛', uploadPhoto: '上传照片', openCamera: '开启相机', captureBtn: '拍摄', reselectBtn: '重选 / 重拍', analyzing: 'AI 正在分析成分...',
+    f3_title: '过敏原生存战', f3_desc: '通过日常饮食、美妆与环境限时挑战，训练快速识别潜在过敏原的即时反应力！', startQuiz: '开始挑战', startQuizQA: '开始问答', generatingQuiz: 'AI 正在依您的健康档案生成专属题目...', quizScore: '本次得分', btn_safe: '⭕ 安全', btn_danger: '🚨 危险', game_over: '游戏结束', combo: '连击', score: '分数', play_again: '再玩一次', review_mistakes: '错题回顾', timeout: '超时未答',
+    f4_title: '过敏日志与趋势分析', addLog: '新增追踪纪录', logItem: '接触项目 (饮食 / 美妆 / 环境)', logSymptoms: '症状描述', analyzeLog: 'AI 趋势分析报告',
+    f5_title: '智慧环境与防螨', f5_envTitle: '室内温湿度环境监测', temp: '温度', humidity: '湿度', warningMite: '⚠️ 提醒：目前温湿度有利于尘螨繁殖，建议开启除湿设备。', warningDry: '⚠️ 提醒：环境湿度偏低，可能诱发皮肤干痒或特应性皮炎不适。', warningMold: '⚠️ 提醒：环境湿度过高，霉菌与尘螨滋生风险显著上升。', envSafe: '✅ 目前室内温湿度处于理想防敏区间。', f5_cleanTitle: '防螨清洁排程', pillow: '枕套 / 床包', duvet: '被套', pad: '保洁垫', cleanedToday: '记录今日已清洁',
+    f6_title: 'GPS 当地过敏预警', getLocation: '定位分析', f6_desc: '即时结合所在地的气象与空气质量指标，评估个人化过敏风险。',
+    f7_title: '紧急处置与就医支援', f7_desc: '输入接触物品与当下症状，即时取得初步处置建议、多语就医卡与附近医疗院所导航。', f7_item_label: '疑似接触或食用项目', f7_symptoms_label: '目前身体症状', f7_get_advice: '取得紧急处置建议', f7_map_title: '附近医院与诊所',
     f7_gen_doc_msg: '生成多语就医沟通卡 (自动定位翻译)', f7_doc_card_title: '跨国就医语音翻译卡', f7_play_audio: '🔊 播放给医生听', f7_stop_audio: '⏹️ 停止播放',
     errRequired: '请填写所有必填字段', errLoginFailed: '账号或密码错误', saveSuccess: '已保存变更！', sysConnecting: '系统连线中...', usernameTaken: '此账号已被注册', errRequiredField: '此为必填字段', locPlaceholder: '例如：北京、干燥气候区',
     lineApiBtn: '警报通知串接', lineModalTitle: '警报通知串接设定 (LINE)', lineApiUrlLabel: '通知 API 网址 (Webhook / GAS)', lineBotLinkLabel: 'LINE Bot / 家人群组邀请链接', saveClose: '保存并关闭', close: '关闭',
-    game_hub_title: 'AI 顾问与卫教中心', game_survival_title: '情境风险演练', game_survival_desc: '模拟日常情境，强化过敏原即时识别反应', game_quiz_title: '防敏认知评量', game_quiz_desc: '检视个人化防敏知识与急救处置观念', back_to_hub: '返回顾问与卫教中心', new_badge_msg: '达成新防护里程碑',
+    game_hub_title: '游戏与挑战中心', game_survival_title: '过敏原生存战', game_survival_desc: '限时挑战！快速分辨生活中的安全与危险物品', game_quiz_title: '防敏知识问答', game_quiz_desc: '测验个人化防敏知识与急救处置观念', back_to_hub: '返回游戏中心', new_badge_msg: '达成新防护里程碑',
     ai_greeting: '您好！我是 异起舒肤｜DermaCare AI 专属照护顾问，任何关于成分判读、过敏原防护或特应性皮炎日常照护的问题，都可以随时向我咨询。', align_barcode: '请将条码对准扫描框内', btn_query: '查询', drawing: '正在生成视觉化成分图...', badge_first_shield: '基础防护启用', badge_survivor: '风险演练认证', badge_ai_eye: '成分快筛专家', badge_log_master: '长期追踪认证', btn_sos: 'SOS 紧急求救',
     toast_login_success: '登录成功！', toast_save_failed: '保存失败: ', toast_mic_unsupported: '此浏览器不支持语音输入', toast_mic_error: '语音识别发生错误', toast_sos_triggered: '已启动紧急求救，正在播放语音广播并传送定位！', toast_game_gen_failed: '建置演练情境失败，请重试', toast_camera_error: '相机访问失败，请确认权限或改用上传照片', toast_img_gen_failed: '视觉成分图生成超时，已切换至风险雷达图。', toast_quiz_gen_failed: '建置评量失败，请重试', toast_log_added: '已新增追踪纪录！', toast_clean_recorded: '已记录本次防螨清洁！', toast_doc_gen_failed: '无法生成就医翻译卡', toast_hosp_fallback: '网络受限，已切换至备援医疗院所清单', toast_line_sent: '报告已透过警报通知 API 传送！',
     suspectedLabel: '疑似 / 待确认过敏原', suspectedPlaceholder: '例如：疑似对猕猴桃敏感', quiz_exp: '专业解析：', camera_aim: '请将镜头对准成分标示', camera_passport: '拍摄菜单 / 成分表', camera_barcode: '扫描条码', btn_back_scan: '← 重新扫描',
     game_chat_desc: '24 小时个人化过敏防护咨询', scan_barcode: '扫描条码', start_analysis: '开始快筛', generate_breakdown: '生成视觉化成分分解图', breakdown_title: '视觉化成分分析', send_to_line: '同步报告至 LINE', mic_lang_label: '语音输入语系：', mic_lang_default: '(跟随介面)', chat_placeholder: '输入您想咨询的过敏防护问题...', ai_detective_name: '异起舒肤｜DermaCare AI 照护顾问', download_word: '导出报告',
     warning_result: '警示！检出潜在风险成分', safe_result: '安全通过 — 未检出您的过敏原',
     f4_history: '追踪纪录历史', f4_chart_title: '触发项目频率统计', f4_generate: '产出 AI 分析报告', f4_click_analyze: '点击上方按钮产出个人趋势报告', f4_analyzing: '分析中...', f4_no_data: '目前尚无追踪资料',
-    f5_calendar_title: '居家防螨管理', f5_days_left: '距离下次清洁尚余 ', f5_days: ' 天', f5_overdue: '已逾建议周期，建议尽速清洁！', f5_chart_title: '清洁间隔趋势 (建议周期：', f5_chart_title_end: ' 天)', f5_target: '建议周期', f5_need_more_data: '累积更多清洁纪录即可显示趋势图', f5_no_clean_record: '尚无清洁纪录', f5_no_record: '尚无纪录',
-    f6_map_title: '在地环境风险地图', f6_click_locate: '定位并评估', humid: '湿度', aqi: '空气质量',
+    f5_calendar_title: '居家防螨日历', f5_days_left: '距离下次清洁尚余 ', f5_days: ' 天', f5_overdue: '已逾建议周期，建议尽速清洁！', f5_chart_title: '清洁间隔趋势 (建议周期：', f5_chart_title_end: ' 天)', f5_target: '建议周期', f5_need_more_data: '累积更多清洁纪录即可显示趋势图', f5_no_clean_record: '尚无清洁纪录', f5_no_record: '尚无纪录',
+    f6_map_title: 'GPS 定位与环境地图', f6_click_locate: '定位并评估', humid: '湿度', aqi: '空气质量',
     f7_assessment: '紧急评估与处置建议', f7_input_hint: '请输入上方资讯以即时取得紧急处置建议', f7_locate_hospitals: '搜索邻近院所', f7_searching: '搜索中...', f7_click_locate_hospitals: '点击上方按钮定位邻近医院与诊所', f7_map_hint: '地图与建议仅供紧急参考，若出现呼吸困难等严重症状请立即拨打当地紧急救护电话。',
-    ai_passport: 'AI 成分快筛', take_photo: '拍照快筛', upload_photo: '上传照片', barcode_input_placeholder: '输入国际条码或产品名称', barcode_search: '查询', barcode_query: '全球产品库与条码查询',
+    ai_passport: 'AI 跨国过敏护照', take_photo: '拍照快筛', upload_photo: '上传照片', barcode_input_placeholder: '输入国际条码或产品名称', barcode_search: '查询', barcode_query: '全球产品库与条码查询',
     take_barcode_photo: '开启相机扫描条码', scanning_barcode: '正在解析条码并连线全球数据库...', or_manual_input: '或手动输入产品名称快筛', fallback_radar_title: 'AI 成分风险雷达图',
     unknown_allergen: '未识别项目', perfect_clear: '🎉 正确率 100%！防护判断非常精准！', btn_send: '发送', translating_gps: 'AI 正在定位并翻译就医沟通卡...', drawing_image: '正在绘制成分视觉图...', send_line: '同步报告至 LINE'
   },
@@ -273,9 +273,9 @@ const i18n = {
     sos_confirm_title: '緊急SOSを発信しますか？', sos_confirm_desc: '音声アラートを再生し、現在地とアレルゲン情報をLINEに送信します。', sos_confirm_btn: 'SOSを発信する',
     dashboardSubtitle: 'パーソナル・アレルゲン防護モニタリング中',
     regTitle: 'アレルギー健康プロファイル作成', allergies: '既知のアレルゲン', none: 'なし', custom: 'カスタム', dob: '生年月日', location: '居住地域', race: '地域 / 属性', chronic: '慢性疾患', atopicDermatitis: 'アトピー性皮膚炎',
-    menu_f2: 'AI 成分クイックスキャン', menu_f3: 'AI 相談＆トレーニング', menu_f4: '症状追跡＆レポート', menu_f5: '住環境ダニ対策管理', menu_f6: '地域環境リスク予報', menu_f7: '緊急医療サポート', menu_profile: '健康プロファイル設定', menu_f8: 'AI 防敏アドバイザー',
-    f2_title: 'AI グローバル成分スキャン', takePhoto: '撮影して解析', uploadPhoto: '画像をアップロード', analyzing: 'AIが解析中...',
-    f3_title: 'リスク認識トレーニング', btn_safe: '⭕ 安全', btn_danger: '🚨 リスク',
+    menu_f2: 'AI 画像認識', menu_f3: 'ゲームセンター', menu_f4: 'アレルギー日誌', menu_f5: 'ダニ対策', menu_f6: 'GPS 警報', menu_f7: '緊急処置', menu_profile: 'プロフィール設定', menu_f8: 'DermaCare AI 顧問',
+    f2_title: 'AI 画像アレルゲン認識', takePhoto: '撮影して解析', uploadPhoto: '画像をアップロード', analyzing: 'AIが解析中...',
+    f3_title: 'アレルゲンサバイバル', btn_safe: '⭕ 安全', btn_danger: '🚨 危険',
     btn_sos: 'SOS 緊急', warning_result: '警告！リスク成分を検出', safe_result: '安全確認済み', unknown_allergen: '不明', btn_send: '送信'
   },
   'ko-KR': {
@@ -284,9 +284,9 @@ const i18n = {
     sos_confirm_title: '긴급 SOS를 발신하시겠습니까?', sos_confirm_desc: '음성 경보를 재생하고 현재 위치와 알레르기 정보를 LINE으로 전송합니다.', sos_confirm_btn: 'SOS 발신 확인',
     dashboardSubtitle: '맞춤형 알레르기 보호 모니터링 활성',
     regTitle: '알레르기 건강 프로필 생성', allergies: '알려진 알레르겐', none: '없음', custom: '사용자 정의', dob: '생년월일', location: '거주 지역', race: '지역 / 인종', chronic: '만성 질환', atopicDermatitis: '아토피 피부염',
-    menu_f2: 'AI 성분 빠른 스캔', menu_f3: 'AI 상담 및 교육', menu_f4: '증상 추적 및 리포트', menu_f5: '실내 진드기 케어', menu_f6: '지역 환경 위험 예보', menu_f7: '응급 의료 지원', menu_profile: '건강 프로필 및 설정', menu_f8: 'AI 알레르기 어드바이저',
-    f2_title: 'AI 글로벌 성분 스캔', takePhoto: '촬영 스캔', uploadPhoto: '사진 업로드', analyzing: 'AI 분석 중...',
-    f3_title: '위험 인지 훈련', btn_safe: '⭕ 안전', btn_danger: '🚨 위험',
+    menu_f2: 'AI 이미지 인식', menu_f3: '게임 센터', menu_f4: '알레르기 일지', menu_f5: '진드기 관리', menu_f6: 'GPS 경보', menu_f7: '응급 처치', menu_profile: '프로필 및 설정', menu_f8: 'DermaCare AI 어드바이저',
+    f2_title: 'AI 이미지 알레르겐 인식', takePhoto: '촬영 스캔', uploadPhoto: '사진 업로드', analyzing: 'AI 분석 중...',
+    f3_title: '알레르겐 서바이벌', btn_safe: '⭕ 안전', btn_danger: '🚨 위험',
     btn_sos: 'SOS 긴급', warning_result: '경고! 위험 성분 감지', safe_result: '안전 확인됨', unknown_allergen: '알 수 없음', btn_send: '전송'
   },
   'es-ES': {
@@ -295,9 +295,9 @@ const i18n = {
     sos_confirm_title: '¿Confirmar SOS de emergencia?', sos_confirm_desc: 'Se emitirá una alerta de voz y se enviará su ubicación GPS y perfil de alergias a LINE.', sos_confirm_btn: 'Sí, activar SOS',
     dashboardSubtitle: 'Protección personal contra alérgenos activa',
     regTitle: 'Crear Perfil de Salud y Alergias', allergies: 'Alergias Conocidas', none: 'Ninguno', custom: 'Personalizado', dob: 'Fecha de Nacimiento', location: 'Área de Vivienda', race: 'Región / Etnia', chronic: 'Condiciones Crónicas', atopicDermatitis: 'Dermatitis Atópica',
-    menu_f2: 'Escaneo AI de Ingredientes', menu_f3: 'Asesoría y Formación AI', menu_f4: 'Registro de Síntomas', menu_f5: 'Control de Alérgenos en Casa', menu_f6: 'Pronóstico Ambiental Local', menu_f7: 'Atención de Emergencia', menu_profile: 'Perfil de Salud y Ajustes', menu_f8: 'Copiloto AI de Alergias',
-    f2_title: 'Escaneo Global AI', takePhoto: 'Escanear Foto', uploadPhoto: 'Subir Foto', analyzing: 'Analizando con IA...',
-    f3_title: 'Práctica de Detección de Riesgos', btn_safe: '⭕ Seguro', btn_danger: '🚨 Riesgo',
+    menu_f2: 'Escaneo AI', menu_f3: 'Centro de Juegos', menu_f4: 'Diario de Alergias', menu_f5: 'Control de Ácaros', menu_f6: 'Alerta GPS', menu_f7: 'Ayuda de Emergencia', menu_profile: 'Perfil y Ajustes', menu_f8: 'Asesor IA DermaCare',
+    f2_title: 'Reconocimiento de Alérgenos IA', takePhoto: 'Escanear Foto', uploadPhoto: 'Subir Foto', analyzing: 'Analizando con IA...',
+    f3_title: 'Supervivencia de Alergias', btn_safe: '⭕ Seguro', btn_danger: '🚨 Peligro',
     btn_sos: 'SOS Emergencia', warning_result: '¡Alerta! Alérgeno detectado', safe_result: 'Seguro — Sin alérgenos detectados', unknown_allergen: 'Desconocido', btn_send: 'Enviar'
   }
 };
@@ -416,6 +416,78 @@ const extraI18n = {
 };
 Object.keys(extraI18n).forEach((k) => {
   if (i18n[k]) Object.assign(i18n[k], extraI18n[k]);
+});
+
+const tabI18n = {
+  'zh-TW': {
+    tab_home: '首頁',
+    tab_allergy: '一般過敏功能',
+    tab_emergency: '緊急情況功能',
+    tab_atopic: '異位性皮膚炎功能',
+    edit_account_info: '修改帳號資訊',
+    line_settings_btn: '設定 LINE',
+    sos_hero_hint: '點擊後將播放語音求救廣播並發送定位至 LINE',
+    atopic_placeholder_title: '異位性皮膚炎功能區',
+    atopic_placeholder_desc: '此區目前預留中，後續新增的異位性皮膚炎專屬功能將統一放在這裡。'
+  },
+  'en-US': {
+    tab_home: 'Home',
+    tab_allergy: 'Allergy Care',
+    tab_emergency: 'Emergency',
+    tab_atopic: 'Atopic Care',
+    edit_account_info: 'Edit Account Info',
+    line_settings_btn: 'LINE Settings',
+    sos_hero_hint: 'Tap to play voice alert and share GPS location to LINE',
+    atopic_placeholder_title: 'Atopic Dermatitis Care Zone',
+    atopic_placeholder_desc: 'Reserved space — upcoming atopic dermatitis features will be added here.'
+  },
+  'zh-CN': {
+    tab_home: '首页',
+    tab_allergy: '一般过敏功能',
+    tab_emergency: '紧急情况功能',
+    tab_atopic: '特应性皮炎功能',
+    edit_account_info: '修改账号信息',
+    line_settings_btn: '设定 LINE',
+    sos_hero_hint: '点击后将播放语音求救广播并发送定位至 LINE',
+    atopic_placeholder_title: '特应性皮炎功能区',
+    atopic_placeholder_desc: '此区目前预留中，后续新增的特应性皮炎专属功能将统一放在这里。'
+  },
+  'ja-JP': {
+    tab_home: 'ホーム',
+    tab_allergy: '一般アレルギー',
+    tab_emergency: '緊急サポート',
+    tab_atopic: 'アトピーケア',
+    edit_account_info: 'アカウント編集',
+    line_settings_btn: 'LINE 設定',
+    sos_hero_hint: 'タップして音声警告と現在地をLINE送信',
+    atopic_placeholder_title: 'アトピー性皮膚炎ケア',
+    atopic_placeholder_desc: '準備中 — 今後のアトピー専用機能がここに追加されます。'
+  },
+  'ko-KR': {
+    tab_home: '홈',
+    tab_allergy: '일반 알레르기',
+    tab_emergency: '응급 기능',
+    tab_atopic: '아토피 케어',
+    edit_account_info: '계정 정보 수정',
+    line_settings_btn: 'LINE 설정',
+    sos_hero_hint: '탭하여 음성 경보 재생 및 LINE으로 위치 전송',
+    atopic_placeholder_title: '아토피 피부염 전용 공간',
+    atopic_placeholder_desc: '준비 중 — 향후 아토피 피부염 전용 기능이 여기에 추가됩니다.'
+  },
+  'es-ES': {
+    tab_home: 'Inicio',
+    tab_allergy: 'Alergias',
+    tab_emergency: 'Emergencia',
+    tab_atopic: 'Dermatitis',
+    edit_account_info: 'Editar Cuenta',
+    line_settings_btn: 'Configurar LINE',
+    sos_hero_hint: 'Toca para alerta de voz y enviar ubicación GPS a LINE',
+    atopic_placeholder_title: 'Zona de Dermatitis Atópica',
+    atopic_placeholder_desc: 'Espacio reservado — aquí se añadirán las futuras funciones de dermatitis atópica.'
+  }
+};
+Object.keys(tabI18n).forEach((k) => {
+  if (i18n[k]) Object.assign(i18n[k], tabI18n[k]);
 });
 
 const AppContext = createContext();
@@ -1552,55 +1624,78 @@ const InboxModal = () => {
   );
 };
 
-/* 🏥 固定於頁面最下方的三段式長方形導覽列（加大觸控按鈕版） */
+/* 🗂️ 固定於頁面最下方的四格圓角頁籤選單（凸起頁籤造型） */
 const BottomBar = () => {
-  const { appUser, view, setView, setShowSosConfirm, lang, t, tColor } = useAppContext();
+  const { appUser, view, setView, activeTab, setActiveTab, inboxMessages, t } = useAppContext();
   if (!appUser) return null;
 
-  const isHome = view === 'dashboard';
-  const isProfile = view === 'profile';
+  const unreadCount = inboxMessages.filter(m => !m.read).length;
+
+  // 依據目前所在子頁面同步對應亮起的底部頁籤
+  const currentTab =
+    view === 'dashboard'
+      ? activeTab
+      : view === 'profile'
+      ? 'home'
+      : ['f2', 'f3', 'f4', 'f5', 'f6'].includes(view)
+      ? 'allergy'
+      : view === 'f7'
+      ? 'emergency'
+      : activeTab;
+
+  const tabs = [
+    { id: 'home', label: t('tab_home'), icon: Home, badge: unreadCount, accent: 'default' },
+    { id: 'allergy', label: t('tab_allergy'), icon: ShieldCheck, badge: 0, accent: 'default' },
+    { id: 'emergency', label: t('tab_emergency'), icon: AlertTriangle, badge: 0, accent: 'rose' },
+    { id: 'atopic', label: t('tab_atopic'), icon: HeartPulse, badge: 0, accent: 'violet' }
+  ];
+
+  const handleSelectTab = (tabId) => {
+    setActiveTab(tabId);
+    setView('dashboard');
+  };
 
   return (
-    <footer className="fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200/90 shadow-[0_-4px_20px_rgba(15,23,42,0.06)]">
-      <div className="max-w-6xl mx-auto flex items-center justify-between px-4 sm:px-6 py-3.5 gap-3">
-        {/* 左側：加大主頁按鈕 */}
-        <button
-          onClick={() => setView('dashboard')}
-          className={`flex items-center gap-2.5 px-5 py-3.5 rounded-2xl font-bold text-base sm:text-lg transition shrink-0 ${
-            isHome
-              ? `${tColor.lightBg} ${tColor.text} border ${tColor.borderSoft}`
-              : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
-          }`}
-        >
-          <Home size={24} />
-          <span>{t('nav_home')}</span>
-        </button>
+    <footer className="folder-tab-bar fixed bottom-0 left-0 right-0 z-40 pointer-events-none">
+      <div className="max-w-4xl mx-auto px-2 sm:px-4 pt-2 flex items-end justify-center">
+        {tabs.map((tab, idx) => {
+          const isActive = currentTab === tab.id;
+          const IconComp = tab.icon;
+          const accentClass = isActive
+            ? tab.accent === 'rose'
+              ? 'folder-tab-active-rose'
+              : tab.accent === 'violet'
+              ? 'folder-tab-active-violet'
+              : 'folder-tab-active-default'
+            : '';
 
-        {/* 中央：加大 SOS 緊急求救按鈕 */}
-        <button
-          onClick={() => setShowSosConfirm(true)}
-          title={t('btn_sos')}
-          className="bg-rose-600 hover:bg-rose-700 active:scale-95 text-white px-7 sm:px-10 py-3.5 rounded-2xl shadow-[0_6px_18px_rgba(225,29,72,0.3)] border border-rose-500/40 flex items-center justify-center gap-2.5 font-extrabold text-base sm:text-lg tracking-wide transition-all duration-200"
-        >
-          <AlertTriangle size={24} className="shrink-0" />
-          <div className="text-left leading-tight">
-            <span className="block">{t('btn_sos')}</span>
-          </div>
-        </button>
-
-        {/* 右側：加大正方形齒輪設定按鈕 */}
-        <button
-          onClick={() => setView('profile')}
-          title={t('menu_profile')}
-          aria-label={t('menu_profile')}
-          className={`w-14 h-14 rounded-2xl flex items-center justify-center shadow-md transition-all duration-200 hover:scale-105 active:scale-95 group shrink-0 ${
-            isProfile
-              ? `${tColor.bg} text-white ring-2 ring-offset-2 ${tColor.borderLight}`
-              : 'bg-slate-900 hover:bg-slate-800 text-white'
-          }`}
-        >
-          <Settings size={28} className="group-hover:rotate-45 transition-transform duration-300" />
-        </button>
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => handleSelectTab(tab.id)}
+              className={`pointer-events-auto relative flex-1 flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 px-1.5 sm:px-4 transition-all duration-200 select-none ${
+                idx > 0 ? '-ml-1 sm:-ml-1.5' : ''
+              } ${
+                isActive
+                  ? `folder-tab-active ${accentClass} h-[68px] sm:h-[62px] rounded-t-[20px] sm:rounded-t-[22px] z-20 font-extrabold pb-1.5`
+                  : 'folder-tab-inactive h-[54px] sm:h-[50px] rounded-t-[16px] sm:rounded-t-[18px] z-10 font-bold pb-1 hover:brightness-105'
+              }`}
+            >
+              <span className="relative flex items-center justify-center shrink-0">
+                <IconComp size={isActive ? 21 : 18} />
+                {tab.badge > 0 && (
+                  <span className="absolute -top-1.5 -right-2.5 min-w-[16px] h-4 px-1 rounded-full bg-rose-500 text-white text-[10px] font-extrabold flex items-center justify-center shadow-sm leading-none">
+                    {tab.badge}
+                  </span>
+                )}
+              </span>
+              <span className="text-[11px] sm:text-sm md:text-[15px] leading-tight text-center truncate max-w-full">
+                {tab.label}
+              </span>
+            </button>
+          );
+        })}
       </div>
     </footer>
   );
@@ -1639,7 +1734,7 @@ const HomeView = () => {
 };
 
 const LoginView = () => {
-  const { baseUser, setProfile, setAppUser, setView, setAppTheme, t, tColor, showToast } = useAppContext();
+  const { baseUser, setProfile, setAppUser, setView, setActiveTab, setAppTheme, t, tColor, showToast } = useAppContext();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -1660,6 +1755,7 @@ const LoginView = () => {
         setProfile(loadedProfile);
         if (loadedProfile.themeColor) setAppTheme(loadedProfile.themeColor);
         setAppUser(cleanUsername);
+        setActiveTab('home');
         setView('dashboard');
         showToast(t('toast_login_success'), "success");
       } else {
@@ -1703,7 +1799,7 @@ const LoginView = () => {
 };
 
 const ProfileFormView = ({ isEdit = false }) => {
-  const { baseUser, profile, setProfile, setAppUser, setView, appTheme, setAppTheme, t, tColor, showToast } = useAppContext();
+  const { baseUser, profile, setProfile, setAppUser, setView, setActiveTab, appTheme, setAppTheme, t, tColor, showToast } = useAppContext();
   const [formData, setFormData] = useState({
     username: '', password: '', airAllergy: [], foodAllergy: [], cosmeticAllergy: [],
     customAir: '', customFood: '', customCosmetic: '', dob: '', location: '', race: '', chronic: '',
@@ -1778,6 +1874,7 @@ const ProfileFormView = ({ isEdit = false }) => {
       setProfile(newProfile);
       setAppTheme(dataToSave.themeColor || 'teal');
       setAppUser(targetUsername);
+      setActiveTab('home');
       setView('dashboard');
     } catch (error) {
       setErr(error.message || t('errLoginFailed'));
@@ -1978,17 +2075,19 @@ const ProfileFormView = ({ isEdit = false }) => {
   );
 };
 
-/* 🏥 方案 2：極簡智慧醫療風主控台（個人卡片整合過敏原標籤、醫療識別卡與信箱） */
+/* 🏥 四大分頁式主控台（首頁／一般過敏功能／緊急情況功能／異位性皮膚炎功能） */
 const DashboardView = () => {
-  const { setView, profile, t, tColor, lang, inboxMessages, setShowInbox, setShowMedicalID } = useAppContext();
-  
-  const buttons = [
+  const {
+    setView, activeTab, profile, t, tColor,
+    inboxMessages, setShowInbox, setShowMedicalID, setShowLineSettings, setShowSosConfirm
+  } = useAppContext();
+
+  const allergyButtons = [
     { id: 'f2', key: 'menu_f2', icon: <ScanLine size={34} />, label: t('menu_f2'), badgeStyle: 'bg-blue-50 text-blue-600 ring-1 ring-blue-100' },
     { id: 'f3', key: 'menu_f3', icon: <Gamepad2 size={34} />, label: t('menu_f3'), badgeStyle: 'bg-emerald-50 text-emerald-600 ring-1 ring-emerald-100' },
     { id: 'f4', key: 'menu_f4', icon: <Activity size={34} />, label: t('menu_f4'), badgeStyle: 'bg-violet-50 text-violet-600 ring-1 ring-violet-100' },
     { id: 'f5', key: 'menu_f5', icon: <Calendar size={34} />, label: t('menu_f5'), badgeStyle: 'bg-amber-50 text-amber-600 ring-1 ring-amber-100' },
-    { id: 'f6', key: 'menu_f6', icon: <MapPin size={34} />, label: t('menu_f6'), badgeStyle: 'bg-sky-50 text-sky-600 ring-1 ring-sky-100' }, 
-    { id: 'f7', key: 'menu_f7', icon: <AlertTriangle size={34} />, label: t('menu_f7'), badgeStyle: 'bg-rose-50 text-rose-600 ring-1 ring-rose-100' }
+    { id: 'f6', key: 'menu_f6', icon: <MapPin size={34} />, label: t('menu_f6'), badgeStyle: 'bg-sky-50 text-sky-600 ring-1 ring-sky-100' }
   ];
 
   const userExp = profile?.exp || 0;
@@ -2006,109 +2105,226 @@ const DashboardView = () => {
   ]));
 
   return (
-    <div className="p-4 sm:p-6 max-w-4xl mx-auto flex flex-col items-center">
-      {/* 純白微陰影個人狀態卡片（整合過敏原標籤、醫療卡與信箱） */}
-      <div className="w-full bg-white p-5 rounded-3xl shadow-[0_4px_20px_rgba(15,23,42,0.04)] mb-6 border border-slate-100 relative">
-         <div className="flex items-start sm:items-center gap-4">
-           <img src={profile?.avatarBase64 || DEFAULT_AVATAR} alt="Avatar" className={`w-16 h-16 rounded-full object-cover border-2 ${tColor?.borderLight || 'border-slate-200'} shadow-sm shrink-0`} />
-           <div className="flex-1 min-w-0">
-             <div className="flex justify-between items-center gap-2">
-               <h2 className="text-xl font-extrabold text-slate-900 truncate">Hi, {profile?.username}</h2>
-               <span className={`text-xs font-bold ${tColor.lightBg} ${tColor.textDark} border ${tColor.borderSoft} px-3 py-1 rounded-full shrink-0`}>
-                 {t('care_score')}: {userExp}
-               </span>
-             </div>
-             <p className="text-sm text-slate-500 mt-0.5 mb-2">{t('dashboardSubtitle')}</p>
+    <div key={activeTab} className="p-4 sm:p-6 max-w-4xl mx-auto flex flex-col items-center animate-[fadeIn_0.25s_ease-out]">
+      {/* ================= 第一格：首頁 ================= */}
+      {activeTab === 'home' && (
+        <div className="w-full space-y-6">
+          {/* 原本寫 Hi, 帳號名稱 的長方形個人狀態卡片 */}
+          <div className="w-full bg-white p-5 rounded-3xl shadow-[0_4px_20px_rgba(15,23,42,0.04)] border border-slate-100 relative">
+            <div className="flex items-start sm:items-center gap-4">
+              <img src={profile?.avatarBase64 || DEFAULT_AVATAR} alt="Avatar" className={`w-16 h-16 rounded-full object-cover border-2 ${tColor?.borderLight || 'border-slate-200'} shadow-sm shrink-0`} />
+              <div className="flex-1 min-w-0">
+                <div className="flex justify-between items-center gap-2">
+                  <h2 className="text-xl font-extrabold text-slate-900 truncate">Hi, {profile?.username}</h2>
+                  <span className={`text-xs font-bold ${tColor.lightBg} ${tColor.textDark} border ${tColor.borderSoft} px-3 py-1 rounded-full shrink-0`}>
+                    {t('care_score')}: {userExp}
+                  </span>
+                </div>
+                <p className="text-sm text-slate-500 mt-0.5 mb-2">{t('dashboardSubtitle')}</p>
 
-             {/* 已知過敏原快覽標籤（點擊即可直接展開數位醫療識別卡） */}
-             {quickAllergens.length > 0 && (
-               <div
-                 onClick={() => setShowMedicalID(true)}
-                 title={t('open_med_id_tip')}
-                 className="flex flex-wrap items-center gap-1.5 mb-3 cursor-pointer group"
-               >
-                 <span className="text-[11px] font-bold text-slate-400 mr-0.5">
-                   {t('allergen_tags_label')}
-                 </span>
-                 {quickAllergens.slice(0, 5).map((tag, i) => (
-                   <span key={i} className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-600 border border-rose-200/80 group-hover:bg-rose-100 transition">
-                     {tag}
-                   </span>
-                 ))}
-                 {quickAllergens.length > 5 && (
-                   <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-500">
-                     +{quickAllergens.length - 5}
-                   </span>
-                 )}
-               </div>
-             )}
+                {/* 已知過敏原快覽標籤（點擊即可直接展開數位醫療識別卡） */}
+                {quickAllergens.length > 0 && (
+                  <div
+                    onClick={() => setShowMedicalID(true)}
+                    title={t('open_med_id_tip')}
+                    className="flex flex-wrap items-center gap-1.5 mb-3 cursor-pointer group"
+                  >
+                    <span className="text-[11px] font-bold text-slate-400 mr-0.5">
+                      {t('allergen_tags_label')}
+                    </span>
+                    {quickAllergens.slice(0, 5).map((tag, i) => (
+                      <span key={i} className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-600 border border-rose-200/80 group-hover:bg-rose-100 transition">
+                        {tag}
+                      </span>
+                    ))}
+                    {quickAllergens.length > 5 && (
+                      <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-500">
+                        +{quickAllergens.length - 5}
+                      </span>
+                    )}
+                  </div>
+                )}
 
-             <div className="flex flex-wrap items-center justify-between gap-2.5 mt-1">
-               <div className="flex flex-wrap gap-2">
-                 {currentBadges.map(b => (
-                   <div key={b.id} title={t(b.labelKey)} className="w-9 h-9 text-lg bg-slate-50 rounded-full flex items-center justify-center border border-slate-200/80 shadow-sm hover:scale-110 transition cursor-help">
-                     {b.icon}
-                   </div>
-                 ))}
-               </div>
+                <div className="flex flex-wrap gap-2 mt-1">
+                  {currentBadges.map(b => (
+                    <div key={b.id} title={t(b.labelKey)} className="w-9 h-9 text-lg bg-slate-50 rounded-full flex items-center justify-center border border-slate-200/80 shadow-sm hover:scale-110 transition cursor-help">
+                      {b.icon}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
 
-               <div className="flex items-center gap-2 shrink-0">
-                 {/* 🪪 數位醫療識別卡按鈕 */}
-                 <button
-                   type="button"
-                   onClick={() => setShowMedicalID(true)}
-                   className="flex items-center gap-2 px-3.5 py-2 rounded-2xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-sm transition active:scale-95 shadow-sm"
-                 >
-                   <CreditCard size={18} className="text-rose-600 shrink-0" />
-                   <div className="text-left leading-tight">
-                     <span className="block">{t('medical_id')}</span>
-                   </div>
-                 </button>
+          {/* 首頁四項專屬功能：信箱、修改帳號資訊、醫療識別卡、設定 LINE */}
+          <div className="grid grid-cols-2 gap-4 sm:gap-5 w-full">
+            {/* 📬 信箱 */}
+            <button
+              type="button"
+              onClick={() => setShowInbox(true)}
+              className="relative bg-white hover:bg-slate-50/70 rounded-3xl p-6 sm:p-7 min-h-[160px] flex flex-col items-center justify-center gap-3.5 shadow-[0_4px_20px_rgba(15,23,42,0.04)] hover:shadow-[0_12px_28px_rgba(15,23,42,0.08)] border border-slate-100/90 transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.98] group"
+            >
+              {unreadCount > 0 && (
+                <span className="absolute top-4 right-4 min-w-[24px] h-6 px-2 rounded-full bg-rose-500 text-white text-xs font-extrabold flex items-center justify-center shadow-md">
+                  {unreadCount}
+                </span>
+              )}
+              <div className="w-16 h-16 rounded-2xl flex items-center justify-center bg-amber-50 text-amber-600 ring-1 ring-amber-100 group-hover:scale-105 transition-transform duration-200">
+                <Mail size={32} />
+              </div>
+              <span className="font-extrabold text-slate-800 text-base md:text-lg leading-snug text-center">
+                {t('inbox')}
+              </span>
+            </button>
 
-                 {/* 📬 信箱按鈕（含未讀紅點數字） */}
-                 <button
-                   type="button"
-                   onClick={() => setShowInbox(true)}
-                   className={`relative flex items-center gap-2 px-3.5 py-2 rounded-2xl border font-bold text-sm transition active:scale-95 shadow-sm shrink-0 ${
-                     unreadCount > 0
-                       ? 'bg-amber-50 hover:bg-amber-100 text-amber-800 border-amber-200'
-                       : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200'
-                   }`}
-                 >
-                   <Mail size={18} className={unreadCount > 0 ? 'text-amber-600' : 'text-slate-500'} />
-                   <div className="text-left leading-tight">
-                     <span className="block">{t('inbox')}</span>
-                   </div>
-                   {unreadCount > 0 && (
-                     <span className="min-w-[20px] h-5 px-1.5 rounded-full bg-rose-500 text-white text-xs font-extrabold flex items-center justify-center shadow-sm">
-                       {unreadCount}
-                     </span>
-                   )}
-                 </button>
-               </div>
-             </div>
-           </div>
-         </div>
-      </div>
+            {/* ⚙️ 修改帳號資訊 */}
+            <button
+              type="button"
+              onClick={() => setView('profile')}
+              className="bg-white hover:bg-slate-50/70 rounded-3xl p-6 sm:p-7 min-h-[160px] flex flex-col items-center justify-center gap-3.5 shadow-[0_4px_20px_rgba(15,23,42,0.04)] hover:shadow-[0_12px_28px_rgba(15,23,42,0.08)] border border-slate-100/90 transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.98] group"
+            >
+              <div className="w-16 h-16 rounded-2xl flex items-center justify-center bg-indigo-50 text-indigo-600 ring-1 ring-indigo-100 group-hover:scale-105 transition-transform duration-200">
+                <Settings size={32} />
+              </div>
+              <span className="font-extrabold text-slate-800 text-base md:text-lg leading-snug text-center">
+                {t('edit_account_info')}
+              </span>
+            </button>
 
-      {/* 2x3 加大版純白 Bento 醫療卡片 */}
-      <div className="grid grid-cols-2 md:grid-cols-3 gap-5 w-full">
-        {buttons.map(btn => (
+            {/* 🪪 醫療識別卡 */}
+            <button
+              type="button"
+              onClick={() => setShowMedicalID(true)}
+              className="bg-white hover:bg-slate-50/70 rounded-3xl p-6 sm:p-7 min-h-[160px] flex flex-col items-center justify-center gap-3.5 shadow-[0_4px_20px_rgba(15,23,42,0.04)] hover:shadow-[0_12px_28px_rgba(15,23,42,0.08)] border border-slate-100/90 transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.98] group"
+            >
+              <div className="w-16 h-16 rounded-2xl flex items-center justify-center bg-rose-50 text-rose-600 ring-1 ring-rose-100 group-hover:scale-105 transition-transform duration-200">
+                <CreditCard size={32} />
+              </div>
+              <span className="font-extrabold text-slate-800 text-base md:text-lg leading-snug text-center">
+                {t('medical_id')}
+              </span>
+            </button>
+
+            {/* 💚 設定 LINE */}
+            <button
+              type="button"
+              onClick={() => setShowLineSettings(true)}
+              className="bg-white hover:bg-slate-50/70 rounded-3xl p-6 sm:p-7 min-h-[160px] flex flex-col items-center justify-center gap-3.5 shadow-[0_4px_20px_rgba(15,23,42,0.04)] hover:shadow-[0_12px_28px_rgba(15,23,42,0.08)] border border-slate-100/90 transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.98] group"
+            >
+              <div className="w-16 h-16 rounded-2xl flex items-center justify-center bg-emerald-50 text-emerald-600 ring-1 ring-emerald-100 group-hover:scale-105 transition-transform duration-200">
+                <MessageCircle size={32} />
+              </div>
+              <span className="font-extrabold text-slate-800 text-base md:text-lg leading-snug text-center">
+                {t('line_settings_btn')}
+              </span>
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* ================= 第二格：一般過敏功能 ================= */}
+      {activeTab === 'allergy' && (
+        <div className="w-full space-y-5">
+          <div className="flex items-center gap-2.5 px-1">
+            <div className={`w-9 h-9 rounded-xl ${tColor.lightBg} ${tColor.text} flex items-center justify-center border ${tColor.borderSoft}`}>
+              <ShieldCheck size={20} />
+            </div>
+            <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900">{t('tab_allergy')}</h2>
+          </div>
+
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-5 w-full">
+            {allergyButtons.map(btn => (
+              <button
+                key={btn.id}
+                onClick={() => setView(btn.id)}
+                className="bg-white hover:bg-slate-50/70 rounded-3xl p-7 min-h-[180px] flex flex-col items-center justify-center gap-4 shadow-[0_4px_20px_rgba(15,23,42,0.04)] hover:shadow-[0_12px_28px_rgba(15,23,42,0.08)] border border-slate-100/90 transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.98] group"
+              >
+                <div className={`w-16 h-16 rounded-2xl flex items-center justify-center ${btn.badgeStyle} group-hover:scale-105 transition-transform duration-200`}>
+                  {btn.icon}
+                </div>
+                <div className="text-center">
+                  <span className="font-extrabold text-slate-800 text-base md:text-lg leading-snug block">{btn.label}</span>
+                  <ArSub k={btn.key} className="text-xs sm:text-sm font-medium text-slate-400 mt-1 block leading-snug" />
+                </div>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* ================= 第三格：緊急情況功能 ================= */}
+      {activeTab === 'emergency' && (
+        <div className="w-full max-w-2xl mx-auto space-y-6">
+          <div className="flex items-center gap-2.5 px-1">
+            <div className="w-9 h-9 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center border border-rose-100">
+              <AlertTriangle size={20} />
+            </div>
+            <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900">{t('tab_emergency')}</h2>
+          </div>
+
+          {/* 🚨 超大顆 SOS 緊急求救按鈕 */}
           <button
-            key={btn.id}
-            onClick={() => setView(btn.id)}
-            className="bg-white hover:bg-slate-50/70 rounded-3xl p-7 min-h-[185px] flex flex-col items-center justify-center gap-4 shadow-[0_4px_20px_rgba(15,23,42,0.04)] hover:shadow-[0_12px_28px_rgba(15,23,42,0.08)] border border-slate-100/90 transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.98] group"
+            type="button"
+            onClick={() => setShowSosConfirm(true)}
+            className="w-full py-10 sm:py-12 px-6 rounded-[2rem] bg-gradient-to-br from-rose-500 via-rose-600 to-red-700 hover:from-rose-500 hover:to-red-600 active:scale-[0.98] text-white shadow-[0_14px_38px_rgba(225,29,72,0.42)] border-2 border-rose-300/40 flex flex-col items-center justify-center gap-4 transition-all duration-200 hover:-translate-y-0.5 group"
           >
-            <div className={`w-16 h-16 rounded-2xl flex items-center justify-center ${btn.badgeStyle} group-hover:scale-105 transition-transform duration-200`}>
-              {btn.icon}
+            <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-white/20 ring-8 ring-white/15 flex items-center justify-center shadow-inner group-hover:scale-105 transition-transform duration-200">
+              <AlertTriangle size={54} className="drop-shadow-md" />
             </div>
             <div className="text-center">
-              <span className="font-extrabold text-slate-800 text-base md:text-lg leading-snug block">{btn.label}</span>
-              <ArSub k={btn.key} className="text-xs sm:text-sm font-medium text-slate-400 mt-1 block leading-snug" />
+              <span className="block text-2xl sm:text-3xl font-black tracking-wide drop-shadow-sm">
+                {t('btn_sos')}
+              </span>
+              <span className="block text-xs sm:text-sm font-semibold text-rose-100 mt-1.5 max-w-md mx-auto">
+                {t('sos_hero_hint')}
+              </span>
             </div>
           </button>
-        ))}
-      </div>
+
+          {/* 🩺 緊急處置卡片 */}
+          <button
+            type="button"
+            onClick={() => setView('f7')}
+            className="w-full bg-white hover:bg-slate-50/70 rounded-3xl p-6 sm:p-7 flex items-center gap-5 shadow-[0_4px_20px_rgba(15,23,42,0.04)] hover:shadow-[0_12px_28px_rgba(15,23,42,0.08)] border border-slate-100/90 transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.98] text-left group"
+          >
+            <div className="w-16 h-16 rounded-2xl flex items-center justify-center bg-rose-50 text-rose-600 ring-1 ring-rose-100 shrink-0 group-hover:scale-105 transition-transform duration-200">
+              <HeartPulse size={34} />
+            </div>
+            <div className="flex-1 min-w-0">
+              <span className="font-extrabold text-slate-800 text-lg sm:text-xl leading-snug block">
+                {t('menu_f7')}
+              </span>
+              <span className="text-xs sm:text-sm text-slate-500 mt-1 block leading-relaxed">
+                {t('f7_desc')}
+              </span>
+            </div>
+          </button>
+        </div>
+      )}
+
+      {/* ================= 第四格：異位性皮膚炎功能（預留空間） ================= */}
+      {activeTab === 'atopic' && (
+        <div className="w-full space-y-5">
+          <div className="flex items-center gap-2.5 px-1">
+            <div className="w-9 h-9 rounded-xl bg-violet-50 text-violet-600 flex items-center justify-center border border-violet-100">
+              <HeartPulse size={20} />
+            </div>
+            <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900">{t('tab_atopic')}</h2>
+          </div>
+
+          <div className="w-full bg-white rounded-3xl p-10 sm:p-14 min-h-[280px] border-2 border-dashed border-slate-200 flex flex-col items-center justify-center text-center gap-3">
+            <div className="w-16 h-16 rounded-2xl bg-violet-50 text-violet-600 ring-1 ring-violet-100 flex items-center justify-center mb-1">
+              <HeartPulse size={32} />
+            </div>
+            <h3 className="text-lg sm:text-xl font-extrabold text-slate-800">
+              {t('atopic_placeholder_title')}
+            </h3>
+            <p className="text-sm text-slate-500 max-w-md leading-relaxed">
+              {t('atopic_placeholder_desc')}
+            </p>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
@@ -4794,7 +5010,8 @@ export default function App() {
   const [baseUser, setBaseUser] = useState(null);
   const [appUser, setAppUser] = useState(null);
   const [profile, setProfile] = useState(null);
-  const [view, setView] = useState('home'); 
+  const [view, setView] = useState('home');
+  const [activeTab, setActiveTab] = useState('home'); 
   const [loading, setLoading] = useState(true);
   const [appTheme, setAppTheme] = useState('teal');
   const [darkMode, setDarkMode] = useState(() => {
@@ -5072,7 +5289,7 @@ const [toast, setToast] = useState({ visible: false, message: '', type: 'success
     showToast(lang.startsWith('zh') ? '已清空信箱' : 'Inbox cleared');
   };
 
-  const handleLogout = () => { setAppUser(null); setProfile(null); setView('home'); };
+  const handleLogout = () => { setAppUser(null); setProfile(null); setActiveTab('home'); setView('home'); };
 
   const handleSendToLine = async (text) => {
     if (profile?.lineApiUrl) {
@@ -5140,7 +5357,7 @@ const [toast, setToast] = useState({ visible: false, message: '', type: 'success
   };
 
   const contextValue = {
-    lang, setLang, t, baseUser, appUser, setAppUser, profile, setProfile, view, setView,
+    lang, setLang, t, baseUser, appUser, setAppUser, profile, setProfile, view, setView, activeTab, setActiveTab,
     appTheme, setAppTheme, tColor, darkMode, toggleDarkMode, showToast, showLineSettings, setShowLineSettings,
     showSosConfirm, setShowSosConfirm, triggerSOS,
     showInbox, setShowInbox, showMedicalID, setShowMedicalID, inboxMessages,
@@ -5176,13 +5393,37 @@ const [toast, setToast] = useState({ visible: false, message: '', type: 'success
 
           /* ☀️ 淺色模式：晴朗藍天琉璃舒膚風格（Light Sky Theme） */
           .light-theme { color-scheme: light; }
-          .light-theme header, .light-theme footer {
+          .light-theme header {
             background-color: rgba(255, 255, 255, 0.76) !important;
             backdrop-filter: blur(18px) saturate(140%);
             -webkit-backdrop-filter: blur(18px) saturate(140%);
             border-color: rgba(255, 255, 255, 0.85) !important;
             box-shadow: 0 6px 24px rgba(14, 116, 144, 0.10) !important;
           }
+          /* 🗂️ 淺色模式：底部凸起頁籤造型 */
+          .light-theme .folder-tab-bar {
+            background: linear-gradient(to top, rgba(226, 236, 248, 0.88) 0%, rgba(226, 236, 248, 0.45) 55%, transparent 100%);
+          }
+          .light-theme .folder-tab-inactive {
+            background-color: rgba(220, 228, 242, 0.92);
+            color: #5b677a;
+            border: 1px solid rgba(186, 200, 222, 0.95);
+            border-bottom: none;
+            box-shadow: inset 0 -2px 6px rgba(100, 116, 139, 0.08);
+          }
+          .light-theme .folder-tab-inactive:hover {
+            background-color: rgba(235, 241, 250, 0.96);
+            color: #334155;
+          }
+          .light-theme .folder-tab-active {
+            background-color: rgba(255, 255, 255, 0.98);
+            border: 1px solid rgba(203, 213, 225, 0.9);
+            border-bottom: none;
+            box-shadow: 0 -6px 18px rgba(14, 116, 144, 0.14);
+          }
+          .light-theme .folder-tab-active-default { color: #0f766e; }
+          .light-theme .folder-tab-active-rose { color: #e11d48; }
+          .light-theme .folder-tab-active-violet { color: #7c3aed; }
           .light-theme .bg-white {
             background-color: rgba(255, 255, 255, 0.82) !important;
             backdrop-filter: blur(14px) saturate(130%);
@@ -5201,12 +5442,47 @@ const [toast, setToast] = useState({ visible: false, message: '', type: 'success
 
           /* 🌌 深色模式：E 款沉靜夜幕星空舒緩風格（Soothing Dusk Theme） */
           .dark-theme { color-scheme: dark; }
-          .dark-theme header, .dark-theme footer {
+          .dark-theme header {
             background-color: rgba(8, 20, 38, 0.72) !important;
             backdrop-filter: blur(18px) saturate(140%);
             -webkit-backdrop-filter: blur(18px) saturate(140%);
             border-color: rgba(94, 234, 212, 0.16) !important;
             box-shadow: 0 8px 28px rgba(2, 8, 23, 0.45) !important;
+          }
+          /* 🗂️ 深色模式：底部凸起頁籤造型（配合夜幕星空玻璃感） */
+          .dark-theme .folder-tab-bar {
+            background: linear-gradient(to top, rgba(5, 13, 26, 0.92) 0%, rgba(5, 13, 26, 0.45) 55%, transparent 100%);
+          }
+          .dark-theme .folder-tab-inactive {
+            background-color: rgba(13, 28, 50, 0.88);
+            color: #8ea7c2;
+            border: 1px solid rgba(125, 211, 252, 0.18);
+            border-bottom: none;
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+          }
+          .dark-theme .folder-tab-inactive:hover {
+            background-color: rgba(19, 39, 68, 0.94);
+            color: #cbd5e1;
+          }
+          .dark-theme .folder-tab-active {
+            background-color: rgba(21, 45, 76, 0.96);
+            border: 1px solid rgba(94, 234, 212, 0.48);
+            border-bottom: none;
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            box-shadow: 0 -6px 22px rgba(20, 184, 166, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+          }
+          .dark-theme .folder-tab-active-default { color: #5eead4; }
+          .dark-theme .folder-tab-active-rose {
+            color: #fda4af;
+            border-color: rgba(251, 113, 133, 0.55);
+            box-shadow: 0 -6px 22px rgba(244, 63, 94, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+          }
+          .dark-theme .folder-tab-active-violet {
+            color: #c4b5fd;
+            border-color: rgba(167, 139, 250, 0.55);
+            box-shadow: 0 -6px 22px rgba(139, 92, 246, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.14);
           }
           .dark-theme .bg-white {
             background-color: rgba(12, 27, 48, 0.72) !important;
