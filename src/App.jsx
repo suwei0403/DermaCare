@@ -8,7 +8,7 @@ import {
   getFirestore, collection, doc, setDoc, getDoc, getDocs, addDoc, updateDoc, deleteDoc, query 
 } from 'firebase/firestore';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell, LineChart, Line, CartesianGrid, ReferenceLine, Radar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis } from 'recharts';
-import { Camera, Upload, AlertCircle, CheckCircle, ChevronLeft, MapPin, Calendar, MessageCircle, Gamepad2, Settings, Image as ImageIcon, ScanLine, Share2, Barcode, User, Activity, AlertTriangle, ShieldCheck, Search, Eye, EyeOff, Home, Pencil, Trash2, Check, X, Mail, MailOpen, Bell, CheckCheck, Clock, Sun, Moon, FileText, Printer, CreditCard, Phone, HeartPulse, Pill, Volume2, VolumeX, Download } from 'lucide-react';
+import { Camera, Upload, AlertCircle, CheckCircle, ChevronLeft, MapPin, Calendar, MessageCircle, Gamepad2, Settings, Image as ImageIcon, ScanLine, Share2, Barcode, User, Activity, AlertTriangle, ShieldCheck, Search, Eye, EyeOff, Home, Pencil, Trash2, Check, X, Mail, MailOpen, Bell, CheckCheck, Clock, Sun, Moon, FileText, Printer, CreditCard, Phone, HeartPulse, Pill, Volume2, VolumeX, Download, Utensils, Sparkles, Plus, Navigation } from 'lucide-react';
 
 const firebaseConfig = {
   apiKey: "AIzaSyCT1XWgHvmaXc95FJLevDlHnK0Lu4s5tUU",
@@ -488,6 +488,54 @@ const tabI18n = {
 };
 Object.keys(tabI18n).forEach((k) => {
   if (i18n[k]) Object.assign(i18n[k], tabI18n[k]);
+});
+
+const adI18n = {
+  'zh-TW': {
+    ad_m1_title: '行程足跡與誘因追蹤',
+    ad_m1_desc: '記錄每日行程、停留地點、飲食與環境，支援外食菜單拍照比對，並與發作時間交叉分析可能誘因線索。',
+    ad_m2_title: '發作快照與症狀日誌',
+    ad_m2_desc: '拍照保存發作當下膚況，記錄時間、持續時長、部位、癢感與痛感 0–10 分及皮膚變化，支援前後日期照片對比。',
+    ad_coming_more: '後續異位性皮膚炎專屬模組（Po-SCORAD 與用藥處置、趨勢預測、親子任務、衛教地圖等）將陸續加入此區。'
+  },
+  'en-US': {
+    ad_m1_title: 'Itinerary Footprint & Trigger Tracker',
+    ad_m1_desc: 'Log daily places, activities, diet, and weather, scan dining menus against parent watchlists, and cross-reference potential flare clues.',
+    ad_m2_title: 'Flare Snapshot & Symptom Log',
+    ad_m2_desc: 'Capture multi-photo flare snapshots with onset time, duration, body area, 0–10 itch/pain scales, skin changes, and before-and-after photo comparison.',
+    ad_coming_more: 'More Atopic Dermatitis modules (Po-SCORAD & Meds, Trend Forecast, Family Quests, Care Map) will be added here.'
+  },
+  'zh-CN': {
+    ad_m1_title: '行程足迹与诱因追踪',
+    ad_m1_desc: '记录每日行程、停留地点、饮食与环境，支持外食菜单拍照比对，并与发作时间交叉分析可能诱因线索。',
+    ad_m2_title: '发作快照与症状日志',
+    ad_m2_desc: '拍照保存发作当下肤况，记录时间、持续时长、部位、痒感与痛感 0–10 分及皮肤变化，支持前后日期照片对比。',
+    ad_coming_more: '后续特应性皮炎专属模块（Po-SCORAD 与用药处置、趋势预测、亲子任务、卫教地图等）将陆续加入此区。'
+  },
+  'ja-JP': {
+    ad_m1_title: '行動履歴・誘因トラッカー',
+    ad_m1_desc: '毎日の場所・活動・食事と環境を記録し、外食メニュー撮影照合や発症時間とのクロス分析を行います。',
+    ad_m2_title: '発作スナップ・症状日誌',
+    ad_m2_desc: '発作時の皮膚を写真記録し、時間・部位・かゆみ/痛み(0〜10)や皮膚変化を保存して前後比較できます。',
+    ad_coming_more: '今後のアトピー専用モジュール（Po-SCORAD、傾向予測、親子ミッションなど）がここに追加されます。'
+  },
+  'ko-KR': {
+    ad_m1_title: '동선 발자취 및 유발 요인 추적',
+    ad_m1_desc: '일일 방문 장소, 활동, 식단과 환경을 기록하고 외식 메뉴 스캔 및 증상 발생 시점과 교차 분석합니다.',
+    ad_m2_title: '증상 스냅샷 및 증상 일지',
+    ad_m2_desc: '발작 시 피부 사진과 시간, 부위, 가려움/통증(0~10), 피부 변화를 기록하고 날짜별 전후 비교를 지원합니다.',
+    ad_coming_more: '추가 아토피 케어 모듈(Po-SCORAD, 추세 예측, 가족 미션 등)이 여기에 순차적으로 추가됩니다.'
+  },
+  'es-ES': {
+    ad_m1_title: 'Registro de Rutas y Desencadenantes',
+    ad_m1_desc: 'Registra lugares diarios, actividades, dieta y clima, escanea menús y cruza pistas con los brotes.',
+    ad_m2_title: 'Fotos de Brotes y Diario de Síntomas',
+    ad_m2_desc: 'Guarda fotos de brotes, hora, duración, zonas, picazón/dolor (0–10), cambios en la piel y comparación antes/después.',
+    ad_coming_more: 'Próximos módulos de dermatitis atópica se añadirán aquí.'
+  }
+};
+Object.keys(adI18n).forEach((k) => {
+  if (i18n[k]) Object.assign(i18n[k], adI18n[k]);
 });
 
 const AppContext = createContext();
@@ -1641,6 +1689,8 @@ const BottomBar = () => {
       ? 'allergy'
       : view === 'f7'
       ? 'emergency'
+      : view.startsWith('ad_')
+      ? 'atopic'
       : activeTab;
 
   const tabs = [
@@ -2302,7 +2352,7 @@ const DashboardView = () => {
         </div>
       )}
 
-      {/* ================= 第四格：異位性皮膚炎功能（預留空間） ================= */}
+      {/* ================= 第四格：異位性皮膚炎功能 ================= */}
       {activeTab === 'atopic' && (
         <div className="w-full space-y-5">
           <div className="flex items-center gap-2.5 px-1">
@@ -2312,16 +2362,69 @@ const DashboardView = () => {
             <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900">{t('tab_atopic')}</h2>
           </div>
 
-          <div className="w-full bg-white rounded-3xl p-10 sm:p-14 min-h-[280px] border-2 border-dashed border-slate-200 flex flex-col items-center justify-center text-center gap-3">
-            <div className="w-16 h-16 rounded-2xl bg-violet-50 text-violet-600 ring-1 ring-violet-100 flex items-center justify-center mb-1">
-              <HeartPulse size={32} />
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 w-full">
+            {/* 1. 行程足跡與誘因追蹤（全新獨立模組） */}
+            <button
+              type="button"
+              onClick={() => setView('ad_footprint')}
+              className="bg-white hover:bg-slate-50/70 rounded-3xl p-6 sm:p-7 flex items-start gap-4 shadow-[0_4px_20px_rgba(15,23,42,0.04)] hover:shadow-[0_12px_28px_rgba(15,23,42,0.08)] border border-slate-100/90 transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.98] text-left group"
+            >
+              <div className="w-16 h-16 rounded-2xl flex items-center justify-center bg-teal-50 text-teal-600 ring-1 ring-teal-100 shrink-0 group-hover:scale-105 transition-transform duration-200">
+                <Navigation size={32} />
+              </div>
+              <div className="flex-1 min-w-0">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-teal-50 text-teal-700 border border-teal-200/80">
+                    01
+                  </span>
+                  <span className="font-extrabold text-slate-800 text-lg leading-snug">
+                    {t('ad_m1_title')}
+                  </span>
+                </div>
+                <p className="text-xs sm:text-sm text-slate-500 mt-1.5 leading-relaxed">
+                  {t('ad_m1_desc')}
+                </p>
+              </div>
+            </button>
+
+            {/* 2. 發作快照與症狀日誌（全新獨立模組） */}
+            <button
+              type="button"
+              onClick={() => setView('ad_flare')}
+              className="bg-white hover:bg-slate-50/70 rounded-3xl p-6 sm:p-7 flex items-start gap-4 shadow-[0_4px_20px_rgba(15,23,42,0.04)] hover:shadow-[0_12px_28px_rgba(15,23,42,0.08)] border border-slate-100/90 transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.98] text-left group"
+            >
+              <div className="w-16 h-16 rounded-2xl flex items-center justify-center bg-rose-50 text-rose-600 ring-1 ring-rose-100 shrink-0 group-hover:scale-105 transition-transform duration-200">
+                <Camera size={32} />
+              </div>
+              <div className="flex-1 min-w-0">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200/80">
+                    NEW
+                  </span>
+                  <span className="font-extrabold text-slate-800 text-lg leading-snug">
+                    {t('ad_m2_title')}
+                  </span>
+                </div>
+                <p className="text-xs sm:text-sm text-slate-500 mt-1.5 leading-relaxed">
+                  {t('ad_m2_desc')}
+                </p>
+              </div>
+            </button>
+
+            {/* 後續異膚模組預留格 */}
+            <div className="sm:col-span-2 bg-white/60 rounded-3xl p-6 sm:p-7 border-2 border-dashed border-slate-200 flex items-center gap-4 text-left">
+              <div className="w-14 h-14 rounded-2xl bg-violet-50 text-violet-500 ring-1 ring-violet-100 flex items-center justify-center shrink-0">
+                <Sparkles size={26} />
+              </div>
+              <div className="min-w-0">
+                <div className="font-extrabold text-slate-700 text-sm sm:text-base">
+                  {t('atopic_placeholder_title')}
+                </div>
+                <p className="text-xs text-slate-500 mt-1 leading-relaxed">
+                  {t('ad_coming_more')}
+                </p>
+              </div>
             </div>
-            <h3 className="text-lg sm:text-xl font-extrabold text-slate-800">
-              {t('atopic_placeholder_title')}
-            </h3>
-            <p className="text-sm text-slate-500 max-w-md leading-relaxed">
-              {t('atopic_placeholder_desc')}
-            </p>
           </div>
         </div>
       )}
@@ -4821,6 +4924,2880 @@ const F7EmergencyView = () => {
   );
 };
 
+/* 🧭 異位性皮膚炎專屬模組 1：行程足跡與誘因追蹤（全新獨立實作） */
+const ADF1FootprintView = () => {
+  const {
+    baseUser, appUser, db, appId, profile, setProfile, lang, t, tColor,
+    setView, setActiveTab, showToast, addExp, handleSendToLine
+  } = useAppContext();
+
+  const isZh = lang.startsWith('zh');
+  const formatLocalDateTime = (ms = Date.now()) => {
+    const d = new Date(ms);
+    const pad = (n) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  };
+
+  const DEFAULT_WATCHLIST = isZh
+    ? ['海鮮甲殼類', '花生堅果', '牛奶乳製品', '雞蛋', '小麥麩質', '辛辣油炸', '人工色素／香料', '高糖甜食']
+    : ['Seafood / Shellfish', 'Peanuts & Nuts', 'Dairy / Milk', 'Eggs', 'Wheat / Gluten', 'Spicy / Fried', 'Artificial Colors / Fragrance', 'High Sugar'];
+
+  const PLACE_PRESETS = isZh
+    ? ['百貨公司', '公園／戶外', '學校教室', '冷氣房', '餐廳外食', '居家臥室', '運動場／泳池']
+    : ['Shopping Mall', 'Park / Outdoor', 'Classroom', 'Air-Conditioned Room', 'Restaurant', 'Bedroom', 'Sports / Pool'];
+
+  const ACTIVITY_PRESETS = isZh
+    ? ['戶外遊戲', '運動流汗', '外食用餐', '吹冷氣', '接觸寵物／花草', '玩水／泡澡', '熬夜／壓力']
+    : ['Outdoor Play', 'Exercise / Sweat', 'Dining Out', 'Air Conditioning', 'Pets / Plants', 'Swimming / Bath', 'Late Night / Stress'];
+
+  const FLARE_DELAY_OPTIONS = [
+    { val: 'immediate', label: isZh ? '當下發作' : 'Immediate' },
+    { val: 'within_2h', label: isZh ? '2 小時內' : 'Within 2h' },
+    { val: 'within_6h', label: isZh ? '6 小時內' : 'Within 6h' },
+    { val: 'within_24h', label: isZh ? '隔天 / 24 小時內' : 'Within 24h' }
+  ];
+
+  const ui = {
+    title: t('ad_m1_title'),
+    tabLog: isZh ? '行程與飲食紀錄' : 'Daily Log',
+    tabMenu: isZh ? '外食菜單拍照比對' : 'Menu Scan',
+    tabClues: isZh ? '發作交叉與誘因線索' : 'Trigger Clues',
+    addTitle: isZh ? '新增每日行程與飲食足跡' : 'Log Itinerary, Place & Diet',
+    editTitle: isZh ? '編輯行程足跡紀錄' : 'Edit Footprint Entry',
+    dateTime: isZh ? '日期與時間' : 'Date & Time',
+    placeLabel: isZh ? '停留地點 / 場所*' : 'Place / Venue*',
+    placePh: isZh ? '例如：百貨公司、公園草地、學校教室...' : 'e.g. Shopping mall, Park, Classroom...',
+    activityLabel: isZh ? '活動內容（可複選）' : 'Activities (Multi-select)',
+    dietLabel: isZh ? '飲食內容（餐食 / 點心 / 飲品）' : 'Diet / Meals / Snacks',
+    dietPh: isZh ? '例如：海鮮粥、牛奶吐司、手搖飲...' : 'e.g. Seafood porridge, Milk toast...',
+    envLabel: isZh ? '當下環境資訊（自動定位帶入）' : 'Ambient Environment (Auto-Locate)',
+    fetchEnvBtn: isZh ? '定位抓取溫濕度與空品' : 'Auto-Fetch Weather & AQI',
+    fetchingEnv: isZh ? '定位與氣象讀取中...' : 'Fetching...',
+    tempLabel: isZh ? '溫度 (°C)' : 'Temp (°C)',
+    humidLabel: isZh ? '濕度 (%)' : 'Humidity (%)',
+    aqiLabel: isZh ? 'AQI' : 'AQI',
+    flareCheckLabel: isZh ? '發作關聯標記（與發作時間交叉比對）' : 'Flare Association (Cross-reference)',
+    noFlare: isZh ? '無異狀' : 'No Flare',
+    hasFlare: isZh ? '出現搔癢／紅腫' : 'Itch / Flare Occurred',
+    itchScore: isZh ? '癢感程度' : 'Itch Level',
+    flareDelay: isZh ? '發作時間點' : 'Onset Timing',
+    flarePartPh: isZh ? '發作部位備註（例如：左手肘內側、脖子）' : 'Affected area (e.g. inner elbow, neck)',
+    noteLabel: isZh ? '補充備註' : 'Notes',
+    notePh: isZh ? '例如：流很多汗、換了新衣物或沐浴乳...' : 'e.g. Heavy sweating, new detergent...',
+    saveBtn: isZh ? '儲存這筆行程足跡' : 'Save Footprint',
+    updateBtn: isZh ? '更新這筆紀錄' : 'Update Entry',
+    timelineTitle: isZh ? '行程足跡時間軸' : 'Footprint Timeline',
+    searchPh: isZh ? '搜尋地點、食物或活動...' : 'Search place, food, or activity...',
+    filterAll: isZh ? '全部' : 'All',
+    filterFlare: isZh ? '僅看伴隨發作' : 'Flares Only',
+    emptyTimeline: isZh ? '尚無行程足跡紀錄，請先從上方新增第一筆日常紀錄或使用外食菜單拍照比對！' : 'No footprint records yet. Add your first daily entry above or scan a menu!',
+    watchlistTitle: isZh ? '家長關注成分清單' : 'Parent Watchlist Ingredients',
+    watchlistDesc: isZh ? '外食拍照辨識時，系統會同時比對「已知過敏原」與下方勾選的「家長關注成分」。' : 'Menu scans check both your known allergens and the parent watchlist ingredients selected below.',
+    addWatchPh: isZh ? '自行新增關注成分（例如：芒果、起司）' : 'Add custom ingredient (e.g. Mango, Cheese)',
+    menuScanTitle: isZh ? '外食菜單 / 餐點拍照辨識' : 'Dining Menu & Meal Photo Scan',
+    menuScanDesc: isZh ? '拍攝餐廳菜單或餐點標示，協助辨識菜色內容並標出已知過敏原與家長關注成分。' : 'Take a photo or upload a menu/meal to identify dishes and flag allergens or watchlist ingredients.',
+    cameraBtn: isZh ? '開啟相機拍菜單' : 'Take Menu Photo',
+    uploadBtn: isZh ? '上傳菜單照片' : 'Upload Photo',
+    manualMenuPh: isZh ? '或直接輸入餐廳菜名快速比對（例如：蛤蜊義大利麵、花生醬漢堡）' : 'Or type dish name to screen (e.g. Clam pasta, Peanut burger)',
+    manualMenuBtn: isZh ? '比對菜色' : 'Screen Dish',
+    analyzingMenu: isZh ? '正在辨識菜單與比對關注成分...' : 'Analyzing menu & checking ingredients...',
+    applyToLogBtn: isZh ? '一鍵帶入行程與飲食紀錄' : 'Fill into Daily Footprint Log',
+    cluesTitle: isZh ? '發作時間交叉比對與可能誘因線索' : 'Flare Cross-Reference & Trigger Clues',
+    insufficientTitle: isZh ? '尚無法判斷' : 'Unable to Determine Yet',
+    insufficientDesc: isZh
+      ? '目前伴隨發作的行程足跡少於 3 筆，為避免以偏概全或誤導判斷，系統目前顯示「尚無法判斷」。請持續累積至少 3 筆含發作標記的行程與飲食紀錄後，再進行誘因線索整理。'
+      : 'Fewer than 3 flare-linked footprint records are available. To avoid misleading conclusions, the system displays "Unable to Determine Yet". Please log at least 3 flare-linked entries.',
+    aiClueBtn: isZh ? 'AI 整理反覆出現的誘因線索' : 'Generate AI Trigger Clues',
+    aiClueLoading: isZh ? '正在交叉比對場所、飲食與環境線索...' : 'Cross-referencing places, diet & weather...',
+    disclaimer: isZh
+      ? '醫療界線聲明：本模組與 AI 僅協助整理發作前後反覆共同出現的場所、飲食與環境線索，不直接判定真正過敏原，亦不取代專業醫師診斷。'
+      : 'Medical Boundary Notice: This module and AI only organize recurring place, diet, and environmental clues around flare events. It does not diagnose true allergens or replace professional medical advice.',
+    delConfirmTitle: isZh ? '確認刪除此筆行程足跡？' : 'Delete this footprint record?',
+    delConfirmDesc: isZh ? '刪除後將無法復原，誘因統計圖表也會同步更新。' : 'This cannot be undone and clue statistics will update.'
+  };
+
+  const [subTab, setSubTab] = useState('log'); // 'log' | 'menu' | 'clues'
+  const [records, setRecords] = useState([]);
+  const [adFlares, setAdFlares] = useState([]);
+  const [loadingRecs, setLoadingRecs] = useState(false);
+
+  // 表單狀態
+  const [occurredAt, setOccurredAt] = useState(() => formatLocalDateTime());
+  const [place, setPlace] = useState('');
+  const [activities, setActivities] = useState([]);
+  const [diet, setDiet] = useState('');
+  const [envTemp, setEnvTemp] = useState('');
+  const [envHumid, setEnvHumid] = useState('');
+  const [envAqi, setEnvAqi] = useState('');
+  const [coords, setCoords] = useState(null);
+  const [fetchingEnv, setFetchingEnv] = useState(false);
+  const [hasFlare, setHasFlare] = useState(false);
+  const [flareDelay, setFlareDelay] = useState('within_2h');
+  const [itchLevel, setItchLevel] = useState(5);
+  const [flarePart, setFlarePart] = useState('');
+  const [note, setNote] = useState('');
+  const [matchedFlags, setMatchedFlags] = useState([]);
+  const [editingId, setEditingId] = useState(null);
+  const [isSaving, setIsSaving] = useState(false);
+
+  // 時間軸篩選與刪除彈窗
+  const [searchTerm, setSearchTerm] = useState('');
+  const [filterMode, setFilterMode] = useState('all'); // 'all' | 'flare'
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  // 外食菜單掃描與家長關注成分
+  const [watchlist, setWatchlist] = useState(() => {
+    if (Array.isArray(profile?.adWatchIngredients) && profile.adWatchIngredients.length > 0) {
+      return profile.adWatchIngredients;
+    }
+    return isZh ? ['海鮮甲殼類', '花生堅果', '牛奶乳製品', '辛辣油炸'] : ['Seafood / Shellfish', 'Peanuts & Nuts', 'Dairy / Milk', 'Spicy / Fried'];
+  });
+  const [customWatchInput, setCustomWatchInput] = useState('');
+  const [menuImageSrc, setMenuImageSrc] = useState(null);
+  const [manualDishInput, setManualDishInput] = useState('');
+  const [isAnalyzingMenu, setIsAnalyzingMenu] = useState(false);
+  const [menuResult, setMenuResult] = useState(null);
+  const [cameraOpen, setCameraOpen] = useState(false);
+  const [streamTick, setStreamTick] = useState(0);
+  const menuFileInputRef = useRef(null);
+  const videoRef = useRef(null);
+  const canvasRef = useRef(null);
+  const streamRef = useRef(null);
+
+  // AI 誘因線索整理
+  const [aiClueReport, setAiClueReport] = useState('');
+  const [isAnalyzingClues, setIsAnalyzingClues] = useState(false);
+
+  // 載入行程足跡與預留的異膚發作快照（供 24h 時間軸自動交叉比對）
+  useEffect(() => {
+    if (!baseUser || !appUser) return;
+    let mounted = true;
+    setLoadingRecs(true);
+    Promise.all([
+      getDocs(query(collection(db, 'artifacts', appId, 'public', 'data', 'ad_footprints'))),
+      getDocs(query(collection(db, 'artifacts', appId, 'public', 'data', 'ad_flares'))).catch(() => ({ docs: [] }))
+    ])
+      .then(([fpSnap, flareSnap]) => {
+        if (!mounted) return;
+        const fpList = fpSnap.docs
+          .map((d) => ({ id: d.id, ...d.data() }))
+          .filter((d) => d.username === appUser)
+          .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+        setRecords(fpList);
+
+        const flareList = (flareSnap.docs || [])
+          .map((d) => ({ id: d.id, ...d.data() }))
+          .filter((d) => d.username === appUser);
+        setAdFlares(flareList);
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (mounted) setLoadingRecs(false);
+      });
+    return () => { mounted = false; };
+  }, [baseUser, appUser, db, appId]);
+
+  useEffect(() => {
+    if (Array.isArray(profile?.adWatchIngredients) && profile.adWatchIngredients.length > 0) {
+      setWatchlist(profile.adWatchIngredients);
+    }
+  }, [profile?.adWatchIngredients]);
+
+  const stopCamera = () => {
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach((tr) => tr.stop());
+      streamRef.current = null;
+    }
+    setCameraOpen(false);
+  };
+
+  useEffect(() => () => stopCamera(), []);
+
+  useEffect(() => {
+    if (cameraOpen && videoRef.current && streamRef.current) {
+      videoRef.current.srcObject = streamRef.current;
+    }
+  }, [cameraOpen, streamTick]);
+
+  const openMenuCamera = async () => {
+    setMenuResult(null);
+    setMenuImageSrc(null);
+    try {
+      const mediaStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+      streamRef.current = mediaStream;
+      setCameraOpen(true);
+      setStreamTick(Date.now());
+    } catch (e) {
+      showToast(t('toast_camera_error'), 'error');
+      setCameraOpen(false);
+    }
+  };
+
+  const captureMenuPhoto = () => {
+    if (!videoRef.current || !canvasRef.current || !streamRef.current) return;
+    const video = videoRef.current;
+    const canvas = canvasRef.current;
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+    const dataUrl = canvas.toDataURL('image/jpeg', 0.8);
+    stopCamera();
+    setMenuImageSrc(dataUrl);
+    analyzeMenuInput(dataUrl, null);
+  };
+
+  const handleMenuFileChange = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      setMenuImageSrc(ev.target.result);
+      analyzeMenuInput(ev.target.result, null);
+    };
+    reader.readAsDataURL(file);
+  };
+
+  // 同步儲存家長關注成分到雲端個人檔案
+  const saveWatchlist = async (nextList) => {
+    setWatchlist(nextList);
+    if (!baseUser || !profile?.username) return;
+    try {
+      const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'profiles', profile.username);
+      await setDoc(docRef, { adWatchIngredients: nextList }, { merge: true });
+      setProfile((prev) => (prev ? { ...prev, adWatchIngredients: nextList } : prev));
+    } catch (e) {}
+  };
+
+  const toggleWatchItem = (item) => {
+    const next = watchlist.includes(item)
+      ? watchlist.filter((x) => x !== item)
+      : [...watchlist, item];
+    saveWatchlist(next);
+  };
+
+  const addCustomWatchItem = (e) => {
+    e.preventDefault();
+    const clean = customWatchInput.trim();
+    if (!clean) return;
+    if (!watchlist.includes(clean)) {
+      saveWatchlist([...watchlist, clean]);
+    }
+    setCustomWatchInput('');
+  };
+
+  // 外食菜單 AI 辨識（同時比對已知過敏原＋家長關注成分）
+  const analyzeMenuInput = async (base64Data, textDish) => {
+    setIsAnalyzingMenu(true);
+    setMenuResult(null);
+
+    const knownAllergens = [
+      ...(profile?.foodAllergy || []),
+      ...(profile?.airAllergy || []),
+      ...(profile?.cosmeticAllergy || [])
+    ].filter((x) => x && x !== 'none').map((k) => (t(k) !== k ? t(k) : k));
+    const customAllergens = [
+      profile?.customFoodAllergy, profile?.customFood,
+      profile?.customAirAllergy, profile?.customAir,
+      profile?.customCosmeticAllergy, profile?.customCosmetic,
+      profile?.suspectedAllergy
+    ].filter((v) => v && v.trim());
+
+    const prompt = `You are an Atopic Dermatitis family dining assistant for "異起舒膚｜DermaCare".
+User's known allergens: ${[...knownAllergens, ...customAllergens].join(', ') || 'None'}.
+Parent's extra watchlist ingredients for atopic dermatitis care: ${watchlist.join(', ') || 'None'}.
+Task: ${base64Data ? 'Analyze this dining menu or meal photo, identify the dishes and likely ingredients, and cross-check against both known allergens and the parent watchlist.' : `Analyze this dish/meal: "${textDish}", identify its likely ingredients, and cross-check against both known allergens and the parent watchlist.`}
+CRITICAL RULE: Do NOT diagnose medical allergies. Provide practical clues so parents can decide carefully.
+Output strictly in language: ${lang}.
+Return ONLY valid JSON:
+{
+  "dish_name": "Short summary name of the dish or menu",
+  "detected_dishes": ["Dish 1", "Dish 2"],
+  "matched_allergens": ["Matched known allergen if any"],
+  "matched_watchlist": ["Matched parent watchlist ingredient if any"],
+  "risk_level": "safe | caution | warning",
+  "summary": "Clear, helpful breakdown of dishes, flagged ingredients, and gentler dining tips."
+}`;
+
+    try {
+      let resText;
+      if (base64Data) {
+        resText = await callGeminiImage(prompt, base64Data.split(',')[1]);
+      } else {
+        resText = await callGemini(prompt, 'Return valid JSON only.');
+      }
+      const parsed = JSON.parse(cleanJSON(resText));
+      setMenuResult(parsed);
+      addExp(5);
+    } catch (e) {
+      showToast(e.message || (isZh ? '菜單辨識失敗，請重試' : 'Menu scan failed'), 'error');
+    }
+    setIsAnalyzingMenu(false);
+  };
+
+  // 一鍵將外食辨識結果帶入行程與飲食表單
+  const applyMenuResultToForm = () => {
+    if (!menuResult) return;
+    const dishText = menuResult.dish_name || (menuResult.detected_dishes || []).join('、') || manualDishInput;
+    const flags = Array.from(new Set([
+      ...(menuResult.matched_allergens || []),
+      ...(menuResult.matched_watchlist || [])
+    ]));
+    setDiet((prev) => (prev ? `${prev}、${dishText}` : dishText));
+    if (!place.trim()) {
+      setPlace(isZh ? '餐廳外食' : 'Restaurant');
+    }
+    if (!activities.includes(isZh ? '外食用餐' : 'Dining Out')) {
+      setActivities((prev) => [...prev, isZh ? '外食用餐' : 'Dining Out']);
+    }
+    setMatchedFlags(flags);
+    setSubTab('log');
+    showToast(isZh ? '已帶入飲食與關注成分標記，可繼續補齊地點並儲存！' : 'Applied to daily footprint form!');
+  };
+
+  // 一鍵自動定位抓取當下溫度、濕度與 AQI
+  const handleFetchEnvironment = async () => {
+    setFetchingEnv(true);
+    try {
+      const loc = await getSmartLocation(true);
+      setCoords({ lat: loc.lat, lon: loc.lon });
+      const [wRes, aRes] = await Promise.all([
+        fetch(`https://api.open-meteo.com/v1/forecast?latitude=${loc.lat}&longitude=${loc.lon}&current=temperature_2m,relative_humidity_2m`),
+        fetch(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${loc.lat}&longitude=${loc.lon}&current=european_aqi`)
+      ]);
+      if (wRes.ok && aRes.ok) {
+        const wData = await wRes.json();
+        const aData = await aRes.json();
+        setEnvTemp(String(Math.round(wData.current.temperature_2m)));
+        setEnvHumid(String(Math.round(wData.current.relative_humidity_2m)));
+        setEnvAqi(String(Math.round(aData.current.european_aqi)));
+        showToast(isZh ? '已自動帶入所在地溫濕度與空氣品質！' : 'Loaded current temperature, humidity & AQI!');
+      } else {
+        throw new Error('Weather API unavailable');
+      }
+    } catch (e) {
+      showToast(isZh ? '無法取得即時氣象，您也可以手動輸入溫濕度' : 'Could not fetch weather; you may enter manually', 'error');
+    }
+    setFetchingEnv(false);
+  };
+
+  const toggleActivity = (act) => {
+    setActivities((prev) => (prev.includes(act) ? prev.filter((x) => x !== act) : [...prev, act]));
+  };
+
+  const resetForm = () => {
+    setOccurredAt(formatLocalDateTime());
+    setPlace('');
+    setActivities([]);
+    setDiet('');
+    setEnvTemp('');
+    setEnvHumid('');
+    setEnvAqi('');
+    setCoords(null);
+    setHasFlare(false);
+    setFlareDelay('within_2h');
+    setItchLevel(5);
+    setFlarePart('');
+    setNote('');
+    setMatchedFlags([]);
+    setEditingId(null);
+  };
+
+  const handleSaveRecord = async (e) => {
+    e.preventDefault();
+    if (!place.trim() && !diet.trim()) {
+      showToast(isZh ? '請至少填寫停留地點或飲食內容' : 'Please enter at least a place or diet item', 'error');
+      return;
+    }
+    setIsSaving(true);
+    try {
+      const ts = occurredAt ? new Date(occurredAt).getTime() : Date.now();
+      const payload = {
+        username: appUser,
+        timestamp: Number.isNaN(ts) ? Date.now() : ts,
+        place: place.trim() || (isZh ? '未填寫地點' : 'Unspecified'),
+        activities,
+        diet: diet.trim(),
+        env: {
+          temp: envTemp !== '' ? Number(envTemp) : null,
+          humidity: envHumid !== '' ? Number(envHumid) : null,
+          aqi: envAqi !== '' ? Number(envAqi) : null
+        },
+        coords: coords || null,
+        hasFlare: Boolean(hasFlare),
+        flareDelay: hasFlare ? flareDelay : '',
+        itchLevel: hasFlare ? Number(itchLevel) : 0,
+        flarePart: hasFlare ? flarePart.trim() : '',
+        matchedFlags,
+        note: note.trim()
+      };
+
+      if (editingId) {
+        await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'ad_footprints', editingId), payload);
+        setRecords((prev) => prev.map((r) => (r.id === editingId ? { id: editingId, ...payload } : r)).sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0)));
+        showToast(isZh ? '行程足跡已更新！' : 'Footprint updated!');
+      } else {
+        const docRef = await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'ad_footprints'), payload);
+        setRecords((prev) => [{ id: docRef.id, ...payload }, ...prev].sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0)));
+        addExp(5);
+        showToast(isZh ? '已儲存行程與飲食足跡！' : 'Footprint saved!');
+      }
+      resetForm();
+    } catch (err) {
+      showToast(isZh ? '儲存失敗，請重試' : 'Failed to save', 'error');
+    }
+    setIsSaving(false);
+  };
+
+  const handleEditRecord = (rec) => {
+    setEditingId(rec.id);
+    setOccurredAt(formatLocalDateTime(rec.timestamp || Date.now()));
+    setPlace(rec.place || '');
+    setActivities(Array.isArray(rec.activities) ? rec.activities : []);
+    setDiet(rec.diet || '');
+    setEnvTemp(rec.env?.temp !== null && rec.env?.temp !== undefined ? String(rec.env.temp) : '');
+    setEnvHumid(rec.env?.humidity !== null && rec.env?.humidity !== undefined ? String(rec.env.humidity) : '');
+    setEnvAqi(rec.env?.aqi !== null && rec.env?.aqi !== undefined ? String(rec.env.aqi) : '');
+    setCoords(rec.coords || null);
+    setHasFlare(Boolean(rec.hasFlare));
+    setFlareDelay(rec.flareDelay || 'within_2h');
+    setItchLevel(rec.itchLevel || 5);
+    setFlarePart(rec.flarePart || '');
+    setNote(rec.note || '');
+    setMatchedFlags(Array.isArray(rec.matchedFlags) ? rec.matchedFlags : []);
+    setSubTab('log');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const confirmDeleteRecord = async () => {
+    if (!deleteTarget?.id) return;
+    setIsDeleting(true);
+    try {
+      await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'ad_footprints', deleteTarget.id));
+      setRecords((prev) => prev.filter((r) => r.id !== deleteTarget.id));
+      if (editingId === deleteTarget.id) resetForm();
+      setDeleteTarget(null);
+      showToast(isZh ? '已刪除此筆足跡紀錄' : 'Footprint deleted');
+    } catch (err) {
+      showToast(isZh ? '刪除失敗，請重試' : 'Delete failed', 'error');
+    }
+    setIsDeleting(false);
+  };
+
+  // 🔍 判斷該筆行程足跡是否與發作有關（手動標記 OR 落在 ad_flares 發作時間前 24 小時內）
+  const isFlareLinked = (rec) => {
+    if (rec.hasFlare) return true;
+    const recTs = rec.timestamp || 0;
+    return adFlares.some((fl) => {
+      const diff = (fl.timestamp || 0) - recTs;
+      return diff >= 0 && diff <= 24 * 60 * 60 * 1000;
+    });
+  };
+
+  const flareLinkedRecords = records.filter(isFlareLinked);
+  const hasEnoughClueData = flareLinkedRecords.length >= 3;
+
+  // 統計伴隨發作足跡中高頻共現的場所、食物、活動與環境條件
+  const buildClueChartData = () => {
+    if (!hasEnoughClueData) return [];
+    const counts = {};
+    const bump = (label, category) => {
+      const key = `${category}:${label}`;
+      if (!counts[key]) counts[key] = { name: label, category, count: 0 };
+      counts[key].count += 1;
+    };
+
+    flareLinkedRecords.forEach((rec) => {
+      if (rec.place && rec.place !== '未填寫地點' && rec.place !== 'Unspecified') {
+        bump(rec.place, isZh ? '場所' : 'Place');
+      }
+      (rec.activities || []).forEach((act) => bump(act, isZh ? '活動' : 'Activity'));
+      if (rec.diet) {
+        rec.diet
+          .split(/[,，、+\n]+/)
+          .map((s) => s.trim())
+          .filter(Boolean)
+          .forEach((food) => bump(food, isZh ? '飲食' : 'Food'));
+      }
+      (rec.matchedFlags || []).forEach((flag) => bump(flag, isZh ? '關注成分' : 'Watchlist'));
+      if (rec.env?.temp !== null && rec.env?.temp !== undefined && rec.env.temp >= 28) {
+        bump(isZh ? '氣溫悶熱 (≥28°C)' : 'Hot (≥28°C)', isZh ? '環境' : 'Env');
+      }
+      if (rec.env?.humidity !== null && rec.env?.humidity !== undefined) {
+        if (rec.env.humidity >= 70) bump(isZh ? '環境潮濕 (≥70%)' : 'Humid (≥70%)', isZh ? '環境' : 'Env');
+        else if (rec.env.humidity < 45) bump(isZh ? '環境乾燥 (<45%)' : 'Dry (<45%)', isZh ? '環境' : 'Env');
+      }
+      if (rec.env?.aqi !== null && rec.env?.aqi !== undefined && rec.env.aqi >= 50) {
+        bump(isZh ? '空品偏弱 (AQI≥50)' : 'Poor AQI (≥50)', isZh ? '環境' : 'Env');
+      }
+    });
+
+    return Object.values(counts)
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 7);
+  };
+
+  const clueChartData = buildClueChartData();
+
+  const runAIClueAnalysis = async () => {
+    if (!hasEnoughClueData) return;
+    setIsAnalyzingClues(true);
+    setAiClueReport('');
+
+    const serialized = flareLinkedRecords.slice(0, 20).map((r) => ({
+      time: new Date(r.timestamp).toLocaleString('zh-TW'),
+      place: r.place,
+      activities: r.activities,
+      diet: r.diet,
+      matchedFlags: r.matchedFlags,
+      env: r.env,
+      itchLevel: r.itchLevel,
+      flareDelay: r.flareDelay,
+      flarePart: r.flarePart
+    }));
+
+    const prompt = `You are a supportive Atopic Dermatitis care-log assistant for "異起舒膚｜DermaCare".
+User's flare-linked itinerary footprints (total ${flareLinkedRecords.length} entries):
+${JSON.stringify(serialized)}
+Known profile allergens: ${JSON.stringify({ food: profile?.foodAllergy, air: profile?.airAllergy, cosmetic: profile?.cosmeticAllergy, watchlist })}.
+
+CRITICAL MEDICAL BOUNDARY RULES:
+1. NEVER claim or diagnose a "true allergen" or medical cause.
+2. Only summarize recurring co-occurring clues (places, foods, activities, temperature/humidity/AQI patterns) that appeared repeatedly around flare episodes.
+3. Explicitly advise bringing these clues to a dermatologist for professional evaluation.
+4. Reply strictly in language: ${lang}.
+Format cleanly as:
+1. 📍【反覆出現的場所與活動線索】
+2. 🍽️【反覆出現的飲食與關注成分線索】
+3. 🌡️【環境條件觀察（溫濕度／空品）】
+4. 🩺【回診時可與醫師討論的重點】`;
+
+    try {
+      const reply = await callGemini(prompt);
+      setAiClueReport(reply);
+      addExp(10);
+    } catch (e) {
+      showToast(e.message || (isZh ? '線索整理失敗，請重試' : 'Analysis failed'), 'error');
+    }
+    setIsAnalyzingClues(false);
+  };
+
+  // 時間軸篩選清單
+  const filteredRecords = records.filter((rec) => {
+    if (filterMode === 'flare' && !isFlareLinked(rec)) return false;
+    if (searchTerm.trim()) {
+      const q = searchTerm.trim().toLowerCase();
+      const hay = `${rec.place || ''} ${rec.diet || ''} ${(rec.activities || []).join(' ')} ${(rec.matchedFlags || []).join(' ')} ${rec.flarePart || ''} ${rec.note || ''}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  const uniquePlaceCount = new Set(records.map((r) => r.place).filter(Boolean)).size;
+
+  const getDelayLabel = (val) => FLARE_DELAY_OPTIONS.find((o) => o.val === val)?.label || '';
+
+  return (
+    <div className="max-w-4xl mx-auto p-4 sm:p-6 space-y-5 relative">
+      {/* 自訂刪除確認彈窗 */}
+      {deleteTarget && (
+        <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl w-full max-w-sm p-6 shadow-2xl border border-rose-100 text-center animate-[fadeIn_0.2s_ease-out]">
+            <div className="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 border border-rose-100 flex items-center justify-center mx-auto mb-3">
+              <Trash2 size={24} />
+            </div>
+            <h3 className="text-lg font-extrabold text-slate-900">{ui.delConfirmTitle}</h3>
+            <div className="mt-3 p-3 bg-slate-50 rounded-2xl border border-slate-100 text-left text-xs space-y-1">
+              <div className="font-bold text-slate-800 truncate">📍 {deleteTarget.place}</div>
+              {deleteTarget.diet && <div className="text-slate-600 truncate">🍽️ {deleteTarget.diet}</div>}
+            </div>
+            <p className="text-xs text-slate-500 mt-3 mb-5">{ui.delConfirmDesc}</p>
+            <div className="flex gap-3">
+              <button
+                type="button"
+                disabled={isDeleting}
+                onClick={() => setDeleteTarget(null)}
+                className="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl transition disabled:opacity-50"
+              >
+                {t('cancel')}
+              </button>
+              <button
+                type="button"
+                disabled={isDeleting}
+                onClick={confirmDeleteRecord}
+                className="flex-1 py-2.5 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-xl shadow-sm transition disabled:opacity-50"
+              >
+                {isDeleting ? '...' : (isZh ? '確認刪除' : 'Delete')}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* 外食菜單相機全螢幕覆蓋層 */}
+      {cameraOpen && (
+        <div className="fixed inset-0 z-50 bg-black flex flex-col animate-[fadeIn_0.2s_ease-out]">
+          <div className="flex justify-between items-center p-4 bg-gradient-to-b from-black/80 to-transparent absolute top-0 w-full z-10">
+            <button onClick={stopCamera} className="text-white bg-gray-800/80 p-2 rounded-full hover:bg-gray-700 transition">
+              <ChevronLeft size={24} />
+            </button>
+            <span className="text-white font-bold tracking-wider drop-shadow-md">{ui.cameraBtn}</span>
+            <div className="w-10"></div>
+          </div>
+          <video ref={videoRef} autoPlay playsInline muted className="w-full h-full object-cover"></video>
+          <canvas ref={canvasRef} className="hidden"></canvas>
+          <div className="absolute bottom-0 w-full p-8 flex justify-center bg-gradient-to-t from-black/80 to-transparent">
+            <button onClick={captureMenuPhoto} className="w-20 h-20 bg-white rounded-full border-4 border-gray-300 shadow-2xl active:scale-95 transition flex items-center justify-center">
+              <Camera size={32} className="text-gray-800" />
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* 頁首標題卡片 */}
+      <div className="bg-white rounded-3xl p-4 sm:p-5 shadow-[0_4px_20px_rgba(15,23,42,0.04)] border border-slate-100 flex items-center gap-3">
+        <button
+          type="button"
+          onClick={() => {
+            stopCamera();
+            setActiveTab('atopic');
+            setView('dashboard');
+          }}
+          className="p-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl transition shrink-0"
+        >
+          <ChevronLeft size={22} />
+        </button>
+        <div className="w-11 h-11 rounded-2xl bg-teal-50 text-teal-600 ring-1 ring-teal-100 flex items-center justify-center shrink-0">
+          <Navigation size={23} />
+        </div>
+        <div className="min-w-0">
+          <h2 className="text-lg sm:text-xl font-extrabold text-slate-900 leading-tight">{ui.title}</h2>
+          <p className="text-xs text-slate-500 mt-0.5 truncate">{t('tab_atopic')}</p>
+        </div>
+      </div>
+
+      {/* 模組內三段子分頁切換列 */}
+      <div className="grid grid-cols-3 gap-1.5 bg-slate-200/70 p-1.5 rounded-2xl">
+        <button
+          type="button"
+          onClick={() => setSubTab('log')}
+          className={`py-2.5 px-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5 transition ${
+            subTab === 'log' ? 'bg-white text-teal-600 shadow-sm' : 'text-slate-600 hover:text-slate-900'
+          }`}
+        >
+          <MapPin size={16} className="shrink-0" />
+          <span className="truncate">{ui.tabLog}</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setSubTab('menu')}
+          className={`py-2.5 px-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5 transition ${
+            subTab === 'menu' ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-600 hover:text-slate-900'
+          }`}
+        >
+          <Utensils size={16} className="shrink-0" />
+          <span className="truncate">{ui.tabMenu}</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setSubTab('clues')}
+          className={`py-2.5 px-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5 transition ${
+            subTab === 'clues' ? 'bg-white text-violet-600 shadow-sm' : 'text-slate-600 hover:text-slate-900'
+          }`}
+        >
+          <Sparkles size={16} className="shrink-0" />
+          <span className="truncate">{ui.tabClues}</span>
+        </button>
+      </div>
+
+      {/* ================= 子分頁 1：每日行程與飲食登錄＋時間軸 ================= */}
+      {subTab === 'log' && (
+        <div className="space-y-6 animate-[fadeIn_0.25s_ease-out]">
+          {/* 新增／編輯表單卡片 */}
+          <div className="bg-white p-5 sm:p-6 rounded-3xl shadow-[0_4px_20px_rgba(15,23,42,0.04)] border border-slate-100">
+            <div className="flex items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-100">
+              <h3 className="text-lg font-extrabold text-slate-900 flex items-center gap-2">
+                <Calendar size={20} className="text-teal-600" />
+                {editingId ? ui.editTitle : ui.addTitle}
+              </h3>
+              {editingId && (
+                <button
+                  type="button"
+                  onClick={resetForm}
+                  className="text-xs font-bold px-3 py-1.5 rounded-xl bg-slate-100 text-slate-600 hover:bg-slate-200 transition"
+                >
+                  {t('cancel')}
+                </button>
+              )}
+            </div>
+
+            <form onSubmit={handleSaveRecord} className="space-y-4">
+              {/* 時間與停留地點 */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-bold text-slate-700 mb-1.5">{ui.dateTime}</label>
+                  <input
+                    type="datetime-local"
+                    value={occurredAt}
+                    onChange={(e) => setOccurredAt(e.target.value)}
+                    className="w-full bg-slate-50/80 focus:bg-white border border-slate-200 p-3 rounded-xl outline-none focus:ring-2 focus:ring-teal-400 text-sm transition"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-bold text-slate-700 mb-1.5">{ui.placeLabel}</label>
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      value={place}
+                      onChange={(e) => setPlace(e.target.value)}
+                      placeholder={ui.placePh}
+                      className="flex-1 bg-slate-50/80 focus:bg-white border border-slate-200 p-3 rounded-xl outline-none focus:ring-2 focus:ring-teal-400 text-sm transition"
+                    />
+                    <MicButton onResult={(txt) => setPlace((p) => (p ? `${p} ${txt}` : txt))} />
+                  </div>
+                </div>
+              </div>
+
+              {/* 快速場所膠囊按鈕 */}
+              <div className="flex flex-wrap gap-1.5">
+                {PLACE_PRESETS.map((preset) => (
+                  <button
+                    key={preset}
+                    type="button"
+                    onClick={() => setPlace(preset)}
+                    className={`text-xs font-bold px-3 py-1.5 rounded-full border transition ${
+                      place === preset
+                        ? 'bg-teal-600 text-white border-teal-600 shadow-sm'
+                        : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-teal-50 hover:text-teal-700'
+                    }`}
+                  >
+                    📍 {preset}
+                  </button>
+                ))}
+              </div>
+
+              {/* 活動多選 */}
+              <div>
+                <label className="block text-sm font-bold text-slate-700 mb-2">{ui.activityLabel}</label>
+                <div className="flex flex-wrap gap-2">
+                  {ACTIVITY_PRESETS.map((act) => {
+                    const active = activities.includes(act);
+                    return (
+                      <button
+                        key={act}
+                        type="button"
+                        onClick={() => toggleActivity(act)}
+                        className={`text-xs font-bold px-3 py-1.5 rounded-xl border transition ${
+                          active
+                            ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm'
+                            : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-indigo-50'
+                        }`}
+                      >
+                        {active ? '✓ ' : '+ '}
+                        {act}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* 飲食內容（可跳去外食拍照快篩一鍵帶入） */}
+              <div>
+                <div className="flex items-center justify-between gap-2 mb-1.5">
+                  <label className="block text-sm font-bold text-slate-700">{ui.dietLabel}</label>
+                  <button
+                    type="button"
+                    onClick={() => setSubTab('menu')}
+                    className="text-xs font-bold text-blue-600 hover:underline flex items-center gap-1"
+                  >
+                    <Camera size={13} /> {isZh ? '拍攝外食菜單自動帶入' : 'Scan menu to fill'}
+                  </button>
+                </div>
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    value={diet}
+                    onChange={(e) => setDiet(e.target.value)}
+                    placeholder={ui.dietPh}
+                    className="flex-1 bg-slate-50/80 focus:bg-white border border-slate-200 p-3 rounded-xl outline-none focus:ring-2 focus:ring-teal-400 text-sm transition"
+                  />
+                  <MicButton onResult={(txt) => setDiet((d) => (d ? `${d}、${txt}` : txt))} />
+                </div>
+                {matchedFlags.length > 0 && (
+                  <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                    <span className="text-[11px] font-bold text-amber-700">
+                      {isZh ? '菜單標記成分：' : 'Flagged:'}
+                    </span>
+                    {matchedFlags.map((fl, i) => (
+                      <span key={i} className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 flex items-center gap-1">
+                        {fl}
+                        <button
+                          type="button"
+                          onClick={() => setMatchedFlags((prev) => prev.filter((_, idx) => idx !== i))}
+                          className="hover:text-rose-600"
+                        >
+                          ×
+                        </button>
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* 當下環境資訊（自動定位帶入） */}
+              <div className="bg-slate-50/80 p-4 rounded-2xl border border-slate-200/70 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-sm font-bold text-slate-700 flex items-center gap-1.5">
+                    🌡️ {ui.envLabel}
+                  </span>
+                  <button
+                    type="button"
+                    disabled={fetchingEnv}
+                    onClick={handleFetchEnvironment}
+                    className="px-3.5 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold shadow-sm transition disabled:opacity-50 flex items-center gap-1.5"
+                  >
+                    <MapPin size={14} />
+                    <span>{fetchingEnv ? ui.fetchingEnv : ui.fetchEnvBtn}</span>
+                  </button>
+                </div>
+                <div className="grid grid-cols-3 gap-2.5">
+                  <div>
+                    <label className="block text-[11px] font-bold text-slate-500 mb-1">{ui.tempLabel}</label>
+                    <input
+                      type="number"
+                      placeholder="28"
+                      value={envTemp}
+                      onChange={(e) => setEnvTemp(e.target.value)}
+                      className="w-full bg-white border border-slate-200 px-3 py-2 rounded-xl text-sm font-bold outline-none focus:ring-2 focus:ring-sky-400"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-bold text-slate-500 mb-1">{ui.humidLabel}</label>
+                    <input
+                      type="number"
+                      placeholder="70"
+                      value={envHumid}
+                      onChange={(e) => setEnvHumid(e.target.value)}
+                      className="w-full bg-white border border-slate-200 px-3 py-2 rounded-xl text-sm font-bold outline-none focus:ring-2 focus:ring-sky-400"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-bold text-slate-500 mb-1">{ui.aqiLabel}</label>
+                    <input
+                      type="number"
+                      placeholder="35"
+                      value={envAqi}
+                      onChange={(e) => setEnvAqi(e.target.value)}
+                      className="w-full bg-white border border-slate-200 px-3 py-2 rounded-xl text-sm font-bold outline-none focus:ring-2 focus:ring-sky-400"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* 發作關聯標記 */}
+              <div className={`p-4 rounded-2xl border transition ${hasFlare ? 'bg-rose-50/70 border-rose-200' : 'bg-slate-50/80 border-slate-200/70'}`}>
+                <label className="block text-sm font-bold text-slate-800 mb-2.5">{ui.flareCheckLabel}</label>
+                <div className="grid grid-cols-2 gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => setHasFlare(false)}
+                    className={`py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm border transition ${
+                      !hasFlare
+                        ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm'
+                        : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100'
+                    }`}
+                  >
+                    🟢 {ui.noFlare}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setHasFlare(true)}
+                    className={`py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm border transition ${
+                      hasFlare
+                        ? 'bg-rose-600 text-white border-rose-600 shadow-sm'
+                        : 'bg-white text-slate-600 border-slate-200 hover:bg-rose-50'
+                    }`}
+                  >
+                    🟠 {ui.hasFlare}
+                  </button>
+                </div>
+
+                {hasFlare && (
+                  <div className="mt-4 pt-3.5 border-t border-rose-200/70 space-y-3 animate-[fadeIn_0.2s_ease-out]">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div>
+                        <label className="block text-xs font-bold text-rose-700 mb-1.5">{ui.flareDelay}</label>
+                        <div className="flex flex-wrap gap-1.5">
+                          {FLARE_DELAY_OPTIONS.map((opt) => (
+                            <button
+                              key={opt.val}
+                              type="button"
+                              onClick={() => setFlareDelay(opt.val)}
+                              className={`text-xs font-bold px-2.5 py-1.5 rounded-lg border transition ${
+                                flareDelay === opt.val
+                                  ? 'bg-rose-600 text-white border-rose-600'
+                                  : 'bg-white text-slate-600 border-rose-200'
+                              }`}
+                            >
+                              {opt.label}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                      <div>
+                        <label className="flex justify-between text-xs font-bold text-rose-700 mb-1.5">
+                          <span>{ui.itchScore} (0–10)</span>
+                          <span className="text-base font-black">{itchLevel}</span>
+                        </label>
+                        <input
+                          type="range"
+                          min="0"
+                          max="10"
+                          value={itchLevel}
+                          onChange={(e) => setItchLevel(Number(e.target.value))}
+                          className="w-full accent-rose-600"
+                        />
+                      </div>
+                    </div>
+                    <input
+                      type="text"
+                      value={flarePart}
+                      onChange={(e) => setFlarePart(e.target.value)}
+                      placeholder={ui.flarePartPh}
+                      className="w-full bg-white border border-rose-200 p-2.5 rounded-xl text-sm outline-none focus:ring-2 focus:ring-rose-400"
+                    />
+                  </div>
+                )}
+              </div>
+
+              {/* 補充備註 */}
+              <div>
+                <label className="block text-sm font-bold text-slate-700 mb-1.5">{ui.noteLabel}</label>
+                <input
+                  type="text"
+                  value={note}
+                  onChange={(e) => setNote(e.target.value)}
+                  placeholder={ui.notePh}
+                  className="w-full bg-slate-50/80 focus:bg-white border border-slate-200 p-3 rounded-xl outline-none focus:ring-2 focus:ring-teal-400 text-sm transition"
+                />
+              </div>
+
+              <button
+                type="submit"
+                disabled={isSaving}
+                className={`w-full py-3.5 ${tColor.bg} ${tColor.hover} text-white font-extrabold rounded-2xl shadow-md transition active:scale-[0.98] disabled:opacity-50`}
+              >
+                {isSaving ? '...' : editingId ? ui.updateBtn : ui.saveBtn}
+              </button>
+            </form>
+          </div>
+
+          {/* 行程足跡時間軸卡片 */}
+          <div className="bg-white p-5 sm:p-6 rounded-3xl shadow-[0_4px_20px_rgba(15,23,42,0.04)] border border-slate-100">
+            <div className="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b border-slate-100">
+              <h3 className="font-extrabold text-lg text-slate-900 flex items-center gap-2">
+                <Clock size={19} className="text-teal-600" />
+                {ui.timelineTitle}
+                <span className="text-xs font-bold bg-slate-100 text-slate-500 px-2.5 py-0.5 rounded-full">
+                  {records.length}
+                </span>
+              </h3>
+              <div className="flex gap-1.5 bg-slate-100 p-1 rounded-xl">
+                <button
+                  type="button"
+                  onClick={() => setFilterMode('all')}
+                  className={`px-3 py-1 rounded-lg text-xs font-bold transition ${
+                    filterMode === 'all' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500'
+                  }`}
+                >
+                  {ui.filterAll} ({records.length})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setFilterMode('flare')}
+                  className={`px-3 py-1 rounded-lg text-xs font-bold transition ${
+                    filterMode === 'flare' ? 'bg-rose-500 text-white shadow-sm' : 'text-slate-500'
+                  }`}
+                >
+                  {ui.filterFlare} ({flareLinkedRecords.length})
+                </button>
+              </div>
+            </div>
+
+            {records.length > 0 && (
+              <div className="relative mb-4">
+                <Search size={16} className="text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  type="text"
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  placeholder={ui.searchPh}
+                  className="w-full pl-9 pr-8 py-2.5 bg-slate-50/80 focus:bg-white border border-slate-200 rounded-xl text-sm outline-none focus:ring-2 focus:ring-teal-400"
+                />
+                {searchTerm && (
+                  <button
+                    type="button"
+                    onClick={() => setSearchTerm('')}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                  >
+                    <X size={15} />
+                  </button>
+                )}
+              </div>
+            )}
+
+            {loadingRecs ? (
+              <div className="py-10 text-center text-sm font-bold text-slate-400 animate-pulse">Loading...</div>
+            ) : filteredRecords.length === 0 ? (
+              <div className="py-10 px-4 text-center bg-slate-50/70 rounded-2xl border border-dashed border-slate-200 text-sm font-semibold text-slate-400">
+                {ui.emptyTimeline}
+              </div>
+            ) : (
+              <div className="space-y-3 max-h-[520px] overflow-y-auto pr-1">
+                {filteredRecords.map((rec) => {
+                  const linked = isFlareLinked(rec);
+                  return (
+                    <div
+                      key={rec.id}
+                      className={`p-4 rounded-2xl border transition ${
+                        linked
+                          ? 'bg-rose-50/50 border-rose-200/80'
+                          : 'bg-slate-50/80 border-slate-100'
+                      }`}
+                    >
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="flex-1 min-w-0 space-y-1.5">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="text-xs font-bold text-slate-500 flex items-center gap-1">
+                              <Clock size={12} />
+                              {new Date(rec.timestamp).toLocaleString(isZh ? 'zh-TW' : 'en-US', {
+                                year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit'
+                              })}
+                            </span>
+                            {linked && (
+                              <span className="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700 border border-rose-200">
+                                🟠 {isZh ? '伴隨發作' : 'Flare Linked'}
+                                {rec.itchLevel > 0 ? ` · ${isZh ? '癢感' : 'Itch'} ${rec.itchLevel}/10` : ''}
+                                {rec.flareDelay ? ` (${getDelayLabel(rec.flareDelay)})` : ''}
+                              </span>
+                            )}
+                          </div>
+
+                          <div className="font-extrabold text-base text-slate-900 break-words">
+                            📍 {rec.place}
+                          </div>
+
+                          {rec.diet && (
+                            <div className="text-sm font-semibold text-slate-700 break-words">
+                              🍽️ {rec.diet}
+                            </div>
+                          )}
+
+                          {rec.flarePart && (
+                            <div className="text-xs font-bold text-rose-600">
+                              🩹 {isZh ? '發作部位' : 'Area'}：{rec.flarePart}
+                            </div>
+                          )}
+
+                          <div className="flex flex-wrap gap-1.5 pt-1">
+                            {(rec.activities || []).map((a, idx) => (
+                              <span key={idx} className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100">
+                                {a}
+                              </span>
+                            ))}
+                            {(rec.matchedFlags || []).map((fl, idx) => (
+                              <span key={`fl-${idx}`} className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200">
+                                ⚠️ {fl}
+                              </span>
+                            ))}
+                            {rec.env?.temp !== null && rec.env?.temp !== undefined && (
+                              <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-100">
+                                🌡️ {rec.env.temp}°C
+                              </span>
+                            )}
+                            {rec.env?.humidity !== null && rec.env?.humidity !== undefined && (
+                              <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-100">
+                                💧 {rec.env.humidity}%
+                              </span>
+                            )}
+                            {rec.env?.aqi !== null && rec.env?.aqi !== undefined && (
+                              <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-100">
+                                🍃 AQI {rec.env.aqi}
+                              </span>
+                            )}
+                          </div>
+
+                          {rec.note && (
+                            <p className="text-xs text-slate-500 pt-0.5">📝 {rec.note}</p>
+                          )}
+                        </div>
+
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => handleEditRecord(rec)}
+                            className="p-2 rounded-xl bg-white border border-slate-200 text-slate-500 hover:text-teal-600 hover:border-teal-200 transition shadow-sm"
+                            title={isZh ? '編輯' : 'Edit'}
+                          >
+                            <Pencil size={15} />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setDeleteTarget(rec)}
+                            className="p-2 rounded-xl bg-white border border-slate-200 text-slate-500 hover:text-rose-600 hover:border-rose-200 transition shadow-sm"
+                            title={isZh ? '刪除' : 'Delete'}
+                          >
+                            <Trash2 size={15} />
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* ================= 子分頁 2：外食菜單拍照比對（獨立實作） ================= */}
+      {subTab === 'menu' && (
+        <div className="space-y-6 animate-[fadeIn_0.25s_ease-out]">
+          {/* 家長關注成分設定卡 */}
+          <div className="bg-white p-5 sm:p-6 rounded-3xl shadow-[0_4px_20px_rgba(15,23,42,0.04)] border border-slate-100 space-y-4">
+            <div>
+              <h3 className="text-lg font-extrabold text-slate-900 flex items-center gap-2">
+                🛡️ {ui.watchlistTitle}
+              </h3>
+              <p className="text-xs text-slate-500 mt-1">{ui.watchlistDesc}</p>
+            </div>
+
+            <div className="flex flex-wrap gap-2">
+              {Array.from(new Set([...DEFAULT_WATCHLIST, ...watchlist])).map((wItem) => {
+                const selected = watchlist.includes(wItem);
+                return (
+                  <button
+                    key={wItem}
+                    type="button"
+                    onClick={() => toggleWatchItem(wItem)}
+                    className={`text-xs font-bold px-3 py-1.5 rounded-full border transition ${
+                      selected
+                        ? 'bg-amber-500 text-white border-amber-500 shadow-sm'
+                        : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-amber-50'
+                    }`}
+                  >
+                    {selected ? '✓ ' : '+ '}
+                    {wItem}
+                  </button>
+                );
+              })}
+            </div>
+
+            <form onSubmit={addCustomWatchItem} className="flex gap-2">
+              <input
+                type="text"
+                value={customWatchInput}
+                onChange={(e) => setCustomWatchInput(e.target.value)}
+                placeholder={ui.addWatchPh}
+                className="flex-1 bg-slate-50/80 focus:bg-white border border-slate-200 px-3.5 py-2.5 rounded-xl text-sm outline-none focus:ring-2 focus:ring-amber-400"
+              />
+              <button
+                type="submit"
+                className="px-4 py-2.5 bg-amber-500 hover:bg-amber-600 text-white font-bold rounded-xl text-sm flex items-center gap-1 shadow-sm transition shrink-0"
+              >
+                <Plus size={16} /> {isZh ? '加入' : 'Add'}
+              </button>
+            </form>
+          </div>
+
+          {/* 拍攝或上傳外食菜單卡 */}
+          <div className="bg-white p-5 sm:p-6 rounded-3xl shadow-[0_4px_20px_rgba(15,23,42,0.04)] border border-slate-100 space-y-4">
+            <div>
+              <h3 className="text-lg font-extrabold text-slate-900 flex items-center gap-2">
+                <Utensils size={20} className="text-blue-600" />
+                {ui.menuScanTitle}
+              </h3>
+              <p className="text-xs text-slate-500 mt-1">{ui.menuScanDesc}</p>
+            </div>
+
+            <input
+              type="file"
+              accept="image/*"
+              ref={menuFileInputRef}
+              onChange={handleMenuFileChange}
+              className="hidden"
+            />
+
+            <div className="grid grid-cols-2 gap-4">
+              <button
+                type="button"
+                onClick={openMenuCamera}
+                className="flex flex-col items-center justify-center p-5 bg-slate-50/80 rounded-2xl border border-slate-200/80 hover:bg-blue-50/70 hover:border-blue-200 active:scale-95 transition"
+              >
+                <Camera size={32} className="text-blue-500 mb-2" />
+                <span className="font-bold text-slate-700 text-sm">{ui.cameraBtn}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => menuFileInputRef.current?.click()}
+                className="flex flex-col items-center justify-center p-5 bg-slate-50/80 rounded-2xl border border-slate-200/80 hover:bg-indigo-50/70 hover:border-indigo-200 active:scale-95 transition"
+              >
+                <Upload size={32} className="text-indigo-500 mb-2" />
+                <span className="font-bold text-slate-700 text-sm">{ui.uploadBtn}</span>
+              </button>
+            </div>
+
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (!manualDishInput.trim()) return;
+                setMenuImageSrc(null);
+                analyzeMenuInput(null, manualDishInput.trim());
+              }}
+              className="flex gap-2"
+            >
+              <input
+                type="text"
+                value={manualDishInput}
+                onChange={(e) => setManualDishInput(e.target.value)}
+                placeholder={ui.manualMenuPh}
+                className="flex-1 bg-slate-50/80 focus:bg-white border border-slate-200 px-3.5 py-3 rounded-xl text-sm outline-none focus:ring-2 focus:ring-blue-400"
+              />
+              <button
+                type="submit"
+                disabled={isAnalyzingMenu}
+                className="px-4 py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl text-sm shadow-sm transition disabled:opacity-50 shrink-0"
+              >
+                {ui.manualMenuBtn}
+              </button>
+            </form>
+
+            {menuImageSrc && (
+              <div className="rounded-2xl overflow-hidden border border-slate-200">
+                <img src={menuImageSrc} alt="Menu" className="w-full h-52 object-cover" />
+              </div>
+            )}
+
+            {isAnalyzingMenu && (
+              <div className="py-8 flex flex-col items-center justify-center">
+                <div className="w-10 h-10 border-4 border-blue-100 border-t-blue-600 rounded-full animate-spin mb-3"></div>
+                <p className="text-sm font-bold text-slate-600">{ui.analyzingMenu}</p>
+              </div>
+            )}
+
+            {menuResult && !isAnalyzingMenu && (
+              <div className="rounded-2xl border border-slate-200 overflow-hidden animate-[fadeIn_0.3s_ease-out]">
+                <div
+                  className={`p-4 text-white font-extrabold flex items-center gap-2 ${
+                    menuResult.risk_level === 'safe'
+                      ? 'bg-emerald-500'
+                      : menuResult.risk_level === 'caution'
+                      ? 'bg-amber-500'
+                      : 'bg-rose-500'
+                  }`}
+                >
+                  {menuResult.risk_level === 'safe' ? <CheckCircle size={22} /> : <AlertTriangle size={22} />}
+                  <span>{menuResult.dish_name || (isZh ? '菜單比對結果' : 'Menu Analysis')}</span>
+                </div>
+
+                <div className="p-4 sm:p-5 bg-slate-50/70 space-y-4">
+                  {Array.isArray(menuResult.detected_dishes) && menuResult.detected_dishes.length > 0 && (
+                    <div>
+                      <div className="text-xs font-bold text-slate-500 mb-1.5">
+                        {isZh ? '辨識出的菜色項目' : 'Identified Dishes'}
+                      </div>
+                      <div className="flex flex-wrap gap-1.5">
+                        {menuResult.detected_dishes.map((d, idx) => (
+                          <span key={idx} className="text-xs font-bold px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-700">
+                            {d}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {Array.isArray(menuResult.matched_allergens) && menuResult.matched_allergens.length > 0 && (
+                    <div>
+                      <div className="text-xs font-bold text-rose-600 mb-1.5">
+                        🚨 {isZh ? '命中已知過敏原' : 'Matched Known Allergens'}
+                      </div>
+                      <div className="flex flex-wrap gap-1.5">
+                        {menuResult.matched_allergens.map((a, idx) => (
+                          <span key={idx} className="text-xs font-extrabold px-2.5 py-1 rounded-full bg-rose-100 text-rose-700 border border-rose-200">
+                            {a}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {Array.isArray(menuResult.matched_watchlist) && menuResult.matched_watchlist.length > 0 && (
+                    <div>
+                      <div className="text-xs font-bold text-amber-700 mb-1.5">
+                        ⚠️ {isZh ? '命中家長關注成分' : 'Matched Parent Watchlist'}
+                      </div>
+                      <div className="flex flex-wrap gap-1.5">
+                        {menuResult.matched_watchlist.map((w, idx) => (
+                          <span key={idx} className="text-xs font-extrabold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 border border-amber-200">
+                            {w}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="p-3.5 rounded-xl bg-white border border-slate-200 text-sm text-slate-700 whitespace-pre-wrap leading-relaxed">
+                    {menuResult.summary}
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={applyMenuResultToForm}
+                    className="w-full py-3.5 bg-teal-600 hover:bg-teal-700 text-white font-extrabold rounded-xl shadow-sm transition flex items-center justify-center gap-2"
+                  >
+                    <Plus size={18} />
+                    <span>{ui.applyToLogBtn}</span>
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* ================= 子分頁 3：發作交叉比對與誘因線索 ================= */}
+      {subTab === 'clues' && (
+        <div className="space-y-6 animate-[fadeIn_0.25s_ease-out]">
+          {/* 數據總覽三格卡 */}
+          <div className="grid grid-cols-3 gap-3 sm:gap-4">
+            <div className="bg-white p-4 rounded-3xl shadow-[0_4px_20px_rgba(15,23,42,0.04)] border border-slate-100 text-center">
+              <div className="text-xs font-bold text-slate-500">{isZh ? '累計行程足跡' : 'Total Logs'}</div>
+              <div className="text-2xl sm:text-3xl font-black text-teal-600 mt-1">{records.length}</div>
+            </div>
+            <div className="bg-white p-4 rounded-3xl shadow-[0_4px_20px_rgba(15,23,42,0.04)] border border-slate-100 text-center">
+              <div className="text-xs font-bold text-slate-500">{isZh ? '發作關聯紀錄' : 'Flare Linked'}</div>
+              <div className="text-2xl sm:text-3xl font-black text-rose-600 mt-1">{flareLinkedRecords.length}</div>
+            </div>
+            <div className="bg-white p-4 rounded-3xl shadow-[0_4px_20px_rgba(15,23,42,0.04)] border border-slate-100 text-center">
+              <div className="text-xs font-bold text-slate-500">{isZh ? '涵蓋場所數' : 'Venues'}</div>
+              <div className="text-2xl sm:text-3xl font-black text-indigo-600 mt-1">{uniquePlaceCount}</div>
+            </div>
+          </div>
+
+          {/* 高頻共現線索分析卡 */}
+          <div className="bg-white p-5 sm:p-6 rounded-3xl shadow-[0_4px_20px_rgba(15,23,42,0.04)] border border-slate-100 space-y-5">
+            <div className="pb-3 border-b border-slate-100">
+              <h3 className="text-lg sm:text-xl font-extrabold text-slate-900 flex items-center gap-2">
+                <Sparkles size={20} className="text-violet-600" />
+                {ui.cluesTitle}
+              </h3>
+            </div>
+
+            {!hasEnoughClueData ? (
+              <div className="p-6 sm:p-8 rounded-2xl bg-amber-50/70 border border-amber-200 text-center space-y-3">
+                <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300 font-black text-base">
+                  ⏳ {ui.insufficientTitle}
+                </div>
+                <p className="text-sm text-amber-900/90 max-w-lg mx-auto leading-relaxed">
+                  {ui.insufficientDesc}
+                </p>
+                <div className="text-xs font-extrabold text-amber-700">
+                  {isZh
+                    ? `目前發作關聯進度：${flareLinkedRecords.length} / 3 筆`
+                    : `Progress: ${flareLinkedRecords.length} / 3 flare-linked records`}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setSubTab('log')}
+                  className="mt-2 px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm shadow-sm transition"
+                >
+                  {isZh ? '前往新增行程足跡' : 'Add Footprint Record'}
+                </button>
+              </div>
+            ) : (
+              <>
+                {/* 共現因子長條圖 */}
+                {clueChartData.length > 0 && (
+                  <div>
+                    <div className="text-xs font-bold text-slate-500 mb-3">
+                      {isZh ? '📊 發作前後反覆共同出現的高頻線索（次數統計）' : '📊 Top Co-occurring Clues Around Flare Events'}
+                    </div>
+                    <div className="h-56 w-full">
+                      <ResponsiveContainer width="100%" height="100%">
+                        <BarChart data={clueChartData} margin={{ top: 10, right: 12, left: -18, bottom: 8 }}>
+                          <XAxis dataKey="name" tick={{ fontSize: 11 }} />
+                          <YAxis allowDecimals={false} tick={{ fontSize: 12 }} />
+                          <Tooltip contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 4px 12px rgb(0 0 0 / 0.1)' }} />
+                          <Bar dataKey="count" radius={[8, 8, 0, 0]}>
+                            {clueChartData.map((entry, idx) => (
+                              <Cell key={idx} fill={['#0d9488', '#7c3aed', '#f59e0b', '#e11d48', '#2563eb', '#10b981', '#6366f1'][idx % 7]} />
+                            ))}
+                          </Bar>
+                        </BarChart>
+                      </ResponsiveContainer>
+                    </div>
+
+                    <div className="flex flex-wrap gap-2 mt-3">
+                      {clueChartData.map((c, idx) => (
+                        <span key={idx} className="text-xs font-bold px-3 py-1 rounded-full bg-slate-50 text-slate-700 border border-slate-200">
+                          [{c.category}] {c.name} × {c.count}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* AI 生活線索整理區 */}
+                <div className="pt-4 border-t border-slate-100 space-y-4">
+                  <button
+                    type="button"
+                    disabled={isAnalyzingClues}
+                    onClick={runAIClueAnalysis}
+                    className="w-full py-3.5 bg-violet-600 hover:bg-violet-700 text-white font-extrabold rounded-2xl shadow-md transition disabled:opacity-50 flex items-center justify-center gap-2"
+                  >
+                    <Sparkles size={18} />
+                    <span>{isAnalyzingClues ? ui.aiClueLoading : ui.aiClueBtn}</span>
+                  </button>
+
+                  {aiClueReport && (
+                    <div className="p-5 rounded-2xl bg-indigo-50/50 border border-indigo-100 space-y-4 animate-[fadeIn_0.3s_ease-out]">
+                      <div className="text-sm sm:text-base text-slate-800 whitespace-pre-wrap leading-relaxed">
+                        {aiClueReport}
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handleSendToLine(`🧭 異起舒膚｜DermaCare 行程足跡誘因線索：\n\n${aiClueReport}`)}
+                        className="w-full py-3 bg-[#06C755] hover:bg-[#05b34c] text-white font-bold rounded-xl shadow-sm transition flex items-center justify-center gap-2"
+                      >
+                        <Share2 size={18} /> {t('send_line')}
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </>
+            )}
+
+            {/* 醫療界線固定聲明 */}
+            <div className="p-3.5 rounded-2xl bg-slate-50/80 border border-slate-200/80 text-xs text-slate-500 leading-relaxed flex items-start gap-2">
+              <AlertCircle size={16} className="text-slate-400 shrink-0 mt-0.5" />
+              <span>{ui.disclaimer}</span>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+/* 📸 異位性皮膚炎專屬模組 2：發作快照與症狀日誌（多圖保存、癢痛評分、24h行程關聯、前後對比） */
+const ADF2FlareSnapshotView = () => {
+  const {
+    baseUser, appUser, db, appId, lang, t, tColor,
+    setView, setActiveTab, showToast, addExp, handleSendToLine
+  } = useAppContext();
+
+  const isZh = lang.startsWith('zh');
+  const formatLocalDateTime = (ms = Date.now()) => {
+    const d = new Date(ms);
+    const pad = (n) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  };
+
+  const DURATION_PRESETS = isZh
+    ? ['約 30 分鐘', '約 1 小時', '約 3 小時', '約半天', '整天／持續中']
+    : ['~30 min', '~1 hour', '~3 hours', '~Half day', 'All day / Ongoing'];
+
+  const BODY_PART_PRESETS = isZh
+    ? ['左手肘內側', '右手肘內側', '左膝窩', '右膝窩', '臉頰／下巴', '頸部／耳後', '手腕／手背', '腳踝／足背', '軀幹／背部']
+    : ['Left Inner Elbow', 'Right Inner Elbow', 'Left Behind Knee', 'Right Behind Knee', 'Cheeks / Chin', 'Neck / Behind Ears', 'Wrists / Hands', 'Ankles / Feet', 'Torso / Back'];
+
+  const SKIN_CHANGE_PRESETS = isZh
+    ? ['紅斑泛紅', '乾燥脫屑', '抓痕破皮', '水泡滲液', '結痂', '皮膚增厚／粗糙', '腫脹發熱']
+    : ['Redness / Erythema', 'Dryness / Flaking', 'Scratch Marks', 'Oozing / Blisters', 'Crusting', 'Thickened Skin', 'Swelling / Warmth'];
+
+  const ui = {
+    title: t('ad_m2_title'),
+    tabNew: isZh ? '新增發作快照' : 'New Snapshot',
+    tabHistory: isZh ? '發作日誌與相簿' : 'History & Album',
+    tabCompare: isZh ? '前後照片對比' : 'Before & After',
+    photoTitle: isZh ? '發作照片（最多 4 張，依日期保存）' : 'Flare Photos (Up to 4, Saved by Date)',
+    takePhoto: isZh ? '立即拍照' : 'Take Photo',
+    uploadPhoto: isZh ? '上傳照片' : 'Upload Photos',
+    statusTitle: isZh ? '發作當下狀況' : 'Flare Status',
+    flareTime: isZh ? '發作時間' : 'Onset Time',
+    durationLabel: isZh ? '持續時間' : 'Duration',
+    durationPh: isZh ? '例如：約 3 小時' : 'e.g. ~3 hours',
+    bodyPartLabel: isZh ? '發作部位（可複選或自行輸入）*' : 'Affected Areas (Multi-select or custom)*',
+    bodyPartCustomPh: isZh ? '其他部位（例如：眼皮、手指關節）' : 'Other area (e.g. eyelids, knuckles)',
+    itchLabel: isZh ? '癢感評分 (0–10)' : 'Itch Score (0–10)',
+    painLabel: isZh ? '痛感評分 (0–10)' : 'Pain Score (0–10)',
+    skinChangeLabel: isZh ? '當下皮膚變化（可複選）' : 'Visible Skin Changes',
+    envLabel: isZh ? '當下環境資訊（選填，可自動抓取）' : 'Ambient Environment (Optional)',
+    fetchEnvBtn: isZh ? '定位抓取溫濕度' : 'Auto-Fetch Weather',
+    fetchingEnv: isZh ? '讀取中...' : 'Fetching...',
+    noteLabel: isZh ? '發作過程與感受備註' : 'Additional Notes',
+    notePh: isZh ? '例如：半夜癢醒抓到破皮、洗完澡特別刺痛...' : 'e.g. Woke up itching at night, stinging after shower...',
+    saveBtn: isZh ? '儲存這筆發作快照' : 'Save Flare Snapshot',
+    updateBtn: isZh ? '更新這筆發作快照' : 'Update Flare Snapshot',
+    redFlagTitle: isZh ? '紅旗警訊提醒：留意傷口感染風險' : 'Red Flag Notice: Watch for Signs of Infection',
+    redFlagDesc: isZh
+      ? '您勾選了「水泡滲液／腫脹發熱」或痛感偏高，搔抓後的開放性傷口可能增加細菌感染或蜂窩性組織炎風險。若合併持續滲膿、紅腫擴大或發燒，請儘速就醫由皮膚科醫師評估。'
+      : 'You noted oozing/swelling or high pain. Scratched skin can increase bacterial infection risk. If you notice pus, spreading redness, or fever, please seek medical care promptly.',
+    emptyHistory: isZh ? '尚無發作快照紀錄，請從上方「新增發作快照」留下第一筆發作當下的照片與症狀紀錄！' : 'No flare snapshots yet. Create your first snapshot in the first tab!',
+    searchPh: isZh ? '搜尋部位、皮膚變化或備註...' : 'Search body area, skin changes, or notes...',
+    compareHint: isZh ? '選擇兩筆不同時間的發作快照，即可並排檢視照片前後差異與癢痛指數變化。' : 'Select two flare snapshots to compare photos and itch/pain changes side by side.',
+    compareNeedTwo: isZh ? '需要至少 2 筆發作快照才能進行前後日期對比，請先再記錄一筆發作快照！' : 'At least 2 flare snapshots are needed for before-and-after comparison.',
+    beforeLabel: isZh ? '前期快照（較早）' : 'Earlier Snapshot (Before)',
+    afterLabel: isZh ? '近期快照（較晚）' : 'Later Snapshot (After)',
+    aiCompareBtn: isZh ? 'AI 整理兩次紀錄的客觀差異（供回診口述）' : 'AI Summarize Differences for Doctor Visit',
+    aiCompareLoading: isZh ? '正在整理兩次快照的症狀與照片差異...' : 'Summarizing symptom & photo changes...',
+    disclaimer: isZh
+      ? '醫療界線聲明：發作照片與症狀評分僅供居家病程追蹤與醫師回診參考，AI 整理結果不構成醫療診斷，亦不取代專業醫師評估。'
+      : 'Medical Boundary Notice: Flare photos and symptom scores are for home tracking and clinical consultation reference only, and do not replace professional medical diagnosis.',
+    delTitle: isZh ? '確認刪除此筆發作快照？' : 'Delete this flare snapshot?',
+    delDesc: isZh ? '刪除後照片與症狀紀錄將無法復原。' : 'Deleted photos and symptom data cannot be recovered.'
+  };
+
+  const [subTab, setSubTab] = useState('new'); // 'new' | 'history' | 'compare'
+  const [flares, setFlares] = useState([]);
+  const [footprints, setFootprints] = useState([]);
+  const [loadingData, setLoadingData] = useState(false);
+
+  // 表單狀態
+  const [editingId, setEditingId] = useState(null);
+  const [occurredAt, setOccurredAt] = useState(() => formatLocalDateTime());
+  const [durationText, setDurationText] = useState(isZh ? '約 1 小時' : '~1 hour');
+  const [bodyParts, setBodyParts] = useState([]);
+  const [customBodyPart, setCustomBodyPart] = useState('');
+  const [itchLevel, setItchLevel] = useState(6);
+  const [painLevel, setPainLevel] = useState(3);
+  const [skinChanges, setSkinChanges] = useState([]);
+  const [photos, setPhotos] = useState([]); // Array of compressed JPEG dataURLs (max 4)
+  const [envTemp, setEnvTemp] = useState('');
+  const [envHumid, setEnvHumid] = useState('');
+  const [envAqi, setEnvAqi] = useState('');
+  const [fetchingEnv, setFetchingEnv] = useState(false);
+  const [note, setNote] = useState('');
+  const [isSaving, setIsSaving] = useState(false);
+
+  // 相機與預覽燈箱
+  const [cameraOpen, setCameraOpen] = useState(false);
+  const [streamTick, setStreamTick] = useState(0);
+  const [lightboxPhoto, setLightboxPhoto] = useState(null);
+  const fileInputRef = useRef(null);
+  const videoRef = useRef(null);
+  const canvasRef = useRef(null);
+  const streamRef = useRef(null);
+
+  // 歷史篩選、刪除與對比狀態
+  const [searchTerm, setSearchTerm] = useState('');
+  const [partFilter, setPartFilter] = useState('all');
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [compareBeforeId, setCompareBeforeId] = useState('');
+  const [compareAfterId, setCompareAfterId] = useState('');
+  const [beforePhotoIdx, setBeforePhotoIdx] = useState(0);
+  const [afterPhotoIdx, setAfterPhotoIdx] = useState(0);
+  const [aiCompareText, setAiCompareText] = useState('');
+  const [isComparingAI, setIsComparingAI] = useState(false);
+
+  // 壓縮病灶照片，兼顧清晰度與 Firestore 1MB 上限（單張約 40~65KB）
+  const compressFlarePhoto = (dataUrl, maxDim = 640) => new Promise((resolve) => {
+    if (!dataUrl) return resolve(null);
+    const img = new Image();
+    img.onload = () => {
+      const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+      const w = Math.max(1, Math.round(img.width * scale));
+      const h = Math.max(1, Math.round(img.height * scale));
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, w, h);
+      resolve(canvas.toDataURL('image/jpeg', 0.62));
+    };
+    img.onerror = () => resolve(null);
+    img.src = dataUrl;
+  });
+
+  // 讀取 ad_flares 與 ad_footprints（供自動關聯發作前 24 小時行程與飲食）
+  useEffect(() => {
+    if (!baseUser || !appUser) return;
+    let mounted = true;
+    setLoadingData(true);
+    Promise.all([
+      getDocs(query(collection(db, 'artifacts', appId, 'public', 'data', 'ad_flares'))),
+      getDocs(query(collection(db, 'artifacts', appId, 'public', 'data', 'ad_footprints'))).catch(() => ({ docs: [] }))
+    ])
+      .then(([flareSnap, fpSnap]) => {
+        if (!mounted) return;
+        const flareList = flareSnap.docs
+          .map((d) => ({ id: d.id, ...d.data() }))
+          .filter((d) => d.username === appUser)
+          .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+        setFlares(flareList);
+
+        const fpList = (fpSnap.docs || [])
+          .map((d) => ({ id: d.id, ...d.data() }))
+          .filter((d) => d.username === appUser)
+          .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+        setFootprints(fpList);
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (mounted) setLoadingData(false);
+      });
+    return () => { mounted = false; };
+  }, [baseUser, appUser, db, appId]);
+
+  // 當有 >= 2 筆發作紀錄時，自動預選最早與最新兩筆供對比
+  useEffect(() => {
+    if (flares.length >= 2) {
+      if (!compareAfterId || !flares.some((f) => f.id === compareAfterId)) {
+        setCompareAfterId(flares[0].id);
+      }
+      if (!compareBeforeId || !flares.some((f) => f.id === compareBeforeId)) {
+        setCompareBeforeId(flares[flares.length - 1].id);
+      }
+    }
+  }, [flares]);
+
+  const stopCamera = () => {
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach((tr) => tr.stop());
+      streamRef.current = null;
+    }
+    setCameraOpen(false);
+  };
+
+  useEffect(() => () => stopCamera(), []);
+
+  useEffect(() => {
+    if (cameraOpen && videoRef.current && streamRef.current) {
+      videoRef.current.srcObject = streamRef.current;
+    }
+  }, [cameraOpen, streamTick]);
+
+  const openCamera = async () => {
+    if (photos.length >= 4) {
+      showToast(isZh ? '每筆發作快照最多保存 4 張照片' : 'Maximum 4 photos per snapshot', 'error');
+      return;
+    }
+    try {
+      const mediaStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+      streamRef.current = mediaStream;
+      setCameraOpen(true);
+      setStreamTick(Date.now());
+    } catch (e) {
+      showToast(t('toast_camera_error'), 'error');
+      setCameraOpen(false);
+    }
+  };
+
+  const capturePhoto = async () => {
+    if (!videoRef.current || !canvasRef.current || !streamRef.current) return;
+    const video = videoRef.current;
+    const canvas = canvasRef.current;
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+    const rawUrl = canvas.toDataURL('image/jpeg', 0.85);
+    stopCamera();
+    const compressed = await compressFlarePhoto(rawUrl, 640);
+    if (compressed) {
+      setPhotos((prev) => [...prev, compressed].slice(0, 4));
+    }
+  };
+
+  const handleFileUpload = async (e) => {
+    const files = Array.from(e.target.files || []);
+    if (files.length === 0) return;
+    const slotsLeft = 4 - photos.length;
+    if (slotsLeft <= 0) {
+      showToast(isZh ? '每筆發作快照最多保存 4 張照片' : 'Maximum 4 photos per snapshot', 'error');
+      return;
+    }
+    const toProcess = files.slice(0, slotsLeft);
+    const compressedList = [];
+    for (const file of toProcess) {
+      const raw = await new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => resolve(ev.target.result);
+        reader.onerror = () => resolve(null);
+        reader.readAsDataURL(file);
+      });
+      if (raw) {
+        const comp = await compressFlarePhoto(raw, 640);
+        if (comp) compressedList.push(comp);
+      }
+    }
+    if (compressedList.length > 0) {
+      setPhotos((prev) => [...prev, ...compressedList].slice(0, 4));
+    }
+    e.target.value = '';
+  };
+
+  const handleFetchEnvironment = async () => {
+    setFetchingEnv(true);
+    try {
+      const loc = await getSmartLocation(true);
+      const [wRes, aRes] = await Promise.all([
+        fetch(`https://api.open-meteo.com/v1/forecast?latitude=${loc.lat}&longitude=${loc.lon}&current=temperature_2m,relative_humidity_2m`),
+        fetch(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${loc.lat}&longitude=${loc.lon}&current=european_aqi`)
+      ]);
+      if (wRes.ok && aRes.ok) {
+        const wData = await wRes.json();
+        const aData = await aRes.json();
+        setEnvTemp(String(Math.round(wData.current.temperature_2m)));
+        setEnvHumid(String(Math.round(wData.current.relative_humidity_2m)));
+        setEnvAqi(String(Math.round(aData.current.european_aqi)));
+        showToast(isZh ? '已自動帶入所在地溫濕度與空品！' : 'Loaded weather & AQI!');
+      } else {
+        throw new Error('Weather unavailable');
+      }
+    } catch (e) {
+      showToast(isZh ? '無法取得即時氣象，您也可以手動輸入' : 'Could not fetch weather', 'error');
+    }
+    setFetchingEnv(false);
+  };
+
+  const toggleInList = (setter, val) => {
+    setter((prev) => (prev.includes(val) ? prev.filter((x) => x !== val) : [...prev, val]));
+  };
+
+  const resetForm = () => {
+    setEditingId(null);
+    setOccurredAt(formatLocalDateTime());
+    setDurationText(isZh ? '約 1 小時' : '~1 hour');
+    setBodyParts([]);
+    setCustomBodyPart('');
+    setItchLevel(6);
+    setPainLevel(3);
+    setSkinChanges([]);
+    setPhotos([]);
+    setEnvTemp('');
+    setEnvHumid('');
+    setEnvAqi('');
+    setNote('');
+  };
+
+  const handleSaveFlare = async (e) => {
+    e.preventDefault();
+    const extraParts = customBodyPart
+      .split(/[,，、]+/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+    const mergedParts = Array.from(new Set([...bodyParts, ...extraParts]));
+
+    if (mergedParts.length === 0) {
+      showToast(isZh ? '請至少選擇或輸入一個發作部位' : 'Please select or enter at least one affected area', 'error');
+      return;
+    }
+
+    setIsSaving(true);
+    try {
+      const ts = occurredAt ? new Date(occurredAt).getTime() : Date.now();
+      const payload = {
+        username: appUser,
+        timestamp: Number.isNaN(ts) ? Date.now() : ts,
+        durationText: durationText.trim() || (isZh ? '約 1 小時' : '~1 hour'),
+        bodyParts: mergedParts,
+        itchLevel: Number(itchLevel),
+        painLevel: Number(painLevel),
+        skinChanges,
+        photos,
+        env: {
+          temp: envTemp !== '' ? Number(envTemp) : null,
+          humidity: envHumid !== '' ? Number(envHumid) : null,
+          aqi: envAqi !== '' ? Number(envAqi) : null
+        },
+        note: note.trim()
+      };
+
+      if (editingId) {
+        await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'ad_flares', editingId), payload);
+        setFlares((prev) => prev.map((f) => (f.id === editingId ? { id: editingId, ...payload } : f)).sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0)));
+        showToast(isZh ? '發作快照已更新！' : 'Flare snapshot updated!');
+      } else {
+        const docRef = await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'ad_flares'), payload);
+        setFlares((prev) => [{ id: docRef.id, ...payload }, ...prev].sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0)));
+        addExp(10);
+        showToast(isZh ? '已儲存發作快照！系統也會自動與行程足跡交叉比對。' : 'Flare snapshot saved!');
+      }
+      resetForm();
+      setSubTab('history');
+    } catch (err) {
+      showToast(isZh ? '儲存失敗（若照片較大請試著減少照片張數）' : 'Save failed. Try fewer photos.', 'error');
+    }
+    setIsSaving(false);
+  };
+
+  const handleEditFlare = (rec) => {
+    setEditingId(rec.id);
+    setOccurredAt(formatLocalDateTime(rec.timestamp || Date.now()));
+    setDurationText(rec.durationText || '');
+    const presetHits = (rec.bodyParts || []).filter((p) => BODY_PART_PRESETS.includes(p));
+    const customHits = (rec.bodyParts || []).filter((p) => !BODY_PART_PRESETS.includes(p));
+    setBodyParts(presetHits);
+    setCustomBodyPart(customHits.join('、'));
+    setItchLevel(rec.itchLevel ?? 5);
+    setPainLevel(rec.painLevel ?? 2);
+    setSkinChanges(Array.isArray(rec.skinChanges) ? rec.skinChanges : []);
+    setPhotos(Array.isArray(rec.photos) ? rec.photos : []);
+    setEnvTemp(rec.env?.temp !== null && rec.env?.temp !== undefined ? String(rec.env.temp) : '');
+    setEnvHumid(rec.env?.humidity !== null && rec.env?.humidity !== undefined ? String(rec.env.humidity) : '');
+    setEnvAqi(rec.env?.aqi !== null && rec.env?.aqi !== undefined ? String(rec.env.aqi) : '');
+    setNote(rec.note || '');
+    setSubTab('new');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const confirmDeleteFlare = async () => {
+    if (!deleteTarget?.id) return;
+    setIsDeleting(true);
+    try {
+      await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'ad_flares', deleteTarget.id));
+      setFlares((prev) => prev.filter((f) => f.id !== deleteTarget.id));
+      if (editingId === deleteTarget.id) resetForm();
+      setDeleteTarget(null);
+      showToast(isZh ? '已刪除此筆發作快照' : 'Flare snapshot deleted');
+    } catch (e) {
+      showToast(isZh ? '刪除失敗，請重試' : 'Delete failed', 'error');
+    }
+    setIsDeleting(false);
+  };
+
+  // 找出該次發作前 24 小時內的「近期行程與飲食」紀錄（串聯模組 1）
+  const getLinkedFootprints = (flareTs) => {
+    return footprints.filter((fp) => {
+      const diff = (flareTs || 0) - (fp.timestamp || 0);
+      return diff >= 0 && diff <= 24 * 60 * 60 * 1000;
+    });
+  };
+
+  const showRedFlag =
+    painLevel >= 7 ||
+    skinChanges.some((c) => /滲液|腫脹發熱|Oozing|Swelling/i.test(c));
+
+  const getScoreBadge = (val) => {
+    if (val >= 7) return 'bg-rose-100 text-rose-700 border-rose-200';
+    if (val >= 4) return 'bg-amber-100 text-amber-800 border-amber-200';
+    return 'bg-emerald-100 text-emerald-700 border-emerald-200';
+  };
+
+  const allLoggedParts = Array.from(new Set(flares.flatMap((f) => f.bodyParts || [])));
+
+  const filteredFlares = flares.filter((f) => {
+    if (partFilter !== 'all' && !(f.bodyParts || []).includes(partFilter)) return false;
+    if (searchTerm.trim()) {
+      const q = searchTerm.trim().toLowerCase();
+      const hay = `${(f.bodyParts || []).join(' ')} ${(f.skinChanges || []).join(' ')} ${f.durationText || ''} ${f.note || ''}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  // 前後對比資料
+  const beforeRec = flares.find((f) => f.id === compareBeforeId) || null;
+  const afterRec = flares.find((f) => f.id === compareAfterId) || null;
+
+  const trendChartData = [...flares]
+    .sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0))
+    .slice(-12)
+    .map((f) => {
+      const d = new Date(f.timestamp || Date.now());
+      return {
+        date: `${d.getMonth() + 1}/${d.getDate()}`,
+        itch: f.itchLevel ?? 0,
+        pain: f.painLevel ?? 0
+      };
+    });
+
+  const handleAICompare = async () => {
+    if (!beforeRec || !afterRec) return;
+    setIsComparingAI(true);
+    setAiCompareText('');
+    const prompt = `You are a supportive Atopic Dermatitis care-log assistant for "異起舒膚｜DermaCare".
+Compare two flare log records from the same patient so the parent/patient can clearly explain skin changes to their dermatologist during follow-up.
+Record A (Earlier - ${new Date(beforeRec.timestamp).toLocaleString('zh-TW')}):
+- Body parts: ${(beforeRec.bodyParts || []).join(', ')}
+- Duration: ${beforeRec.durationText}
+- Itch: ${beforeRec.itchLevel}/10, Pain: ${beforeRec.painLevel}/10
+- Skin changes: ${(beforeRec.skinChanges || []).join(', ') || 'None noted'}
+- Environment: ${JSON.stringify(beforeRec.env || {})}
+- Notes: ${beforeRec.note || 'None'}
+
+Record B (Later - ${new Date(afterRec.timestamp).toLocaleString('zh-TW')}):
+- Body parts: ${(afterRec.bodyParts || []).join(', ')}
+- Duration: ${afterRec.durationText}
+- Itch: ${afterRec.itchLevel}/10, Pain: ${afterRec.painLevel}/10
+- Skin changes: ${(afterRec.skinChanges || []).join(', ') || 'None noted'}
+- Environment: ${JSON.stringify(afterRec.env || {})}
+- Notes: ${afterRec.note || 'None'}
+
+CRITICAL RULES:
+- Do NOT diagnose disease or prescribe medication.
+- Strictly summarize objective changes between the two dates in ${lang}.
+Format cleanly:
+1. 📈【癢感與痛感變化】
+2. 🩹【部位與皮膚外觀差異】
+3. 🩺【回診時給醫師的 30 秒口述摘要】`;
+
+    try {
+      const reply = await callGemini(prompt);
+      setAiCompareText(reply);
+      addExp(5);
+    } catch (e) {
+      showToast(e.message || (isZh ? '整理失敗，請重試' : 'Comparison failed'), 'error');
+    }
+    setIsComparingAI(false);
+  };
+
+  const formatDateShort = (ts) =>
+    new Date(ts).toLocaleString(isZh ? 'zh-TW' : 'en-US', {
+      year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit'
+    });
+
+  return (
+    <div className="max-w-4xl mx-auto p-4 sm:p-6 space-y-5 relative">
+      {/* 照片放大檢視燈箱 */}
+      {lightboxPhoto && (
+        <div
+          onClick={() => setLightboxPhoto(null)}
+          className="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4 animate-[fadeIn_0.2s_ease-out]"
+        >
+          <div className="relative max-w-2xl w-full" onClick={(e) => e.stopPropagation()}>
+            <button
+              type="button"
+              onClick={() => setLightboxPhoto(null)}
+              className="absolute -top-11 right-0 w-9 h-9 rounded-full bg-white/20 hover:bg-white/30 text-white flex items-center justify-center transition"
+            >
+              <X size={20} />
+            </button>
+            <img src={lightboxPhoto} alt="Flare full view" className="w-full max-h-[82vh] object-contain rounded-2xl shadow-2xl bg-black" />
+          </div>
+        </div>
+      )}
+
+      {/* 刪除確認彈窗 */}
+      {deleteTarget && (
+        <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl w-full max-w-sm p-6 shadow-2xl border border-rose-100 text-center animate-[fadeIn_0.2s_ease-out]">
+            <div className="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 border border-rose-100 flex items-center justify-center mx-auto mb-3">
+              <Trash2 size={24} />
+            </div>
+            <h3 className="text-lg font-extrabold text-slate-900">{ui.delTitle}</h3>
+            <div className="mt-3 p-3 bg-slate-50 rounded-2xl border border-slate-100 text-left text-xs space-y-1">
+              <div className="font-bold text-slate-800 truncate">📍 {(deleteTarget.bodyParts || []).join('、')}</div>
+              <div className="text-rose-500 font-semibold">
+                {isZh ? `癢感 ${deleteTarget.itchLevel}/10 · 痛感 ${deleteTarget.painLevel}/10` : `Itch ${deleteTarget.itchLevel}/10 · Pain ${deleteTarget.painLevel}/10`}
+              </div>
+            </div>
+            <p className="text-xs text-slate-500 mt-3 mb-5">{ui.delDesc}</p>
+            <div className="flex gap-3">
+              <button
+                type="button"
+                disabled={isDeleting}
+                onClick={() => setDeleteTarget(null)}
+                className="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl transition disabled:opacity-50"
+              >
+                {t('cancel')}
+              </button>
+              <button
+                type="button"
+                disabled={isDeleting}
+                onClick={confirmDeleteFlare}
+                className="flex-1 py-2.5 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-xl shadow-sm transition disabled:opacity-50"
+              >
+                {isDeleting ? '...' : (isZh ? '確認刪除' : 'Delete')}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* 全螢幕拍照介面 */}
+      {cameraOpen && (
+        <div className="fixed inset-0 z-50 bg-black flex flex-col animate-[fadeIn_0.2s_ease-out]">
+          <div className="flex justify-between items-center p-4 bg-gradient-to-b from-black/80 to-transparent absolute top-0 w-full z-10">
+            <button onClick={stopCamera} className="text-white bg-gray-800/80 p-2 rounded-full hover:bg-gray-700 transition">
+              <ChevronLeft size={24} />
+            </button>
+            <span className="text-white font-bold tracking-wider drop-shadow-md">{ui.takePhoto}</span>
+            <div className="w-10"></div>
+          </div>
+          <video ref={videoRef} autoPlay playsInline muted className="w-full h-full object-cover"></video>
+          <canvas ref={canvasRef} className="hidden"></canvas>
+          <div className="absolute bottom-0 w-full p-8 flex justify-center bg-gradient-to-t from-black/80 to-transparent">
+            <button onClick={capturePhoto} className="w-20 h-20 bg-white rounded-full border-4 border-gray-300 shadow-2xl active:scale-95 transition flex items-center justify-center">
+              <Camera size={32} className="text-gray-800" />
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* 頁首標題卡 */}
+      <div className="bg-white rounded-3xl p-4 sm:p-5 shadow-[0_4px_20px_rgba(15,23,42,0.04)] border border-slate-100 flex items-center gap-3">
+        <button
+          type="button"
+          onClick={() => {
+            stopCamera();
+            setActiveTab('atopic');
+            setView('dashboard');
+          }}
+          className="p-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl transition shrink-0"
+        >
+          <ChevronLeft size={22} />
+        </button>
+        <div className="w-11 h-11 rounded-2xl bg-rose-50 text-rose-600 ring-1 ring-rose-100 flex items-center justify-center shrink-0">
+          <Camera size={23} />
+        </div>
+        <div className="min-w-0">
+          <h2 className="text-lg sm:text-xl font-extrabold text-slate-900 leading-tight">{ui.title}</h2>
+          <p className="text-xs text-slate-500 mt-0.5 truncate">{t('tab_atopic')}</p>
+        </div>
+      </div>
+
+      {/* 三段子分頁切換列 */}
+      <div className="grid grid-cols-3 gap-1.5 bg-slate-200/70 p-1.5 rounded-2xl">
+        <button
+          type="button"
+          onClick={() => setSubTab('new')}
+          className={`py-2.5 px-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5 transition ${
+            subTab === 'new' ? 'bg-white text-rose-600 shadow-sm' : 'text-slate-600 hover:text-slate-900'
+          }`}
+        >
+          <Camera size={16} className="shrink-0" />
+          <span className="truncate">{ui.tabNew}</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setSubTab('history')}
+          className={`py-2.5 px-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5 transition ${
+            subTab === 'history' ? 'bg-white text-teal-600 shadow-sm' : 'text-slate-600 hover:text-slate-900'
+          }`}
+        >
+          <Clock size={16} className="shrink-0" />
+          <span className="truncate">{ui.tabHistory} ({flares.length})</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setSubTab('compare')}
+          className={`py-2.5 px-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5 transition ${
+            subTab === 'compare' ? 'bg-white text-violet-600 shadow-sm' : 'text-slate-600 hover:text-slate-900'
+          }`}
+        >
+          <ImageIcon size={16} className="shrink-0" />
+          <span className="truncate">{ui.tabCompare}</span>
+        </button>
+      </div>
+
+      {/* ================= 子分頁 1：新增／編輯發作快照 ================= */}
+      {subTab === 'new' && (
+        <form onSubmit={handleSaveFlare} className="space-y-5 animate-[fadeIn_0.25s_ease-out]">
+          {/* 區塊 1：發作照片（多圖拍照與上傳） */}
+          <div className="bg-white p-5 sm:p-6 rounded-3xl shadow-[0_4px_20px_rgba(15,23,42,0.04)] border border-slate-100 space-y-4">
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="text-base sm:text-lg font-extrabold text-slate-900 flex items-center gap-2">
+                <Camera size={20} className="text-rose-500" />
+                {ui.photoTitle}
+              </h3>
+              <span className="text-xs font-extrabold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">
+                {photos.length} / 4
+              </span>
+            </div>
+
+            <input
+              type="file"
+              accept="image/*"
+              multiple
+              ref={fileInputRef}
+              onChange={handleFileUpload}
+              className="hidden"
+            />
+
+            <div className="grid grid-cols-2 gap-3.5">
+              <button
+                type="button"
+                disabled={photos.length >= 4}
+                onClick={openCamera}
+                className="flex flex-col items-center justify-center p-4 sm:p-5 bg-slate-50/80 rounded-2xl border border-slate-200/80 hover:bg-rose-50/70 hover:border-rose-200 active:scale-95 transition disabled:opacity-40"
+              >
+                <Camera size={30} className="text-rose-500 mb-1.5" />
+                <span className="font-bold text-slate-700 text-sm">{ui.takePhoto}</span>
+              </button>
+              <button
+                type="button"
+                disabled={photos.length >= 4}
+                onClick={() => fileInputRef.current?.click()}
+                className="flex flex-col items-center justify-center p-4 sm:p-5 bg-slate-50/80 rounded-2xl border border-slate-200/80 hover:bg-indigo-50/70 hover:border-indigo-200 active:scale-95 transition disabled:opacity-40"
+              >
+                <Upload size={30} className="text-indigo-500 mb-1.5" />
+                <span className="font-bold text-slate-700 text-sm">{ui.uploadPhoto}</span>
+              </button>
+            </div>
+
+            {photos.length > 0 && (
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
+                {photos.map((srcUrl, idx) => (
+                  <div key={idx} className="relative group rounded-2xl overflow-hidden border border-slate-200 aspect-square bg-slate-100">
+                    <img
+                      src={srcUrl}
+                      alt={`Snapshot ${idx + 1}`}
+                      onClick={() => setLightboxPhoto(srcUrl)}
+                      className="w-full h-full object-cover cursor-pointer group-hover:scale-105 transition-transform duration-200"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setPhotos((prev) => prev.filter((_, i) => i !== idx))}
+                      className="absolute top-1.5 right-1.5 w-7 h-7 rounded-full bg-slate-900/75 hover:bg-rose-600 text-white flex items-center justify-center shadow-md transition"
+                      title={isZh ? '移除照片' : 'Remove photo'}
+                    >
+                      <X size={14} />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* 區塊 2：發作當下狀況（完全對齊說明書示意圖欄位） */}
+          <div className="bg-white p-5 sm:p-6 rounded-3xl shadow-[0_4px_20px_rgba(15,23,42,0.04)] border border-slate-100 space-y-5">
+            <div className="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
+              <h3 className="text-base sm:text-lg font-extrabold text-slate-900 flex items-center gap-2">
+                <Activity size={20} className="text-rose-500" />
+                {ui.statusTitle}
+              </h3>
+              {editingId && (
+                <button
+                  type="button"
+                  onClick={resetForm}
+                  className="text-xs font-bold px-3 py-1.5 rounded-xl bg-slate-100 text-slate-600 hover:bg-slate-200 transition"
+                >
+                  {t('cancel')}
+                </button>
+              )}
+            </div>
+
+            {/* 發作時間與持續時間 */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-sm font-bold text-slate-700 mb-1.5">🕒 {ui.flareTime}</label>
+                <input
+                  type="datetime-local"
+                  value={occurredAt}
+                  onChange={(e) => setOccurredAt(e.target.value)}
+                  className="w-full bg-slate-50/80 focus:bg-white border border-slate-200 p-3 rounded-xl text-sm outline-none focus:ring-2 focus:ring-rose-400"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-bold text-slate-700 mb-1.5">⏳ {ui.durationLabel}</label>
+                <input
+                  type="text"
+                  value={durationText}
+                  onChange={(e) => setDurationText(e.target.value)}
+                  placeholder={ui.durationPh}
+                  className="w-full bg-slate-50/80 focus:bg-white border border-slate-200 p-3 rounded-xl text-sm outline-none focus:ring-2 focus:ring-rose-400"
+                />
+              </div>
+            </div>
+
+            <div className="flex flex-wrap gap-1.5">
+              {DURATION_PRESETS.map((dur) => (
+                <button
+                  key={dur}
+                  type="button"
+                  onClick={() => setDurationText(dur)}
+                  className={`text-xs font-bold px-3 py-1.5 rounded-full border transition ${
+                    durationText === dur
+                      ? 'bg-rose-600 text-white border-rose-600 shadow-sm'
+                      : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-rose-50'
+                  }`}
+                >
+                  ⏳ {dur}
+                </button>
+              ))}
+            </div>
+
+            {/* 發作部位複選＋自訂輸入 */}
+            <div className="space-y-2.5">
+              <label className="block text-sm font-bold text-slate-700">📍 {ui.bodyPartLabel}</label>
+              <div className="flex flex-wrap gap-2">
+                {BODY_PART_PRESETS.map((part) => {
+                  const selected = bodyParts.includes(part);
+                  return (
+                    <button
+                      key={part}
+                      type="button"
+                      onClick={() => toggleInList(setBodyParts, part)}
+                      className={`text-xs font-bold px-3 py-1.5 rounded-xl border transition ${
+                        selected
+                          ? 'bg-rose-600 text-white border-rose-600 shadow-sm'
+                          : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-rose-50'
+                      }`}
+                    >
+                      {selected ? '✓ ' : '+ '}
+                      {part}
+                    </button>
+                  );
+                })}
+              </div>
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  value={customBodyPart}
+                  onChange={(e) => setCustomBodyPart(e.target.value)}
+                  placeholder={ui.bodyPartCustomPh}
+                  className="flex-1 bg-slate-50/80 focus:bg-white border border-slate-200 p-2.5 rounded-xl text-sm outline-none focus:ring-2 focus:ring-rose-400"
+                />
+                <MicButton onResult={(txt) => setCustomBodyPart((p) => (p ? `${p}、${txt}` : txt))} />
+              </div>
+            </div>
+
+            {/* 癢感 0~10 & 痛感 0~10 雙評分滑桿 */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="p-4 rounded-2xl bg-rose-50/60 border border-rose-200/70 space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="text-sm font-extrabold text-rose-700">🔴 {ui.itchLabel}</span>
+                  <span className={`text-lg font-black px-3 py-0.5 rounded-xl border ${getScoreBadge(itchLevel)}`}>
+                    {itchLevel}
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  min="0"
+                  max="10"
+                  value={itchLevel}
+                  onChange={(e) => setItchLevel(Number(e.target.value))}
+                  className="w-full accent-rose-600"
+                />
+                <div className="flex justify-between text-[11px] font-bold text-slate-400">
+                  <span>0 ({isZh ? '不癢' : 'None'})</span>
+                  <span>5 ({isZh ? '中度' : 'Mod'})</span>
+                  <span>10 ({isZh ? '極度劇癢' : 'Severe'})</span>
+                </div>
+              </div>
+
+              <div className="p-4 rounded-2xl bg-amber-50/60 border border-amber-200/70 space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="text-sm font-extrabold text-amber-800">⚡ {ui.painLabel}</span>
+                  <span className={`text-lg font-black px-3 py-0.5 rounded-xl border ${getScoreBadge(painLevel)}`}>
+                    {painLevel}
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  min="0"
+                  max="10"
+                  value={painLevel}
+                  onChange={(e) => setPainLevel(Number(e.target.value))}
+                  className="w-full accent-amber-500"
+                />
+                <div className="flex justify-between text-[11px] font-bold text-slate-400">
+                  <span>0 ({isZh ? '不痛' : 'None'})</span>
+                  <span>5 ({isZh ? '刺痛' : 'Stinging'})</span>
+                  <span>10 ({isZh ? '劇痛' : 'Severe'})</span>
+                </div>
+              </div>
+            </div>
+
+            {/* 當下皮膚變化複選 */}
+            <div>
+              <label className="block text-sm font-bold text-slate-700 mb-2">🩹 {ui.skinChangeLabel}</label>
+              <div className="flex flex-wrap gap-2">
+                {SKIN_CHANGE_PRESETS.map((sc) => {
+                  const selected = skinChanges.includes(sc);
+                  return (
+                    <button
+                      key={sc}
+                      type="button"
+                      onClick={() => toggleInList(setSkinChanges, sc)}
+                      className={`text-xs font-bold px-3 py-1.5 rounded-xl border transition ${
+                        selected
+                          ? 'bg-violet-600 text-white border-violet-600 shadow-sm'
+                          : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-violet-50'
+                      }`}
+                    >
+                      {selected ? '✓ ' : '+ '}
+                      {sc}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* 紅旗警訊提醒 */}
+            {showRedFlag && (
+              <div className="p-4 rounded-2xl bg-rose-50 border-2 border-rose-300 flex items-start gap-3 animate-[fadeIn_0.25s_ease-out]">
+                <AlertTriangle size={22} className="text-rose-600 shrink-0 mt-0.5" />
+                <div className="space-y-1">
+                  <div className="text-sm font-extrabold text-rose-700">{ui.redFlagTitle}</div>
+                  <p className="text-xs text-rose-800/90 leading-relaxed">{ui.redFlagDesc}</p>
+                </div>
+              </div>
+            )}
+
+            {/* 環境資訊快速帶入 */}
+            <div className="bg-slate-50/80 p-4 rounded-2xl border border-slate-200/70 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-sm font-bold text-slate-700">🌡️ {ui.envLabel}</span>
+                <button
+                  type="button"
+                  disabled={fetchingEnv}
+                  onClick={handleFetchEnvironment}
+                  className="px-3.5 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold shadow-sm transition disabled:opacity-50 flex items-center gap-1.5"
+                >
+                  <MapPin size={14} />
+                  <span>{fetchingEnv ? ui.fetchingEnv : ui.fetchEnvBtn}</span>
+                </button>
+              </div>
+              <div className="grid grid-cols-3 gap-2.5">
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-500 mb-1">{isZh ? '溫度 (°C)' : 'Temp (°C)'}</label>
+                  <input
+                    type="number"
+                    placeholder="28"
+                    value={envTemp}
+                    onChange={(e) => setEnvTemp(e.target.value)}
+                    className="w-full bg-white border border-slate-200 px-3 py-2 rounded-xl text-sm font-bold outline-none focus:ring-2 focus:ring-sky-400"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-500 mb-1">{isZh ? '濕度 (%)' : 'Humid (%)'}</label>
+                  <input
+                    type="number"
+                    placeholder="70"
+                    value={envHumid}
+                    onChange={(e) => setEnvHumid(e.target.value)}
+                    className="w-full bg-white border border-slate-200 px-3 py-2 rounded-xl text-sm font-bold outline-none focus:ring-2 focus:ring-sky-400"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-500 mb-1">AQI</label>
+                  <input
+                    type="number"
+                    placeholder="35"
+                    value={envAqi}
+                    onChange={(e) => setEnvAqi(e.target.value)}
+                    className="w-full bg-white border border-slate-200 px-3 py-2 rounded-xl text-sm font-bold outline-none focus:ring-2 focus:ring-sky-400"
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* 補充備註 */}
+            <div>
+              <label className="block text-sm font-bold text-slate-700 mb-1.5">📝 {ui.noteLabel}</label>
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  value={note}
+                  onChange={(e) => setNote(e.target.value)}
+                  placeholder={ui.notePh}
+                  className="flex-1 bg-slate-50/80 focus:bg-white border border-slate-200 p-3 rounded-xl text-sm outline-none focus:ring-2 focus:ring-rose-400"
+                />
+                <MicButton onResult={(txt) => setNote((n) => (n ? `${n} ${txt}` : txt))} />
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              disabled={isSaving}
+              className="w-full py-3.5 bg-rose-600 hover:bg-rose-700 text-white font-extrabold rounded-2xl shadow-md transition active:scale-[0.98] disabled:opacity-50"
+            >
+              {isSaving ? '...' : editingId ? ui.updateBtn : ui.saveBtn}
+            </button>
+          </div>
+        </form>
+      )}
+
+      {/* ================= 子分頁 2：發作日誌與相簿時間軸 ================= */}
+      {subTab === 'history' && (
+        <div className="space-y-5 animate-[fadeIn_0.25s_ease-out]">
+          {/* 搜尋與部位篩選列 */}
+          {flares.length > 0 && (
+            <div className="bg-white p-4 rounded-3xl shadow-[0_4px_20px_rgba(15,23,42,0.04)] border border-slate-100 space-y-3">
+              <div className="relative">
+                <Search size={16} className="text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  type="text"
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  placeholder={ui.searchPh}
+                  className="w-full pl-9 pr-8 py-2.5 bg-slate-50/80 focus:bg-white border border-slate-200 rounded-xl text-sm outline-none focus:ring-2 focus:ring-rose-400"
+                />
+                {searchTerm && (
+                  <button
+                    type="button"
+                    onClick={() => setSearchTerm('')}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                  >
+                    <X size={15} />
+                  </button>
+                )}
+              </div>
+              {allLoggedParts.length > 0 && (
+                <div className="flex flex-wrap gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setPartFilter('all')}
+                    className={`text-xs font-bold px-3 py-1 rounded-full border transition ${
+                      partFilter === 'all' ? 'bg-slate-900 text-white border-slate-900' : 'bg-slate-50 text-slate-600 border-slate-200'
+                    }`}
+                  >
+                    {isZh ? '全部部位' : 'All Areas'} ({flares.length})
+                  </button>
+                  {allLoggedParts.map((part) => (
+                    <button
+                      key={part}
+                      type="button"
+                      onClick={() => setPartFilter(part)}
+                      className={`text-xs font-bold px-3 py-1 rounded-full border transition ${
+                        partFilter === part ? 'bg-rose-600 text-white border-rose-600' : 'bg-slate-50 text-slate-600 border-slate-200'
+                      }`}
+                    >
+                      {part}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+
+          {loadingData ? (
+            <div className="bg-white rounded-3xl p-10 text-center text-sm font-bold text-slate-400 animate-pulse">Loading...</div>
+          ) : filteredFlares.length === 0 ? (
+            <div className="bg-white rounded-3xl p-10 text-center border border-dashed border-slate-200 space-y-3">
+              <Camera size={36} className="text-slate-300 mx-auto" />
+              <p className="text-sm font-semibold text-slate-400">{ui.emptyHistory}</p>
+              <button
+                type="button"
+                onClick={() => setSubTab('new')}
+                className="px-5 py-2.5 bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold rounded-xl shadow-sm transition"
+              >
+                {ui.tabNew}
+              </button>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              {filteredFlares.map((rec) => {
+                const linkedFps = getLinkedFootprints(rec.timestamp);
+                const photoList = Array.isArray(rec.photos) ? rec.photos : [];
+                return (
+                  <div
+                    key={rec.id}
+                    className="bg-white rounded-3xl p-5 shadow-[0_4px_20px_rgba(15,23,42,0.04)] border border-slate-100 space-y-4"
+                  >
+                    {/* 頂部時間、持續時長與操作鈕 */}
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="space-y-1 min-w-0">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="text-xs font-extrabold text-slate-500 flex items-center gap-1">
+                            <Clock size={13} /> {formatDateShort(rec.timestamp)}
+                          </span>
+                          {rec.durationText && (
+                            <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">
+                              ⏳ {rec.durationText}
+                            </span>
+                          )}
+                        </div>
+                        <div className="font-extrabold text-base sm:text-lg text-slate-900 break-words">
+                          📍 {(rec.bodyParts || []).join('、')}
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => handleEditFlare(rec)}
+                          className="p-2 rounded-xl bg-slate-50 hover:bg-rose-50 border border-slate-200 text-slate-500 hover:text-rose-600 transition"
+                          title={isZh ? '編輯' : 'Edit'}
+                        >
+                          <Pencil size={15} />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setDeleteTarget(rec)}
+                          className="p-2 rounded-xl bg-slate-50 hover:bg-rose-50 border border-slate-200 text-slate-500 hover:text-rose-600 transition"
+                          title={isZh ? '刪除' : 'Delete'}
+                        >
+                          <Trash2 size={15} />
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* 照片縮圖格（點擊可放大檢視） */}
+                    {photoList.length > 0 && (
+                      <div className={`grid gap-2.5 ${photoList.length === 1 ? 'grid-cols-1 max-w-sm' : photoList.length === 2 ? 'grid-cols-2' : 'grid-cols-2 sm:grid-cols-4'}`}>
+                        {photoList.map((pUrl, idx) => (
+                          <div
+                            key={idx}
+                            onClick={() => setLightboxPhoto(pUrl)}
+                            className="relative rounded-2xl overflow-hidden border border-slate-200 aspect-[4/3] bg-slate-100 cursor-pointer group"
+                          >
+                            <img src={pUrl} alt={`Flare ${idx + 1}`} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200" />
+                            <span className="absolute bottom-1.5 right-1.5 px-2 py-0.5 rounded-full bg-black/60 text-white text-[10px] font-bold flex items-center gap-1">
+                              <Eye size={10} /> {idx + 1}/{photoList.length}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
+                    {/* 癢感與痛感視覺進度條 */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div className="p-3 rounded-2xl bg-rose-50/60 border border-rose-100">
+                        <div className="flex justify-between text-xs font-extrabold text-rose-700 mb-1.5">
+                          <span>🔴 {isZh ? '癢感' : 'Itch'}</span>
+                          <span>{rec.itchLevel ?? 0} / 10</span>
+                        </div>
+                        <div className="w-full h-2.5 rounded-full bg-rose-100 overflow-hidden">
+                          <div className="h-full rounded-full bg-rose-500" style={{ width: `${Math.min(100, (rec.itchLevel ?? 0) * 10)}%` }} />
+                        </div>
+                      </div>
+                      <div className="p-3 rounded-2xl bg-amber-50/60 border border-amber-100">
+                        <div className="flex justify-between text-xs font-extrabold text-amber-800 mb-1.5">
+                          <span>⚡ {isZh ? '痛感' : 'Pain'}</span>
+                          <span>{rec.painLevel ?? 0} / 10</span>
+                        </div>
+                        <div className="w-full h-2.5 rounded-full bg-amber-100 overflow-hidden">
+                          <div className="h-full rounded-full bg-amber-500" style={{ width: `${Math.min(100, (rec.painLevel ?? 0) * 10)}%` }} />
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* 皮膚變化與環境標籤 */}
+                    <div className="flex flex-wrap gap-1.5">
+                      {(rec.skinChanges || []).map((sc, idx) => (
+                        <span key={idx} className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-violet-50 text-violet-700 border border-violet-200">
+                          🩹 {sc}
+                        </span>
+                      ))}
+                      {rec.env?.temp !== null && rec.env?.temp !== undefined && (
+                        <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-100">
+                          🌡️ {rec.env.temp}°C
+                        </span>
+                      )}
+                      {rec.env?.humidity !== null && rec.env?.humidity !== undefined && (
+                        <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-100">
+                          💧 {rec.env.humidity}%
+                        </span>
+                      )}
+                      {rec.env?.aqi !== null && rec.env?.aqi !== undefined && (
+                        <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-100">
+                          🍃 AQI {rec.env.aqi}
+                        </span>
+                      )}
+                    </div>
+
+                    {rec.note && <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">📝 {rec.note}</p>}
+
+                    {/* 自動串聯：發作前 24 小時內的近期行程與飲食線索 */}
+                    {linkedFps.length > 0 && (
+                      <div className="p-3.5 rounded-2xl bg-teal-50/60 border border-teal-200/70 space-y-1.5">
+                        <div className="text-xs font-extrabold text-teal-800 flex items-center gap-1.5">
+                          <Navigation size={13} />
+                          {isZh ? `發作前 24 小時內的行程與飲食足跡（${linkedFps.length} 筆）` : `Itinerary & Diet Within 24h Prior (${linkedFps.length})`}
+                        </div>
+                        {linkedFps.slice(0, 3).map((fp) => (
+                          <div key={fp.id} className="text-xs text-slate-700 flex flex-wrap items-center gap-2">
+                            <span className="font-bold">📍 {fp.place}</span>
+                            {fp.diet && <span>🍽️ {fp.diet}</span>}
+                            {(fp.activities || []).length > 0 && <span className="text-slate-500">({fp.activities.join('、')})</span>}
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
+                    {/* 底部操作列：分享 LINE ＋ 設為前後對比 */}
+                    <div className="pt-2 border-t border-slate-100 flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          handleSendToLine(
+                            `📸 異起舒膚｜DermaCare 發作快照紀錄\n🕒 時間：${formatDateShort(rec.timestamp)}（${rec.durationText || '-'}）\n📍 部位：${(rec.bodyParts || []).join('、')}\n🔴 癢感：${rec.itchLevel}/10｜⚡ 痛感：${rec.painLevel}/10\n🩹 皮膚變化：${(rec.skinChanges || []).join('、') || '無'}${rec.note ? `\n📝 備註：${rec.note}` : ''}`
+                          )
+                        }
+                        className="flex-1 py-2 px-3 rounded-xl bg-[#06C755] hover:bg-[#05b34c] text-white text-xs font-bold flex items-center justify-center gap-1.5 transition"
+                      >
+                        <Share2 size={14} /> {t('send_line')}
+                      </button>
+                      {flares.length >= 2 && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setCompareAfterId(rec.id);
+                            setAfterPhotoIdx(0);
+                            setSubTab('compare');
+                          }}
+                          className="py-2 px-3.5 rounded-xl bg-violet-50 hover:bg-violet-100 text-violet-700 border border-violet-200 text-xs font-bold flex items-center gap-1.5 transition"
+                        >
+                          <ImageIcon size={14} /> {isZh ? '前後對比' : 'Compare'}
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* ================= 子分頁 3：前後照片與症狀對比 ================= */}
+      {subTab === 'compare' && (
+        <div className="space-y-6 animate-[fadeIn_0.25s_ease-out]">
+          {/* 癢感 vs 痛感 變化趨勢折線圖 */}
+          {trendChartData.length >= 2 && (
+            <div className="bg-white p-5 sm:p-6 rounded-3xl shadow-[0_4px_20px_rgba(15,23,42,0.04)] border border-slate-100">
+              <h3 className="text-base sm:text-lg font-extrabold text-slate-900 mb-3 flex items-center gap-2">
+                <Activity size={19} className="text-rose-500" />
+                {isZh ? '癢感與痛感歷次變化趨勢 (0–10)' : 'Itch & Pain Score Trend (0–10)'}
+              </h3>
+              <div className="h-52 w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                  <LineChart data={trendChartData} margin={{ top: 10, right: 12, left: -20, bottom: 0 }}>
+                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
+                    <XAxis dataKey="date" tick={{ fontSize: 12, fill: '#64748b' }} axisLine={false} tickLine={false} />
+                    <YAxis domain={[0, 10]} allowDecimals={false} tick={{ fontSize: 12, fill: '#64748b' }} axisLine={false} tickLine={false} />
+                    <Tooltip contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 4px 12px rgb(0 0 0 / 0.1)' }} />
+                    <Line type="monotone" dataKey="itch" name={isZh ? '癢感' : 'Itch'} stroke="#e11d48" strokeWidth={3} dot={{ r: 4 }} />
+                    <Line type="monotone" dataKey="pain" name={isZh ? '痛感' : 'Pain'} stroke="#f59e0b" strokeWidth={3} dot={{ r: 4 }} />
+                  </LineChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
+          )}
+
+          {/* 兩日期照片與分數並排對比卡 */}
+          <div className="bg-white p-5 sm:p-6 rounded-3xl shadow-[0_4px_20px_rgba(15,23,42,0.04)] border border-slate-100 space-y-5">
+            <div>
+              <h3 className="text-base sm:text-lg font-extrabold text-slate-900 flex items-center gap-2">
+                <ImageIcon size={20} className="text-violet-600" />
+                {ui.tabCompare}
+              </h3>
+              <p className="text-xs text-slate-500 mt-1">{ui.compareHint}</p>
+            </div>
+
+            {flares.length < 2 ? (
+              <div className="p-8 rounded-2xl bg-slate-50/80 border border-dashed border-slate-200 text-center space-y-3">
+                <ImageIcon size={34} className="text-slate-300 mx-auto" />
+                <p className="text-sm font-semibold text-slate-500">{ui.compareNeedTwo}</p>
+                <button
+                  type="button"
+                  onClick={() => setSubTab('new')}
+                  className="px-5 py-2.5 bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm rounded-xl shadow-sm transition"
+                >
+                  {ui.tabNew}
+                </button>
+              </div>
+            ) : (
+              <>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {/* 左欄：前期快照 */}
+                  <div className="p-4 rounded-2xl bg-slate-50/80 border border-slate-200/80 space-y-3">
+                    <label className="block text-xs font-extrabold text-slate-600">{ui.beforeLabel}</label>
+                    <select
+                      value={compareBeforeId}
+                      onChange={(e) => {
+                        setCompareBeforeId(e.target.value);
+                        setBeforePhotoIdx(0);
+                        setAiCompareText('');
+                      }}
+                      className="w-full bg-white border border-slate-200 p-2.5 rounded-xl text-xs font-bold outline-none focus:ring-2 focus:ring-violet-400"
+                    >
+                      {flares.map((f) => (
+                        <option key={f.id} value={f.id}>
+                          {formatDateShort(f.timestamp)} · {(f.bodyParts || []).slice(0, 2).join('、')} ({isZh ? '癢' : 'I'}:{f.itchLevel})
+                        </option>
+                      ))}
+                    </select>
+
+                    {beforeRec && (
+                      <div className="space-y-2.5">
+                        {beforeRec.photos && beforeRec.photos.length > 0 ? (
+                          <div className="space-y-2">
+                            <img
+                              src={beforeRec.photos[Math.min(beforePhotoIdx, beforeRec.photos.length - 1)]}
+                              alt="Before"
+                              onClick={() => setLightboxPhoto(beforeRec.photos[Math.min(beforePhotoIdx, beforeRec.photos.length - 1)])}
+                              className="w-full h-52 object-cover rounded-2xl border border-slate-200 cursor-pointer"
+                            />
+                            {beforeRec.photos.length > 1 && (
+                              <div className="flex gap-1.5">
+                                {beforeRec.photos.map((p, i) => (
+                                  <button
+                                    key={i}
+                                    type="button"
+                                    onClick={() => setBeforePhotoIdx(i)}
+                                    className={`w-12 h-12 rounded-xl overflow-hidden border-2 ${beforePhotoIdx === i ? 'border-violet-500' : 'border-transparent opacity-70'}`}
+                                  >
+                                    <img src={p} alt="" className="w-full h-full object-cover" />
+                                  </button>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                        ) : (
+                          <div className="h-52 rounded-2xl bg-white border border-dashed border-slate-200 flex items-center justify-center text-xs font-bold text-slate-400">
+                            {isZh ? '此筆紀錄無附照片' : 'No photo attached'}
+                          </div>
+                        )}
+                        <div className="text-xs font-bold text-slate-700">📍 {(beforeRec.bodyParts || []).join('、')}</div>
+                        <div className="flex gap-2">
+                          <span className={`text-xs font-extrabold px-2.5 py-1 rounded-lg border ${getScoreBadge(beforeRec.itchLevel ?? 0)}`}>
+                            🔴 {isZh ? '癢感' : 'Itch'} {beforeRec.itchLevel ?? 0}/10
+                          </span>
+                          <span className={`text-xs font-extrabold px-2.5 py-1 rounded-lg border ${getScoreBadge(beforeRec.painLevel ?? 0)}`}>
+                            ⚡ {isZh ? '痛感' : 'Pain'} {beforeRec.painLevel ?? 0}/10
+                          </span>
+                        </div>
+                        <div className="flex flex-wrap gap-1">
+                          {(beforeRec.skinChanges || []).map((sc, i) => (
+                            <span key={i} className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-white border border-slate-200 text-slate-600">{sc}</span>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* 右欄：近期快照 */}
+                  <div className="p-4 rounded-2xl bg-violet-50/40 border border-violet-200/80 space-y-3">
+                    <label className="block text-xs font-extrabold text-violet-700">{ui.afterLabel}</label>
+                    <select
+                      value={compareAfterId}
+                      onChange={(e) => {
+                        setCompareAfterId(e.target.value);
+                        setAfterPhotoIdx(0);
+                        setAiCompareText('');
+                      }}
+                      className="w-full bg-white border border-violet-200 p-2.5 rounded-xl text-xs font-bold outline-none focus:ring-2 focus:ring-violet-400"
+                    >
+                      {flares.map((f) => (
+                        <option key={f.id} value={f.id}>
+                          {formatDateShort(f.timestamp)} · {(f.bodyParts || []).slice(0, 2).join('、')} ({isZh ? '癢' : 'I'}:{f.itchLevel})
+                        </option>
+                      ))}
+                    </select>
+
+                    {afterRec && (
+                      <div className="space-y-2.5">
+                        {afterRec.photos && afterRec.photos.length > 0 ? (
+                          <div className="space-y-2">
+                            <img
+                              src={afterRec.photos[Math.min(afterPhotoIdx, afterRec.photos.length - 1)]}
+                              alt="After"
+                              onClick={() => setLightboxPhoto(afterRec.photos[Math.min(afterPhotoIdx, afterRec.photos.length - 1)])}
+                              className="w-full h-52 object-cover rounded-2xl border border-violet-200 cursor-pointer"
+                            />
+                            {afterRec.photos.length > 1 && (
+                              <div className="flex gap-1.5">
+                                {afterRec.photos.map((p, i) => (
+                                  <button
+                                    key={i}
+                                    type="button"
+                                    onClick={() => setAfterPhotoIdx(i)}
+                                    className={`w-12 h-12 rounded-xl overflow-hidden border-2 ${afterPhotoIdx === i ? 'border-violet-500' : 'border-transparent opacity-70'}`}
+                                  >
+                                    <img src={p} alt="" className="w-full h-full object-cover" />
+                                  </button>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                        ) : (
+                          <div className="h-52 rounded-2xl bg-white border border-dashed border-violet-200 flex items-center justify-center text-xs font-bold text-slate-400">
+                            {isZh ? '此筆紀錄無附照片' : 'No photo attached'}
+                          </div>
+                        )}
+                        <div className="text-xs font-bold text-slate-700">📍 {(afterRec.bodyParts || []).join('、')}</div>
+                        <div className="flex gap-2">
+                          <span className={`text-xs font-extrabold px-2.5 py-1 rounded-lg border ${getScoreBadge(afterRec.itchLevel ?? 0)}`}>
+                            🔴 {isZh ? '癢感' : 'Itch'} {afterRec.itchLevel ?? 0}/10
+                          </span>
+                          <span className={`text-xs font-extrabold px-2.5 py-1 rounded-lg border ${getScoreBadge(afterRec.painLevel ?? 0)}`}>
+                            ⚡ {isZh ? '痛感' : 'Pain'} {afterRec.painLevel ?? 0}/10
+                          </span>
+                        </div>
+                        <div className="flex flex-wrap gap-1">
+                          {(afterRec.skinChanges || []).map((sc, i) => (
+                            <span key={i} className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-white border border-violet-200 text-violet-700">{sc}</span>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {/* 分數變化差異總結列 */}
+                {beforeRec && afterRec && (
+                  <div className="grid grid-cols-2 gap-3">
+                    {(() => {
+                      const itchDiff = (afterRec.itchLevel ?? 0) - (beforeRec.itchLevel ?? 0);
+                      const painDiff = (afterRec.painLevel ?? 0) - (beforeRec.painLevel ?? 0);
+                      const fmtDiff = (d) => (d > 0 ? `+${d}` : String(d));
+                      return (
+                        <>
+                          <div className="p-3.5 rounded-2xl bg-slate-50/80 border border-slate-200 text-center">
+                            <div className="text-xs font-bold text-slate-500">{isZh ? '癢感分數變化' : 'Itch Change'}</div>
+                            <div className={`text-xl font-black mt-0.5 ${itchDiff < 0 ? 'text-emerald-600' : itchDiff > 0 ? 'text-rose-600' : 'text-slate-700'}`}>
+                              {beforeRec.itchLevel ?? 0} → {afterRec.itchLevel ?? 0} ({fmtDiff(itchDiff)})
+                            </div>
+                          </div>
+                          <div className="p-3.5 rounded-2xl bg-slate-50/80 border border-slate-200 text-center">
+                            <div className="text-xs font-bold text-slate-500">{isZh ? '痛感分數變化' : 'Pain Change'}</div>
+                            <div className={`text-xl font-black mt-0.5 ${painDiff < 0 ? 'text-emerald-600' : painDiff > 0 ? 'text-rose-600' : 'text-slate-700'}`}>
+                              {beforeRec.painLevel ?? 0} → {afterRec.painLevel ?? 0} ({fmtDiff(painDiff)})
+                            </div>
+                          </div>
+                        </>
+                      );
+                    })()}
+                  </div>
+                )}
+
+                {/* AI 整理兩次差異供回診口述 */}
+                <button
+                  type="button"
+                  disabled={isComparingAI || !beforeRec || !afterRec}
+                  onClick={handleAICompare}
+                  className="w-full py-3.5 bg-violet-600 hover:bg-violet-700 text-white font-extrabold rounded-2xl shadow-md transition disabled:opacity-50 flex items-center justify-center gap-2"
+                >
+                  <Sparkles size={18} />
+                  <span>{isComparingAI ? ui.aiCompareLoading : ui.aiCompareBtn}</span>
+                </button>
+
+                {aiCompareText && (
+                  <div className="p-5 rounded-2xl bg-indigo-50/50 border border-indigo-100 space-y-4 animate-[fadeIn_0.3s_ease-out]">
+                    <div className="text-sm sm:text-base text-slate-800 whitespace-pre-wrap leading-relaxed">
+                      {aiCompareText}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleSendToLine(`📸 異起舒膚｜DermaCare 前後發作差異摘要：\n\n${aiCompareText}`)}
+                      className="w-full py-3 bg-[#06C755] hover:bg-[#05b34c] text-white font-bold rounded-xl shadow-sm transition flex items-center justify-center gap-2"
+                    >
+                      <Share2 size={18} /> {t('send_line')}
+                    </button>
+                  </div>
+                )}
+              </>
+            )}
+
+            {/* 醫療界線固定聲明 */}
+            <div className="p-3.5 rounded-2xl bg-slate-50/80 border border-slate-200/80 text-xs text-slate-500 leading-relaxed flex items-start gap-2">
+              <AlertCircle size={16} className="text-slate-400 shrink-0 mt-0.5" />
+              <span>{ui.disclaimer}</span>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
 /* 🌌 沉靜夜幕星空（深色模式：左上月亮）＆ 晴朗藍天（淺色模式：右上太陽）背景元件 */
 const SKY_STARS = [
   { x: 6, y: 14, s: 2, o: 0.85, d: 0.2, dur: 3.4 }, { x: 14, y: 26, s: 1.5, o: 0.65, d: 1.1, dur: 4.2 },
@@ -5555,7 +8532,7 @@ const [toast, setToast] = useState({ visible: false, message: '', type: 'success
           .dark-theme .border-purple-100 { border-color: rgba(192, 132, 252, 0.34) !important; }
 
           /* 輸入框與圖表深色適配 */
-          .dark-theme input[type="text"], .dark-theme input[type="password"], .dark-theme input[type="date"], .dark-theme select, .dark-theme textarea {
+          .dark-theme input[type="text"], .dark-theme input[type="password"], .dark-theme input[type="date"], .dark-theme input[type="datetime-local"], .dark-theme input[type="number"], .dark-theme select, .dark-theme textarea {
             background-color: rgba(8, 20, 38, 0.85) !important;
             border-color: rgba(125, 211, 252, 0.22) !important;
             color: #f0f9ff !important;
@@ -5583,6 +8560,8 @@ const [toast, setToast] = useState({ visible: false, message: '', type: 'success
           {view === 'f5' && <F5EnvironmentView />}
           {view === 'f6' && <F6GPSView />}
           {view === 'f7' && <F7EmergencyView />}
+          {view === 'ad_footprint' && <ADF1FootprintView />}
+          {view === 'ad_flare' && <ADF2FlareSnapshotView />}
         </main>
         <BottomBar />
       </div>
