@@ -13754,7 +13754,7 @@ const [toast, setToast] = useState({ visible: false, message: '', type: 'success
     } else { window.open(`https://line.me/R/msg/text/?${encodeURIComponent(text)}`, '_blank'); }
   };
 
-  // 🚀 全站常駐 SOS 緊急求救執行函式（同步目前選擇語系之語音廣播與 LINE 訊息）
+  // 🚀 全站常駐 SOS 緊急求救執行函式
   const triggerSOS = async () => {
     showToast('🚨 ' + t('toast_sos_triggered'), 'success');
 
@@ -13769,70 +13769,261 @@ const [toast, setToast] = useState({ visible: false, message: '', type: 'success
     const sosPhrases = {
       'zh-TW': {
         suspectedPrefix: '疑似',
-        speak: (allText) => `緊急求救！我出現嚴重過敏反應，我的過敏原包括：${allText}，請立即協助聯繫或送醫！`,
         lineMsg: (locUrl, allText) => `🆘【SOS 緊急求救】🆘\n\n我出現嚴重過敏反應！\n📍 定位：${locUrl}\n\n⚠️ 過敏原：${allText}\n\n請立即聯繫我或提供協助！`
       },
       'zh-CN': {
         suspectedPrefix: '疑似',
-        speak: (allText) => `紧急求救！我出现严重过敏反应，我的过敏原包括：${allText}，请立即协助联系或送医！`,
         lineMsg: (locUrl, allText) => `🆘【SOS 紧急求救】🆘\n\n我出现严重过敏反应！\n📍 定位：${locUrl}\n\n⚠️ 过敏原：${allText}\n\n请立即联系我或提供协助！`
       },
       'ja-JP': {
         suspectedPrefix: '疑い',
-        speak: (allText) => `緊急SOSです！重いアレルギー反応が起きています。アレルゲンは ${allText} です。すぐに連絡または救急手配をお願いします！`,
         lineMsg: (locUrl, allText) => `🆘【SOS 緊急要請】🆘\n\n重いアレルギー反応が発生しています！\n📍 位置情報：${locUrl}\n\n⚠️ アレルゲン：${allText}\n\n至急連絡または救助をお願いします！`
       },
       'ko-KR': {
         suspectedPrefix: '의심',
-        speak: (allText) => `긴급 SOS입니다! 심각한 알레르기 반응이 나타났습니다. 알레르겐은 ${allText} 입니다. 즉시 연락하거나 도움을 요청해 주세요!`,
         lineMsg: (locUrl, allText) => `🆘【SOS 긴급 구조】🆘\n\n심각한 알레르기 반응이 발생했습니다!\n📍 위치: ${locUrl}\n\n⚠️ 알레르겐: ${allText}\n\n즉시 연락하거나 도움을 보내주세요!`
       },
       'es-ES': {
         suspectedPrefix: 'Sospecha',
-        speak: (allText) => `¡Emergencia! Estoy sufriendo una reacción alérgica grave. Mis alérgenos son: ${allText}. ¡Por favor pidan ayuda médica de inmediato!`,
         lineMsg: (locUrl, allText) => `🆘【SOS Emergencia】🆘\n\n¡Estoy teniendo una reacción alérgica grave!\n📍 Ubicación: ${locUrl}\n\n⚠️ Alérgenos: ${allText}\n\n¡Por favor contáctenme o envíen ayuda de inmediato!`
       },
       'fr-FR': {
         suspectedPrefix: 'Suspecté',
-        speak: (allText) => `Urgence ! Je fais une réaction allergique grave. Mes allergènes sont : ${allText}. Appelez les secours ou aidez-moi immédiatement !`,
         lineMsg: (locUrl, allText) => `🆘【SOS Urgence】🆘\n\nJe fais une réaction allergique grave !\n📍 Position : ${locUrl}\n\n⚠️ Allergènes : ${allText}\n\nContactez-moi ou envoyez de l’aide immédiatement !`
       },
       'vi-VN': {
         suspectedPrefix: 'Nghi ngờ',
-        speak: (allText) => `Khẩn cấp SOS! Tôi đang bị phản ứng dị ứng nghiêm trọng. Dị nguyên của tôi là: ${allText}. Xin hãy gọi cấp cứu hoặc hỗ trợ ngay!`,
         lineMsg: (locUrl, allText) => `🆘【SOS Khẩn cấp】🆘\n\nTôi đang bị phản ứng dị ứng nghiêm trọng!\n📍 Vị trí: ${locUrl}\n\n⚠️ Dị nguyên: ${allText}\n\nVui lòng liên hệ hoặc hỗ trợ tôi ngay lập tức!`
       },
       'th-TH': {
         suspectedPrefix: 'สงสัย',
-        speak: (allText) => `ฉุกเฉิน SOS! ฉันกำลังมีอาการแพ้อย่างรุนแรง สารก่อภูมิแพ้ของฉันคือ: ${allText} โปรดโทรเรียกรถพยาบาลหรือช่วยเหลือทันที!`,
         lineMsg: (locUrl, allText) => `🆘【SOS ฉุกเฉิน】🆘\n\nฉันกำลังมีอาการแพ้อย่างรุนแรง!\n📍 ตำแหน่ง: ${locUrl}\n\n⚠️ สารก่อภูมิแพ้: ${allText}\n\nโปรดติดต่อหรือส่งความช่วยเหลือทันที!`
       },
       'en-US': {
         suspectedPrefix: 'Suspected',
-        speak: (allText) => `Emergency! I am having a severe allergic reaction. My allergens are: ${allText}. Please call emergency services or find medical help immediately!`,
         lineMsg: (locUrl, allText) => `🆘 【SOS Emergency】 🆘\n\nI am having a severe allergic reaction!\n📍 Location: ${locUrl}\n\n⚠️ Allergens: ${allText}\n\nPlease contact me or send help immediately!`
       }
     };
 
-    const phrase = sosPhrases[lang] || sosPhrases['en-US'];
+    const activeLang = lang || 'en-US';
+    const phrase = sosPhrases[activeLang] || sosPhrases['en-US'];
     let allAllergens = baseAllergens;
     if (suspected) allAllergens += ` (${phrase.suspectedPrefix}: ${suspected})`;
 
-    const speakText = phrase.speak(allAllergens);
+    const hasNonAscii = (str) => /[^\x00-\x7F]/.test(str || '');
+    const formatSpokenAllergens = (targetCode) => {
+      const prefix = targetCode.split('-')[0].toLowerCase();
+      if (prefix === 'fr') {
+        const items = [...translatedKnown, ...custom]
+          .map(x => hasNonAscii(x) ? 'un allergène' : x)
+          .filter(Boolean);
+        let out = items.length ? items.join(', ') : 'aucun';
+        if (suspected) out += hasNonAscii(suspected) ? ', allergène suspecté' : `, suspecté ${suspected}`;
+        return out;
+      }
+      if (prefix === 'vi') {
+        const items = [...translatedKnown, ...custom]
+          .map(x => hasNonAscii(x) ? 'dị nguyên' : x)
+          .filter(Boolean);
+        let out = items.length ? items.join(', ') : 'không có';
+        if (suspected) out += hasNonAscii(suspected) ? ', nghi ngờ dị nguyên' : `, nghi ngờ ${suspected}`;
+        return out;
+      }
+      if (prefix === 'th') {
+        const items = [...translatedKnown, ...custom]
+          .map(x => hasNonAscii(x) ? 'สารก่อภูมิแพ้' : x)
+          .filter(Boolean);
+        let out = items.length ? items.join(' และ ') : 'ไม่มี';
+        if (suspected) out += hasNonAscii(suspected) ? ' และสงสัยสารก่อภูมิแพ้' : ` และสงสัย ${suspected}`;
+        return out;
+      }
+      return allAllergens.replace(/\s*,\s*/g, '、');
+    };
 
-    if ('speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(speakText);
-      utterance.volume = 1;
-      utterance.rate = 0.9;
-      utterance.lang = lang || 'en-US';
-      window.speechSynthesis.speak(utterance);
+    const buildChunks = (targetCode) => {
+      const speakAllergens = formatSpokenAllergens(targetCode);
+      const map = {
+        'zh-TW': [
+          '緊急求救！我出現嚴重過敏反應。',
+          `我的過敏原包括：${speakAllergens}。`,
+          '請立即協助聯繫或送醫！'
+        ],
+        'zh-CN': [
+          '紧急求救！我出现严重过敏反应。',
+          `我的过敏原包括：${speakAllergens}。`,
+          '请立即协助联系或送医！'
+        ],
+        'ja-JP': [
+          '緊急です！重いアレルギー反応が起きています。',
+          `アレルゲンは ${speakAllergens} です。`,
+          'すぐに連絡または救急手配をお願いします！'
+        ],
+        'ko-KR': [
+          '긴급 상황입니다! 심각한 알레르기 반응이 나타났습니다.',
+          `알레르겐은 ${speakAllergens} 입니다.`,
+          '즉시 연락하거나 도움을 요청해 주세요!'
+        ],
+        'es-ES': [
+          'Emergencia. Estoy sufriendo una reacción alérgica grave.',
+          `Mis alérgenos son: ${speakAllergens}.`,
+          'Por favor pidan ayuda médica de inmediato.'
+        ],
+        'fr-FR': [
+          'Urgence. Je fais une réaction allergique grave.',
+          `Mes allergènes sont : ${speakAllergens}.`,
+          'Appelez les secours ou aidez-moi immédiatement.'
+        ],
+        'vi-VN': [
+          'Khẩn cấp. Tôi đang bị phản ứng dị ứng nghiêm trọng.',
+          `Dị nguyên của tôi là: ${speakAllergens}.`,
+          'Xin hãy gọi cấp cứu hoặc hỗ trợ ngay.'
+        ],
+        'th-TH': [
+          'ฉุกเฉิน ฉันกำลังมีอาการแพ้อย่างรุนแรง',
+          `สารก่อภูมิแพ้ของฉันคือ ${speakAllergens}`,
+          'โปรดโทรเรียกรถพยาบาลหรือช่วยเหลือทันที'
+        ],
+        'en-US': [
+          'Emergency. I am having a severe allergic reaction.',
+          `My allergens are: ${speakAllergens}.`,
+          'Please call emergency services or find medical help immediately.'
+        ]
+      };
+      return (map[targetCode] || map['en-US']).filter(Boolean);
+    };
+
+    if (window.__dermaCareSosAudio) {
+      try { window.__dermaCareSosAudio.pause(); } catch (e) {}
+      window.__dermaCareSosAudio = null;
+    }
+
+    const popupWin = !profile?.lineApiUrl ? window.open('', '_blank') : null;
+
+    // 取得已載入的語音清單（若尚未載入則等待最多 800ms）
+    const getReadyVoices = async () => {
+      if (typeof window === 'undefined' || !('speechSynthesis' in window)) return [];
+      const current = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+      if (current.length > 0) return current;
+      return await new Promise((resolve) => {
+        let done = false;
+        const finish = (list) => {
+          if (!done) {
+            done = true;
+            resolve(list || []);
+          }
+        };
+        const onChanged = () => {
+          const v = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+          if (v.length > 0) finish(v);
+        };
+        try {
+          window.speechSynthesis.addEventListener('voiceschanged', onChanged, { once: true });
+        } catch (e) {}
+        setTimeout(() => {
+          try { window.speechSynthesis.removeEventListener('voiceschanged', onChanged); } catch (e) {}
+          finish(window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : []);
+        }, 800);
+      });
+    };
+
+    const speakWithBrowser = (chunks, targetLang, voicesList) => {
+      if (typeof window === 'undefined' || !('speechSynthesis' in window) || !chunks.length) return false;
+      try {
+        window.speechSynthesis.cancel();
+        const baseLang = targetLang.split('-')[0].toLowerCase();
+        const voiceObj =
+          (voicesList || []).find(v => (v.lang || '').toLowerCase() === targetLang.toLowerCase()) ||
+          (voicesList || []).find(v => (v.lang || '').toLowerCase().startsWith(baseLang + '-') || (v.lang || '').toLowerCase() === baseLang) ||
+          null;
+
+        chunks.forEach((chunk) => {
+          const utter = new SpeechSynthesisUtterance(chunk);
+          utter.volume = 1;
+          utter.rate = voiceObj ? 0.92 : 0.96;
+          utter.lang = voiceObj?.lang || targetLang;
+          if (voiceObj) utter.voice = voiceObj;
+          window.speechSynthesis.speak(utter);
+        });
+        return true;
+      } catch (e) {
+        return false;
+      }
+    };
+
+    const playStreamChunk = (chunk, ttsLang) => new Promise((resolve) => {
+      let settled = false;
+      const finish = (ok) => {
+        if (!settled) {
+          settled = true;
+          resolve(ok);
+        }
+      };
+      try {
+        const url = `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${encodeURIComponent(ttsLang)}&q=${encodeURIComponent(chunk)}`;
+        const audio = new Audio(url);
+        window.__dermaCareSosAudio = audio;
+        audio.volume = 1;
+        const timer = setTimeout(() => finish(false), 6000);
+        audio.onended = () => { clearTimeout(timer); finish(true); };
+        audio.onerror = () => { clearTimeout(timer); finish(false); };
+        const p = audio.play();
+        if (p && typeof p.catch === 'function') {
+          p.catch(() => { clearTimeout(timer); finish(false); });
+        }
+      } catch (e) {
+        finish(false);
+      }
+    });
+
+    const ttsShortMap = {
+      'zh-TW': 'zh-TW',
+      'zh-CN': 'zh-CN',
+      'ja-JP': 'ja',
+      'ko-KR': 'ko',
+      'es-ES': 'es',
+      'fr-FR': 'fr',
+      'vi-VN': 'vi',
+      'th-TH': 'th',
+      'en-US': 'en'
+    };
+    const ttsTl = ttsShortMap[activeLang] || activeLang.split('-')[0] || 'en';
+    const finalChunks = buildChunks(activeLang);
+    const basePrefix = activeLang.split('-')[0].toLowerCase();
+    const voicesList = await getReadyVoices();
+    const hasLocalVoice = voicesList.some(v => (v.lang || '').toLowerCase().startsWith(basePrefix));
+
+    if (hasLocalVoice) {
+      speakWithBrowser(finalChunks, activeLang, voicesList);
+    } else {
+      // 測試第一段串流是否真的能播放；若被環境/瀏覽器阻擋（00:22～00:25 狀況），立即改用瀏覽器朗讀確保一定有聲音
+      const firstOk = await playStreamChunk(finalChunks[0], ttsTl);
+      if (firstOk) {
+        for (let i = 1; i < finalChunks.length; i++) {
+          const ok = await playStreamChunk(finalChunks[i], ttsTl);
+          if (!ok) {
+            speakWithBrowser(finalChunks.slice(i), activeLang, voicesList);
+            break;
+          }
+        }
+      } else {
+        speakWithBrowser(finalChunks, activeLang, voicesList);
+      }
+      window.__dermaCareSosAudio = null;
     }
 
     const sendSOSMsg = (lat, lon) => {
       const locText = `https://www.google.com/maps/search/?api=1&query=${lat},${lon}`;
       const msg = phrase.lineMsg(locText, allAllergens);
-      handleSendToLine(msg);
+      if (profile?.lineApiUrl) {
+        handleSendToLine(msg);
+      } else {
+        const lineUrl = `https://line.me/R/msg/text/?${encodeURIComponent(msg)}`;
+        if (popupWin && !popupWin.closed) {
+          try { popupWin.location.href = lineUrl; } catch (e) { window.open(lineUrl, '_blank'); }
+        } else {
+          window.open(lineUrl, '_blank');
+        }
+      }
     };
 
     const { lat, lon } = await getSmartLocation(true);
