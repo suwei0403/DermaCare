@@ -172,7 +172,7 @@ const THEMES = {
 /* IEYI 版：已停用英文介面阿拉伯文副標 */
 const arSubtitles = {};
 
-/* 🌍 8 國語言商業健康 App 專業字典檔 */
+/* 🌍 9 國語言商業健康 App 專業字典檔 */
 const i18n = {
   'en-US': {
     appTitle: 'DermaCare: An AI-Powered Comprehensive Skin & Allergen Care System', login: 'Login', register: 'Register', username: 'Health ID (DermaCare ID)', password: 'Password', submit: 'Submit', cancel: 'Cancel', logout: 'Logout', back: 'Back', language: 'Language',
@@ -361,6 +361,37 @@ const i18n = {
     ai_passport: 'Hộ chiếu Dị ứng AI', take_photo: 'Quét Camera', upload_photo: 'Tải Ảnh lên', barcode_input_placeholder: 'Nhập mã vạch hoặc tên sản phẩm', barcode_search: 'Tìm', barcode_query: 'Tra cứu Sản phẩm & Mã vạch Toàn cầu',
     take_barcode_photo: 'Quét Mã vạch Sản phẩm', scanning_barcode: 'Đang đọc mã vạch & tra cứu dữ liệu...', or_manual_input: 'Hoặc tìm thủ công theo tên sản phẩm', fallback_radar_title: 'Biểu đồ Radar Rủi ro AI',
     unknown_allergen: 'Chưa xác định', perfect_clear: '🎉 Đạt độ chính xác 100%!', btn_send: 'Gửi', translating_gps: 'Đang định vị & dịch thẻ y tế...', drawing_image: 'Đang tạo bố cục thành phần...', send_line: 'Đồng bộ Báo cáo qua LINE'
+  },
+  'th-TH': {
+    appTitle: 'DermaCare: ระบบดูแลผิวและป้องกันสารก่อภูมิแพ้อัจฉริยะครบวงจรด้วย AI', login: 'เข้าสู่ระบบ', register: 'สมัครสมาชิก', username: 'รหัสสุขภาพ (DermaCare ID)', password: 'รหัสผ่าน', submit: 'ยืนยัน', cancel: 'ยกเลิก', logout: 'ออกจากระบบ', back: 'ย้อนกลับ', language: 'ภาษา',
+    nav_home: 'หน้าหลัก', sos_action: 'เปิดใช้งาน SOS', care_score: 'ดัชนีความปลอดภัย',
+    sos_confirm_title: 'ยืนยันการแจ้งเหตุฉุกเฉิน SOS?', sos_confirm_desc: 'ระบบจะส่งเสียงแจ้งเตือนและส่งตำแหน่ง GPS พร้อมข้อมูลภูมิแพ้ของคุณไปยัง LINE ทันที', sos_confirm_btn: 'ยืนยัน SOS',
+    dashboardSubtitle: 'กำลังเฝ้าระวังสารก่อภูมิแพ้ส่วนบุคคล', themeSelect: 'สีธีมแอปพลิเคชัน', theme_teal: 'เขียวมิ้นท์', theme_blue: 'ฟ้าน้ำทะเล', theme_rose: 'ชมพูกุหลาบ', theme_purple: 'ม่วงลาเวนเดอร์', theme_amber: 'ส้มอำพัน',
+    regTitle: 'สร้างโปรไฟล์สุขภาพและภูมิแพ้', allergies: 'สารก่อภูมิแพ้ที่ทราบ', airAllergy: 'สารก่อภูมิแพ้ในอากาศ', foodAllergy: 'สารก่อภูมิแพ้ในอาหาร', cosmeticAllergy: 'สารก่อภูมิแพ้ในเครื่องสำอาง', none: 'ไม่มี', custom: 'ระบุเพิ่มเติม', dob: 'วันเดือนปีเกิด', location: 'พื้นที่อยู่อาศัย', race: 'เชื้อชาติ / ภูมิภาค', chronic: 'โรคประจำตัว', atopicDermatitis: 'โรคผื่นภูมิแพ้ผิวหนัง', avatarHint: 'แตะที่ไอคอนกล้องเพื่อเปลี่ยนรูปโปรไฟล์',
+    dust: 'ไรฝุ่น', pollen: 'ละอองเกสร', mold: 'เชื้อรา', pet: 'รังแคสัตว์เลี้ยง', peanut: 'ถั่วลิสง', milk: 'นม', egg: 'ไข่', seafood: 'อาหารทะเล', fragrance: 'น้ำหอม', preservative: 'สารกันเสีย', alcohol: 'แอลกอฮอล์',
+    menu_f2: 'สแกนภาพ AI', menu_f3: 'ศูนย์เกม', menu_f4: 'บันทึกภูมิแพ้', menu_f5: 'ดูแลบ้านกันไรฝุ่น', menu_f6: 'แจ้งเตือน GPS', menu_f7: 'ช่วยเหลือฉุกเฉิน', menu_profile: 'โปรไฟล์และการตั้งค่า', menu_f8: 'ที่ปรึกษา AI DermaCare',
+    f2_title: 'ระบบ AI ตรวจจับสารก่อภูมิแพ้จากภาพ', f2_desc: 'ถ่ายภาพเมนูอาหาร ฉลากส่วนผสม หรือเครื่องสำอางในทุกภาษา เพื่อคัดกรองสารก่อภูมิแพ้ด้วย AI ทันที', takePhoto: 'ถ่ายภาพ', uploadPhoto: 'อัปโหลดรูปภาพ', openCamera: 'เปิดกล้อง', captureBtn: 'ถ่ายภาพ', reselectBtn: 'ถ่ายใหม่', analyzing: 'AI กำลังวิเคราะห์ส่วนผสม...',
+    f3_title: 'เกมเอาตัวรอดจากภูมิแพ้', f3_desc: 'ท้าทายความไวในการแยกแยะสิ่งของที่ปลอดภัยและอันตรายในชีวิตประจำวันก่อนหมดเวลา!', startQuiz: 'เริ่มเกม', startQuizQA: 'เริ่มแบบทดสอบ', generatingQuiz: 'AI กำลังสร้างเกมเฉพาะสำหรับคุณ...', quizScore: 'คะแนนของคุณ', btn_safe: '⭕ ปลอดภัย', btn_danger: '🚨 อันตราย', game_over: 'จบเกม', combo: 'คอมโบ', score: 'คะแนน', play_again: 'เล่นอีกครั้ง', review_mistakes: 'ทบทวนข้อที่ผิด', timeout: 'หมดเวลา',
+    f4_title: 'บันทึกภูมิแพ้และวิเคราะห์แนวโน้ม', addLog: 'เพิ่มบันทึก', logItem: 'สิ่งที่สัมผัส (อาหาร / เครื่องสำอาง / สิ่งแวดล้อม)', logSymptoms: 'อาการที่พบ', analyzeLog: 'รายงานแนวโน้มทางคลินิก AI',
+    f5_title: 'บ้านอัจฉริยะและป้องกันไรฝุ่น', f5_envTitle: 'ตรวจวัดอุณหภูมิและความชื้นในห้อง', temp: 'อุณหภูมิ', humidity: 'ความชื้น', warningMite: '⚠️ ความเสี่ยงไรฝุ่นสูงในอุณหภูมิและความชื้นปัจจุบัน แนะนำให้เปิดเครื่องลดความชื้น', warningDry: '⚠️ ความชื้นต่ำ อาจกระตุ้นให้ผิวแห้งคันหรือผื่นภูมิแพ้กำเริบ', warningMold: '⚠️ ความชื้นสูงเกินไป เสี่ยงต่อการเติบโตของเชื้อราและไรฝุ่น', envSafe: '✅ อุณหภูมิและความชื้นในห้องอยู่ในเกณฑ์เหมาะสม', f5_cleanTitle: 'ตารางทำความสะอาดป้องกันไรฝุ่น', pillow: 'ปลอกหมอน / ผ้าปูที่นอน', duvet: 'ปลอกผ้านวม', pad: 'ผ้ารองกันเปื้อน', cleanedToday: 'บันทึกการซักวันนี้',
+    f6_title: 'แจ้งเตือนภูมิแพ้ในพื้นที่ด้วย GPS', getLocation: 'ระบุตำแหน่ง', f6_desc: 'วิเคราะห์สภาพอากาศและคุณภาพอากาศแบบเรียลไทม์เพื่อประเมินความเสี่ยงภูมิแพ้เฉพาะบุคคล',
+    f7_title: 'ช่วยเหลือฉุกเฉินและคลินิกใกล้เคียง', f7_desc: 'ระบุสิ่งที่สัมผัสและอาการปัจจุบันเพื่อรับคำแนะนำปฐมพยาบาลและค้นหาคลินิกใกล้เคียงทันที', f7_item_label: 'สิ่งที่สงสัยว่าสัมผัสหรือรับประทาน', f7_symptoms_label: 'อาการปัจจุบัน', f7_get_advice: 'รับคำแนะนำฉุกเฉิน', f7_map_title: 'โรงพยาบาลและคลินิกใกล้เคียง',
+    f7_gen_doc_msg: 'สร้างบัตรสื่อสารแพทย์หลายภาษา (ระบุตำแหน่งอัตโนมัติ)', f7_doc_card_title: 'บัตรแปลภาษาทางการแพทย์', f7_play_audio: '🔊 เล่นเสียงให้แพทย์ฟัง', f7_stop_audio: '⏹️ หยุดเล่นเสียง',
+    errRequired: 'กรุณากรอกข้อมูลที่จำเป็นให้ครบถ้วน', errLoginFailed: 'รหัสสุขภาพหรือรหัสผ่านไม่ถูกต้อง', saveSuccess: 'บันทึกเรียบร้อยแล้ว!', sysConnecting: 'กำลังเชื่อมต่อระบบ...', usernameTaken: 'รหัสนี้ถูกใช้งานแล้ว', errRequiredField: 'จำเป็นต้องกรอกช่องนี้', locPlaceholder: 'เช่น กรุงเทพฯ, อากาศร้อนชื้น',
+    lineApiBtn: 'เชื่อมต่อแจ้งเตือน', lineModalTitle: 'ตั้งค่าการแจ้งเตือน (LINE)', lineApiUrlLabel: 'ลิงก์ Webhook / API', lineBotLinkLabel: 'ลิงก์เชิญ LINE Bot / กลุ่มครอบครัว', saveClose: 'บันทึกและปิด', close: 'ปิด',
+    game_hub_title: 'ศูนย์เกมและความท้าทาย', game_survival_title: 'เกมเอาตัวรอดจากภูมิแพ้', game_survival_desc: 'แข่งกับเวลา แยกแยะสิ่งของที่ปลอดภัยและอันตรายในชีวิตประจำวัน', game_quiz_title: 'แบบทดสอบความรู้ป้องกันภูมิแพ้', game_quiz_desc: 'ทดสอบความรู้ด้านความปลอดภัยและการปฐมพยาบาลเฉพาะบุคคล', back_to_hub: 'กลับสู่ศูนย์เกม', new_badge_msg: 'ปลดล็อกเหรียญรางวัลใหม่',
+    ai_greeting: 'สวัสดีครับ! ผมคือที่ปรึกษา AI DermaCare ยินดีตอบทุกคำถามเกี่ยวกับความปลอดภัยของส่วนผสม การดูแลผื่นภูมิแพ้ผิวหนัง และการป้องกันในชีวิตประจำวัน', align_barcode: 'จัดบาร์โค้ดให้อยู่ในกรอบ', btn_query: 'ค้นหา', drawing: 'กำลังสร้างภาพแยกส่วนประกอบ...', badge_first_shield: 'เปิดใช้งานการป้องกัน', badge_survivor: 'ผ่านการฝึกซ้อม', badge_ai_eye: 'ผู้เชี่ยวชาญสแกน AI', badge_log_master: 'นักบันทึกมืออาชีพ', btn_sos: 'SOS ฉุกเฉิน',
+    toast_login_success: 'เข้าสู่ระบบสำเร็จ!', toast_save_failed: 'บันทึกไม่สำเร็จ: ', toast_mic_unsupported: 'เบราว์เซอร์นี้ไม่รองรับการป้อนข้อมูลด้วยเสียง', toast_mic_error: 'เกิดข้อผิดพลาดในการรับเสียง', toast_sos_triggered: 'เปิดใช้งาน SOS ฉุกเฉินแล้ว กำลังส่งเสียงเตือนและแชร์ตำแหน่ง!', toast_game_gen_failed: 'สร้างสถานการณ์ไม่สำเร็จ กรุณาลองใหม่', toast_camera_error: 'ไม่สามารถเข้าถึงกล้องได้', toast_img_gen_failed: 'ไม่สามารถสร้างภาพส่วนประกอบได้ เปลี่ยนเป็นแผนภูมิเรดาร์แทน', toast_quiz_gen_failed: 'สร้างแบบทดสอบไม่สำเร็จ กรุณาลองใหม่', toast_log_added: 'เพิ่มบันทึกเรียบร้อยแล้ว!', toast_clean_recorded: 'บันทึกการทำความสะอาดแล้ว!', toast_doc_gen_failed: 'ไม่สามารถสร้างบัตรแปลภาษาแพทย์ได้', toast_hosp_fallback: 'เปลี่ยนเป็นรายชื่อสถานพยาบาลสำรองแล้ว', toast_line_sent: 'ส่งรายงานผ่าน API แจ้งเตือนแล้ว!',
+    suspectedLabel: 'สารก่อภูมิแพ้ที่สงสัย / รอยืนยัน', suspectedPlaceholder: 'เช่น สงสัยว่าแพ้กีวี', quiz_exp: 'คำอธิบายเพิ่มเติม:', camera_aim: 'หันกล้องไปที่ฉลากส่วนผสม', camera_passport: 'สแกนฉลาก / เมนู', camera_barcode: 'สแกนบาร์โค้ด', btn_back_scan: '← สแกนอีกครั้ง',
+    game_chat_desc: 'ผู้ช่วยปรึกษาป้องกันภูมิแพ้ส่วนตัว 24 ชม.', scan_barcode: 'สแกนบาร์โค้ด', start_analysis: 'เริ่มคัดกรอง', generate_breakdown: 'สร้างภาพแยกส่วนประกอบอาหาร', breakdown_title: 'การวิเคราะห์ส่วนประกอบแบบภาพ', send_to_line: 'ซิงค์รายงานไปยัง LINE', mic_lang_label: 'ภาษาป้อนเสียง:', mic_lang_default: '(ตามภาษาหน้าจอ)', chat_placeholder: 'พิมพ์คำถามเกี่ยวกับภูมิแพ้ของคุณ...', ai_detective_name: 'ที่ปรึกษา AI DermaCare', download_word: 'ส่งออกรายงาน',
+    warning_result: 'คำเตือน! ตรวจพบส่วนผสมที่อาจก่อภูมิแพ้', safe_result: 'ปลอดภัย — ไม่พบสารก่อภูมิแพ้ที่ตรงกัน',
+    f4_history: 'ประวัติการบันทึก', f4_chart_title: 'สถิติความถี่สิ่งกระตุ้น', f4_generate: 'สร้างรายงานวิเคราะห์ AI', f4_click_analyze: 'แตะปุ่มด้านบนเพื่อสร้างรายงานแนวโน้ม', f4_analyzing: 'กำลังวิเคราะห์...', f4_no_data: 'ยังไม่มีข้อมูลบันทึก',
+    f5_calendar_title: 'ปฏิทินป้องกันไรฝุ่น', f5_days_left: 'เหลืออีก ', f5_days: ' วัน', f5_overdue: 'เกินกำหนด — แนะนำให้ทำความสะอาดทันที', f5_chart_title: 'แนวโน้มรอบการซัก (เป้าหมาย: ', f5_chart_title_end: ' วัน)', f5_target: 'รอบเป้าหมาย', f5_need_more_data: 'เพิ่มบันทึกอีกเพื่อแสดงกราฟแนวโน้ม', f5_no_clean_record: 'ยังไม่มีประวัติการซัก', f5_no_record: 'ยังไม่มีข้อมูล',
+    f6_map_title: 'แผนที่ตำแหน่ง GPS และความเสี่ยง', f6_click_locate: 'ระบุตำแหน่งและประเมิน', humid: 'ความชื้น', aqi: 'AQI',
+    f7_assessment: 'การประเมินและคำแนะนำฉุกเฉิน', f7_input_hint: 'กรอกข้อมูลด้านบนเพื่อรับคำแนะนำฉุกเฉินทันที', f7_locate_hospitals: 'ค้นหาคลินิกใกล้เคียง', f7_searching: 'กำลังค้นหา...', f7_click_locate_hospitals: 'แตะด้านบนเพื่อค้นหาโรงพยาบาลใกล้เคียง', f7_map_hint: 'ข้อมูลเพื่อการอ้างอิงเบื้องต้นเท่านั้น หากมีอาการรุนแรงโปรดโทรแจ้งหน่วยฉุกเฉินทันที',
+    ai_passport: 'พาสปอร์ตภูมิแพ้ AI', take_photo: 'ถ่ายภาพสแกน', upload_photo: 'อัปโหลดรูป', barcode_input_placeholder: 'กรอกรหัสบาร์โค้ดหรือชื่อสินค้า', barcode_search: 'ค้นหา', barcode_query: 'ค้นหาสินค้าและบาร์โค้ดทั่วโลก',
+    take_barcode_photo: 'เปิดกล้องสแกนบาร์โค้ด', scanning_barcode: 'กำลังอ่านบาร์โค้ดและค้นหาฐานข้อมูล...', or_manual_input: 'หรือพิมพ์ชื่อสินค้าเพื่อค้นหาด้วยตนเอง', fallback_radar_title: 'แผนภูมิเรดาร์วิเคราะห์ความเสี่ยง AI',
+    unknown_allergen: 'ไม่ทราบชนิด', perfect_clear: '🎉 ถูกต้อง 100%! การคัดกรองแม่นยำมาก!', btn_send: 'ส่ง', translating_gps: 'AI กำลังระบุตำแหน่งและแปลบัตรสื่อสารแพทย์...', drawing_image: 'กำลังสร้างภาพส่วนประกอบ...', send_line: 'ซิงค์รายงานไปยัง LINE'
   }
 };
 
@@ -510,6 +541,24 @@ const extraI18n = {
     f2_detected_ing: 'Thành phần phát hiện',
     f4_item_ph: 'vd. Hải sản, Bánh quy đậu phộng',
     f4_symptom_ph: 'vd. Phát ban da, Ngứa'
+  },
+  'th-TH': {
+    med_id_section: 'ข้อมูลบัตรประจำตัวทางการแพทย์ฉุกเฉิน (ไม่บังคับ)',
+    blood_type: 'กรุ๊ปเลือด',
+    emergency_med: 'ยาฉุกเฉินพกติดตัว (กรอก ไม่มี หากไม่ได้พก)',
+    emergency_med_ph: 'เช่น ปากกาฉีดอะดรีนาลีน (EpiPen), ยาแก้แพ้ หรือ ไม่มี',
+    emergency_contact_name: 'ชื่อผู้ติดต่อฉุกเฉิน',
+    emergency_contact_name_ph: 'เช่น คุณแม่ / สมาชิกในครอบครัว',
+    emergency_contact_phone: 'เบอร์โทรศัพท์ฉุกเฉิน',
+    emergency_contact_phone_ph: 'เช่น +66 81-234-5678',
+    medical_id: 'บัตรข้อมูลแพทย์',
+    inbox: 'กล่องข้อความ',
+    allergen_tags_label: 'สารก่อภูมิแพ้:',
+    open_med_id_tip: 'แตะเพื่อเปิดบัตรข้อมูลทางการแพทย์',
+    f2_panel_title: 'แผงวิเคราะห์ส่วนผสมด้วย AI',
+    f2_detected_ing: 'รายการส่วนผสมที่ตรวจพบ',
+    f4_item_ph: 'เช่น อาหารทะเล, คุกกี้เนยถั่ว',
+    f4_symptom_ph: 'เช่น ผื่นขึ้นตามผิวหนัง, คัน'
   }
 };
 Object.keys(extraI18n).forEach((k) => {
@@ -612,6 +661,18 @@ const tabI18n = {
     sos_hero_hint: 'Chạm để phát cảnh báo giọng nói và gửi vị trí GPS qua LINE',
     atopic_placeholder_title: 'Khu vực Viêm da Cơ địa',
     atopic_placeholder_desc: 'Khu vực dành riêng cho các tính năng chăm sóc viêm da cơ địa.'
+  },
+  'th-TH': {
+    tab_home: 'หน้าหลัก',
+    tab_allergy: 'ภูมิแพ้ทั่วไป',
+    tab_emergency: 'ฉุกเฉิน',
+    tab_atopic: 'ผื่นภูมิแพ้ผิวหนัง',
+    tab_play_edu: 'เกมและความรู้',
+    edit_account_info: 'แก้ไขข้อมูลบัญชี',
+    line_settings_btn: 'ตั้งค่า LINE',
+    sos_hero_hint: 'แตะเพื่อเปิดเสียงเตือนฉุกเฉินและส่งตำแหน่ง GPS ไปยัง LINE',
+    atopic_placeholder_title: 'โซนดูแลโรคผื่นภูมิแพ้ผิวหนัง',
+    atopic_placeholder_desc: 'พื้นที่สำหรับฟีเจอร์ดูแลโรคผื่นภูมิแพ้ผิวหนังโดยเฉพาะ'
   }
 };
 Object.keys(tabI18n).forEach((k) => {
@@ -762,6 +823,24 @@ const adI18n = {
     ad_m7_desc: 'Hỏi đáp RAG từ cẩm nang chăm sóc đã kiểm chứng, tài liệu in PDF và bản đồ phòng khám da liễu gần bạn.',
     game_center_card_desc: 'Bao gồm Cố vấn AI DermaCare, Trò chơi Sinh tồn Dị ứng và Đố vui Kiến thức cá nhân hóa.',
     ad_coming_more: 'Tất cả mô-đun cốt lõi về viêm da cơ địa đã sẵn sàng.'
+  },
+  'th-TH': {
+    ad_m1_title: 'ติดตามเส้นทางและตัวกระตุ้น',
+    ad_m1_desc: 'บันทึกสถานที่ อาหาร และสภาพอากาศประจำวันอย่างรวดเร็ว รองรับถ่ายภาพเมนูอาหารเพื่อเทียบหาตัวกระตุ้น',
+    ad_m2_title: 'ภาพถ่ายอาการกำเริบและบันทึกอาการ',
+    ad_m2_desc: 'ถ่ายภาพผิวหนังขณะกำเริบ บันทึกเวลา ระยะเวลา ตำแหน่ง คะแนนคัน/เจ็บ (0–10) และเปรียบเทียบภาพก่อน-หลัง',
+    ad_m3_title: 'ประเมิน Po-SCORAD ยา และการดูแล',
+    ad_m3_desc: 'แตะแผนภาพร่างกายเพื่อคำนวณคะแนน Po-SCORAD (0–103) พร้อมบันทึกการใช้ยา ประคบเย็น และความชุ่มชื้น',
+    ad_m4_title: 'ภารกิจครอบครัวและเกมบันทึกสุขภาพ',
+    ad_m4_desc: 'เล่นเกม AR กำจัดไรฝุ่นและวิ่งผจญภัย ทำภารกิจพ่อแม่ลูกประจำวันเพื่อสะสมแต้มแลกของดูแลผิว',
+    ad_m5_title: 'ผู้พิทักษ์สิ่งแวดล้อมและปฏิทินไรฝุ่น',
+    ad_m5_desc: 'ผสานสภาพอากาศภายนอก เซนเซอร์ IoT ภายในบ้านพร้อมสั่งการเครื่องฟอกอากาศ และปฏิทินซักเครื่องนอนอัตโนมัติ',
+    ad_m6_title: 'วิเคราะห์ปัจจัยสำคัญและพยากรณ์แนวโน้ม',
+    ad_m6_desc: 'รวมข้อมูลทั้งหมดเพื่อพยากรณ์แนวโน้มเชิงเส้น จัดอันดับตัวกระตุ้นที่พบบ่อย และพิมพ์รายงานพบแพทย์ (PDF)',
+    ad_m7_title: 'คลังความรู้ AI และแผนที่แพทย์ผิวหนัง',
+    ad_m7_desc: 'ถาม-ตอบ RAG จากคู่มือดูแลผิวที่ผ่านการตรวจสอบ พิมพ์คู่มือดูแลบ้าน และค้นหาคลินิกผิวหนังใกล้คุณ',
+    game_center_card_desc: 'รวมที่ปรึกษา AI DermaCare เกมเอาตัวรอดจากภูมิแพ้ และแบบทดสอบความรู้เฉพาะบุคคล',
+    ad_coming_more: 'เปิดใช้งานโมดูลหลักสำหรับโรคผื่นภูมิแพ้ผิวหนังครบทั้งหมดแล้ว'
   }
 };
 Object.keys(adI18n).forEach((k) => {
@@ -951,6 +1030,7 @@ const TopBar = ({ showBack = true }) => {
             <option value="es-ES">Español</option>
             <option value="fr-FR">Français</option>
             <option value="vi-VN">Tiếng Việt</option>
+            <option value="th-TH">ไทย</option>
           </select>
 
           {appUser && (
@@ -1120,7 +1200,7 @@ const MedicalIDModal = () => {
   };
 
   const mapTargetCode = (code) => {
-    const map = { 'zh-TW': 'zh-TW', 'zh-CN': 'zh-CN', 'en-US': 'en', 'ja-JP': 'ja', 'ko-KR': 'ko', 'es-ES': 'es', 'fr-FR': 'fr', 'vi-VN': 'vi', ar: 'ar', en: 'en' };
+    const map = { 'zh-TW': 'zh-TW', 'zh-CN': 'zh-CN', 'en-US': 'en', 'ja-JP': 'ja', 'ko-KR': 'ko', 'es-ES': 'es', 'fr-FR': 'fr', 'vi-VN': 'vi', 'th-TH': 'th', ar: 'ar', en: 'en' };
     return map[code] || code.split('-')[0];
   };
 
@@ -3746,6 +3826,7 @@ const F8DetectiveAIView = ({ onBack }) => {
               <option value="es-ES">Español</option>
               <option value="fr-FR">Français</option>
               <option value="vi-VN">Tiếng Việt</option>
+              <option value="th-TH">ไทย</option>
             </select>
           </div>
           <div className="flex gap-2">
@@ -3838,7 +3919,7 @@ const F3GameView = ({ onBack }) => {
   const generateGameData = async () => {
     setGameState('loading'); setMistakes([]); setCurrentIndex(0); setScore(0); setCombo(0);
     const suspected = profile?.suspectedAllergy ? `(Suspected: ${profile.suspectedAllergy})` : '';
-    const langMap = { 'zh-TW': 'Traditional Chinese', 'zh-CN': 'Simplified Chinese', 'en-US': 'English', 'es-ES': 'Spanish', 'ja-JP': 'Japanese', 'ko-KR': 'Korean', 'fr-FR': 'French', 'vi-VN': 'Vietnamese' };
+    const langMap = { 'zh-TW': 'Traditional Chinese', 'zh-CN': 'Simplified Chinese', 'en-US': 'English', 'es-ES': 'Spanish', 'ja-JP': 'Japanese', 'ko-KR': 'Korean', 'fr-FR': 'French', 'vi-VN': 'Vietnamese', 'th-TH': 'Thai' };
     const targetLang = langMap[lang] || lang;
 
     const prompt = `You are a game designer for an Allergy Survival Game. 
@@ -4003,7 +4084,7 @@ const F3QuizView = ({ onBack }) => {
   const generateQuiz = async () => {
     setLoadingQuiz(true); setQuiz(null); setShowResult(false); setCurrentQ(0); setScore(0);
     const suspected = profile?.suspectedAllergy ? `(Suspected: ${profile.suspectedAllergy})` : '';
-    const langMap = { 'zh-TW': 'Traditional Chinese', 'zh-CN': 'Simplified Chinese', 'en-US': 'English', 'es-ES': 'Spanish', 'ja-JP': 'Japanese', 'ko-KR': 'Korean', 'fr-FR': 'French', 'vi-VN': 'Vietnamese' };
+    const langMap = { 'zh-TW': 'Traditional Chinese', 'zh-CN': 'Simplified Chinese', 'en-US': 'English', 'es-ES': 'Spanish', 'ja-JP': 'Japanese', 'ko-KR': 'Korean', 'fr-FR': 'French', 'vi-VN': 'Vietnamese', 'th-TH': 'Thai' };
     const targetLang = langMap[lang] || lang;
 
     const prompt = `You are a professional allergist and health educator.
@@ -13673,8 +13754,7 @@ const [toast, setToast] = useState({ visible: false, message: '', type: 'success
     } else { window.open(`https://line.me/R/msg/text/?${encodeURIComponent(text)}`, '_blank'); }
   };
 
-  // 🚀 全站常駐 SOS 緊急求救執行函式
-  // 🚀 全站常駐 SOS 緊急求救執行函式（使用真實定位）
+  // 🚀 全站常駐 SOS 緊急求救執行函式（同步目前選擇語系之語音廣播與 LINE 訊息）
   const triggerSOS = async () => {
     showToast('🚨 ' + t('toast_sos_triggered'), 'success');
 
@@ -13684,23 +13764,74 @@ const [toast, setToast] = useState({ visible: false, message: '', type: 'success
 
     const translateAllergen = (key) => t(key) !== key ? t(key) : key;
     const translatedKnown = known.map(translateAllergen);
-    let allAllergens = [...translatedKnown, ...custom].join(', ') || t('none');
-    if (suspected) allAllergens += ` (Suspected: ${suspected})`;
+    const baseAllergens = [...translatedKnown, ...custom].join(', ') || t('none');
 
-    let speakText = `Emergency! I am having a severe allergic reaction. My allergens are: ${allAllergens}. Please call emergency services or find medical help immediately!`;
+    const sosPhrases = {
+      'zh-TW': {
+        suspectedPrefix: '疑似',
+        speak: (allText) => `緊急求救！我出現嚴重過敏反應，我的過敏原包括：${allText}，請立即協助聯繫或送醫！`,
+        lineMsg: (locUrl, allText) => `🆘【SOS 緊急求救】🆘\n\n我出現嚴重過敏反應！\n📍 定位：${locUrl}\n\n⚠️ 過敏原：${allText}\n\n請立即聯繫我或提供協助！`
+      },
+      'zh-CN': {
+        suspectedPrefix: '疑似',
+        speak: (allText) => `紧急求救！我出现严重过敏反应，我的过敏原包括：${allText}，请立即协助联系或送医！`,
+        lineMsg: (locUrl, allText) => `🆘【SOS 紧急求救】🆘\n\n我出现严重过敏反应！\n📍 定位：${locUrl}\n\n⚠️ 过敏原：${allText}\n\n请立即联系我或提供协助！`
+      },
+      'ja-JP': {
+        suspectedPrefix: '疑い',
+        speak: (allText) => `緊急SOSです！重いアレルギー反応が起きています。アレルゲンは ${allText} です。すぐに連絡または救急手配をお願いします！`,
+        lineMsg: (locUrl, allText) => `🆘【SOS 緊急要請】🆘\n\n重いアレルギー反応が発生しています！\n📍 位置情報：${locUrl}\n\n⚠️ アレルゲン：${allText}\n\n至急連絡または救助をお願いします！`
+      },
+      'ko-KR': {
+        suspectedPrefix: '의심',
+        speak: (allText) => `긴급 SOS입니다! 심각한 알레르기 반응이 나타났습니다. 알레르겐은 ${allText} 입니다. 즉시 연락하거나 도움을 요청해 주세요!`,
+        lineMsg: (locUrl, allText) => `🆘【SOS 긴급 구조】🆘\n\n심각한 알레르기 반응이 발생했습니다!\n📍 위치: ${locUrl}\n\n⚠️ 알레르겐: ${allText}\n\n즉시 연락하거나 도움을 보내주세요!`
+      },
+      'es-ES': {
+        suspectedPrefix: 'Sospecha',
+        speak: (allText) => `¡Emergencia! Estoy sufriendo una reacción alérgica grave. Mis alérgenos son: ${allText}. ¡Por favor pidan ayuda médica de inmediato!`,
+        lineMsg: (locUrl, allText) => `🆘【SOS Emergencia】🆘\n\n¡Estoy teniendo una reacción alérgica grave!\n📍 Ubicación: ${locUrl}\n\n⚠️ Alérgenos: ${allText}\n\n¡Por favor contáctenme o envíen ayuda de inmediato!`
+      },
+      'fr-FR': {
+        suspectedPrefix: 'Suspecté',
+        speak: (allText) => `Urgence ! Je fais une réaction allergique grave. Mes allergènes sont : ${allText}. Appelez les secours ou aidez-moi immédiatement !`,
+        lineMsg: (locUrl, allText) => `🆘【SOS Urgence】🆘\n\nJe fais une réaction allergique grave !\n📍 Position : ${locUrl}\n\n⚠️ Allergènes : ${allText}\n\nContactez-moi ou envoyez de l’aide immédiatement !`
+      },
+      'vi-VN': {
+        suspectedPrefix: 'Nghi ngờ',
+        speak: (allText) => `Khẩn cấp SOS! Tôi đang bị phản ứng dị ứng nghiêm trọng. Dị nguyên của tôi là: ${allText}. Xin hãy gọi cấp cứu hoặc hỗ trợ ngay!`,
+        lineMsg: (locUrl, allText) => `🆘【SOS Khẩn cấp】🆘\n\nTôi đang bị phản ứng dị ứng nghiêm trọng!\n📍 Vị trí: ${locUrl}\n\n⚠️ Dị nguyên: ${allText}\n\nVui lòng liên hệ hoặc hỗ trợ tôi ngay lập tức!`
+      },
+      'th-TH': {
+        suspectedPrefix: 'สงสัย',
+        speak: (allText) => `ฉุกเฉิน SOS! ฉันกำลังมีอาการแพ้อย่างรุนแรง สารก่อภูมิแพ้ของฉันคือ: ${allText} โปรดโทรเรียกรถพยาบาลหรือช่วยเหลือทันที!`,
+        lineMsg: (locUrl, allText) => `🆘【SOS ฉุกเฉิน】🆘\n\nฉันกำลังมีอาการแพ้อย่างรุนแรง!\n📍 ตำแหน่ง: ${locUrl}\n\n⚠️ สารก่อภูมิแพ้: ${allText}\n\nโปรดติดต่อหรือส่งความช่วยเหลือทันที!`
+      },
+      'en-US': {
+        suspectedPrefix: 'Suspected',
+        speak: (allText) => `Emergency! I am having a severe allergic reaction. My allergens are: ${allText}. Please call emergency services or find medical help immediately!`,
+        lineMsg: (locUrl, allText) => `🆘 【SOS Emergency】 🆘\n\nI am having a severe allergic reaction!\n📍 Location: ${locUrl}\n\n⚠️ Allergens: ${allText}\n\nPlease contact me or send help immediately!`
+      }
+    };
+
+    const phrase = sosPhrases[lang] || sosPhrases['en-US'];
+    let allAllergens = baseAllergens;
+    if (suspected) allAllergens += ` (${phrase.suspectedPrefix}: ${suspected})`;
+
+    const speakText = phrase.speak(allAllergens);
 
     if ('speechSynthesis' in window) {
       window.speechSynthesis.cancel();
       const utterance = new SpeechSynthesisUtterance(speakText);
       utterance.volume = 1;
       utterance.rate = 0.9;
-      utterance.lang = 'en-US';
+      utterance.lang = lang || 'en-US';
       window.speechSynthesis.speak(utterance);
     }
 
     const sendSOSMsg = (lat, lon) => {
-      let locText = `https://www.google.com/maps/search/?api=1&query=${lat},${lon}`;
-      let msg = `🆘 【SOS Emergency】 🆘\n\nI am having a severe allergic reaction!\n📍 Location: ${locText}\n\n⚠️ Allergens: ${allAllergens}\n\nPlease contact me or send help immediately!`;
+      const locText = `https://www.google.com/maps/search/?api=1&query=${lat},${lon}`;
+      const msg = phrase.lineMsg(locText, allAllergens);
       handleSendToLine(msg);
     };
 
