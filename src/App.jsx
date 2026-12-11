@@ -172,7 +172,7 @@ const THEMES = {
 /* IEYI 版：已停用英文介面阿拉伯文副標 */
 const arSubtitles = {};
 
-/* 🌍 6 國語言商業健康 App 專業字典檔 */
+/* 🌍 8 國語言商業健康 App 專業字典檔 */
 const i18n = {
   'en-US': {
     appTitle: 'DermaCare: An AI-Powered Comprehensive Skin & Allergen Care System', login: 'Login', register: 'Register', username: 'Health ID (DermaCare ID)', password: 'Password', submit: 'Submit', cancel: 'Cancel', logout: 'Logout', back: 'Back', language: 'Language',
@@ -299,6 +299,68 @@ const i18n = {
     f2_title: 'Reconocimiento de Alérgenos IA', takePhoto: 'Escanear Foto', uploadPhoto: 'Subir Foto', analyzing: 'Analizando con IA...',
     f3_title: 'Supervivencia de Alergias', btn_safe: '⭕ Seguro', btn_danger: '🚨 Peligro',
     btn_sos: 'SOS Emergencia', warning_result: '¡Alerta! Alérgeno detectado', safe_result: 'Seguro — Sin alérgenos detectados', unknown_allergen: 'Desconocido', btn_send: 'Enviar'
+  },
+  'fr-FR': {
+    appTitle: 'DermaCare : Système Intelligent Complet de Soins de la Peau et des Allergènes', login: 'Connexion', register: 'Inscription', username: 'Identifiant Santé (DermaCare ID)', password: 'Mot de passe', submit: 'Valider', cancel: 'Annuler', logout: 'Déconnexion', back: 'Retour', language: 'Langue',
+    nav_home: 'Accueil', sos_action: 'Activer SOS', care_score: 'Indice de Sécurité',
+    sos_confirm_title: 'Confirmer le SOS d’urgence ?', sos_confirm_desc: 'Une alerte vocale sera diffusée et votre position GPS ainsi que votre profil allergique seront envoyés sur LINE.', sos_confirm_btn: 'Déclencher SOS',
+    dashboardSubtitle: 'Protection personnelle contre les allergènes active', themeSelect: 'Couleur du thème', theme_teal: 'Bleu sarcelle', theme_blue: 'Bleu océan', theme_rose: 'Rose', theme_purple: 'Lavande', theme_amber: 'Ambre',
+    regTitle: 'Créer un Profil Santé et Allergies', allergies: 'Allergies connues', airAllergy: 'Allergènes aériens', foodAllergy: 'Allergènes alimentaires', cosmeticAllergy: 'Allergènes cosmétiques', none: 'Aucun', custom: 'Personnalisé', dob: 'Date de naissance', location: 'Lieu de résidence', race: 'Origine / Région', chronic: 'Maladies chroniques', atopicDermatitis: 'Dermatite atopique', avatarHint: 'Appuyez sur l’appareil photo pour changer la photo',
+    dust: 'Acariens', pollen: 'Pollen', mold: 'Moisissures', pet: 'Poils d’animaux', peanut: 'Arachide', milk: 'Lait', egg: 'Œuf', seafood: 'Fruits de mer', fragrance: 'Parfum', preservative: 'Conservateurs', alcohol: 'Alcool',
+    menu_f2: 'Scan IA', menu_f3: 'Centre de Jeux', menu_f4: 'Journal d’Allergies', menu_f5: 'Soin Anti-Acariens', menu_f6: 'Alerte GPS', menu_f7: 'Aide d’Urgence', menu_profile: 'Profil et Paramètres', menu_f8: 'Conseiller IA DermaCare',
+    f2_title: 'Reconnaissance IA des Allergènes', f2_desc: 'Photographiez menus, étiquettes d’ingrédients ou cosmétiques dans toute langue pour un dépistage IA instantané.', takePhoto: 'Prendre une photo', uploadPhoto: 'Importer une photo', openCamera: 'Ouvrir la caméra', captureBtn: 'Capturer', reselectBtn: 'Reprendre', analyzing: 'Analyse IA en cours...',
+    f3_title: 'Jeu de Survie Allergies', f3_desc: 'Relevez le défi d’identifier rapidement les objets sûrs ou dangereux du quotidien avant la fin du temps !', startQuiz: 'Commencer le jeu', startQuizQA: 'Commencer le quiz', generatingQuiz: 'L’IA prépare votre jeu personnalisé...', quizScore: 'Votre score', btn_safe: '⭕ Sûr', btn_danger: '🚨 Danger', game_over: 'Partie terminée', combo: 'Combo', score: 'Score', play_again: 'Rejouer', review_mistakes: 'Revoir les erreurs', timeout: 'Temps écoulé',
+    f4_title: 'Journal d’Allergies et Tendances', addLog: 'Ajouter une entrée', logItem: 'Élément exposé (Aliment / Cosmétique / Env.)', logSymptoms: 'Symptômes observés', analyzeLog: 'Rapport Clinique IA',
+    f5_title: 'Maison Saine et Anti-Acariens', f5_envTitle: 'Température et Humidité Intérieures', temp: 'Température', humidity: 'Humidité', warningMite: '⚠️ Risque élevé d’acariens à cette température et humidité. Déshumidification recommandée.', warningDry: '⚠️ Faible humidité détectée. Risque accru de sécheresse cutanée ou de poussée d’eczéma.', warningMold: '⚠️ Humidité excessive détectée. Risque élevé de moisissures et d’acariens.', envSafe: '✅ La température et l’humidité intérieures sont optimales.', f5_cleanTitle: 'Calendrier d’Entretien Préventif', pillow: 'Oreillers / Draps', duvet: 'Housse de couette', pad: 'Protège-matelas', cleanedToday: 'Enregistrer le nettoyage du jour',
+    f6_title: 'Alerte Allergie Locale GPS', getLocation: 'Localiser', f6_desc: 'Analysez la météo locale et la qualité de l’air en temps réel pour évaluer vos risques allergiques.',
+    f7_title: 'Urgence et Cliniques à Proximité', f7_desc: 'Saisissez l’exposition et vos symptômes pour des conseils immédiats et les cliniques proches.', f7_item_label: 'Élément suspecté', f7_symptoms_label: 'Symptômes actuels', f7_get_advice: 'Obtenir des conseils', f7_map_title: 'Hôpitaux et Cliniques Proches',
+    f7_gen_doc_msg: 'Générer une Carte Médicale Multilingue (GPS)', f7_doc_card_title: 'Carte de Traduction Médicale', f7_play_audio: '🔊 Lire l’audio au médecin', f7_stop_audio: '⏹️ Arrêter l’audio',
+    errRequired: 'Veuillez remplir tous les champs obligatoires.', errLoginFailed: 'Identifiant ou mot de passe incorrect.', saveSuccess: 'Enregistré avec succès !', sysConnecting: 'Connexion...', usernameTaken: 'Cet identifiant est déjà utilisé', errRequiredField: 'Ce champ est obligatoire', locPlaceholder: 'ex. Paris, climat tempéré',
+    lineApiBtn: 'Sync Alertes', lineModalTitle: 'Paramètres de Sync Alertes (LINE)', lineApiUrlLabel: 'URL Webhook / API', lineBotLinkLabel: 'Lien d’invitation Bot LINE / Famille', saveClose: 'Enregistrer et fermer', close: 'Fermer',
+    game_hub_title: 'Centre de Jeux et Défis', game_survival_title: 'Jeu de Survie Allergies', game_survival_desc: 'Contre la montre : repérez les objets sûrs ou dangereux', game_quiz_title: 'Quiz Prévention Allergies', game_quiz_desc: 'Testez vos connaissances sur la sécurité allergique et les premiers secours', back_to_hub: 'Retour au centre de jeux', new_badge_msg: 'Jalon débloqué',
+    ai_greeting: 'Bonjour ! Je suis votre copilote IA DermaCare. Posez-moi vos questions sur la sécurité des ingrédients, la dermatite atopique ou la prévention quotidienne.', align_barcode: 'Alignez le code-barres dans le cadre', btn_query: 'Rechercher', drawing: 'Génération de l’analyse visuelle...', badge_first_shield: 'Protection Active', badge_survivor: 'Certifié Prévention', badge_ai_eye: 'Expert Scan IA', badge_log_master: 'Pro du Suivi', btn_sos: 'SOS Urgence',
+    toast_login_success: 'Connexion réussie !', toast_save_failed: 'Échec de l’enregistrement : ', toast_mic_unsupported: 'La reconnaissance vocale n’est pas prise en charge sur ce navigateur', toast_mic_error: 'Erreur de saisie vocale', toast_sos_triggered: 'SOS activé. Diffusion de l’alerte vocale et envoi de la position !', toast_game_gen_failed: 'Échec de la préparation du jeu. Veuillez réessayer.', toast_camera_error: 'Accès à la caméra impossible.', toast_img_gen_failed: 'Analyse visuelle indisponible, passage au radar de risques.', toast_quiz_gen_failed: 'Échec de la préparation du quiz. Veuillez réessayer.', toast_log_added: 'Entrée ajoutée !', toast_clean_recorded: 'Nettoyage enregistré !', toast_doc_gen_failed: 'Impossible de générer la carte médicale.', toast_hosp_fallback: 'Passage à l’annuaire médical de secours.', toast_line_sent: 'Alerte synchronisée via API !',
+    suspectedLabel: 'Allergènes suspectés / non confirmés', suspectedPlaceholder: 'ex. Sensibilité suspectée au kiwi', quiz_exp: 'Note clinique :', camera_aim: 'Visez l’étiquette avec la caméra', camera_passport: 'Scanner étiquette / menu', camera_barcode: 'Scanner code-barres', btn_back_scan: '← Scanner à nouveau',
+    game_chat_desc: 'Copilote allergie personnalisé 24h/24', scan_barcode: 'Scanner code-barres', start_analysis: 'Lancer l’analyse', generate_breakdown: 'Générer l’analyse visuelle des ingrédients', breakdown_title: 'Analyse Visuelle des Ingrédients', send_to_line: 'Synchroniser sur LINE', mic_lang_label: 'Langue vocale :', mic_lang_default: '(Suivre l’interface)', chat_placeholder: 'Posez votre question sur les allergies...', ai_detective_name: 'Copilote IA DermaCare', download_word: 'Exporter le rapport',
+    warning_result: 'Alerte ! Allergène potentiel détecté', safe_result: 'Validé — Aucun allergène détecté',
+    f4_history: 'Historique', f4_chart_title: 'Fréquence des Déclencheurs', f4_generate: 'Générer le rapport IA', f4_click_analyze: 'Appuyez ci-dessus pour générer votre rapport de tendances', f4_analyzing: 'Analyse...', f4_no_data: 'Aucune donnée enregistrée',
+    f5_calendar_title: 'Calendrier Anti-Acariens', f5_days_left: '', f5_days: ' jours restants', f5_overdue: 'En retard — Nettoyage recommandé', f5_chart_title: 'Tendance des cycles (Objectif : ', f5_chart_title_end: ' jours)', f5_target: 'Cycle cible', f5_need_more_data: 'Ajoutez plus d’entrées pour afficher la courbe', f5_no_clean_record: 'Aucun entretien enregistré', f5_no_record: 'Aucune donnée',
+    f6_map_title: 'Carte GPS et Risques Locaux', f6_click_locate: 'Localiser et évaluer', humid: 'Humidité', aqi: 'IQA',
+    f7_assessment: 'Évaluation et Conseils d’Urgence', f7_input_hint: 'Saisissez l’exposition et les symptômes ci-dessus pour des conseils immédiats', f7_locate_hospitals: 'Trouver des cliniques proches', f7_searching: 'Recherche...', f7_click_locate_hospitals: 'Appuyez ci-dessus pour localiser les hôpitaux proches', f7_map_hint: 'À titre indicatif uniquement. En cas d’urgence vitale, appelez immédiatement les secours locaux.',
+    ai_passport: 'Passeport Allergie IA', take_photo: 'Scan Caméra', upload_photo: 'Importer Image', barcode_input_placeholder: 'Entrez un code-barres ou nom de produit', barcode_search: 'Rechercher', barcode_query: 'Recherche Produit et Code-Barres',
+    take_barcode_photo: 'Scanner le code-barres', scanning_barcode: 'Lecture du code-barres et recherche...', or_manual_input: 'Ou rechercher manuellement par nom', fallback_radar_title: 'Radar d’Analyse des Risques IA',
+    unknown_allergen: 'Non identifié', perfect_clear: '🎉 Précision de 100 % atteinte !', btn_send: 'Envoyer', translating_gps: 'Localisation et traduction de la carte médicale...', drawing_image: 'Génération du visuel des ingrédients...', send_line: 'Synchroniser sur LINE'
+  },
+  'vi-VN': {
+    appTitle: 'DermaCare: Hệ thống Chăm sóc Da & Phòng ngừa Dị ứng Toàn diện bằng AI', login: 'Đăng nhập', register: 'Đăng ký', username: 'ID Sức khỏe (DermaCare ID)', password: 'Mật khẩu', submit: 'Gửi', cancel: 'Hủy', logout: 'Đăng xuất', back: 'Quay lại', language: 'Ngôn ngữ',
+    nav_home: 'Trang chủ', sos_action: 'Kích hoạt SOS', care_score: 'Chỉ số An toàn',
+    sos_confirm_title: 'Xác nhận gọi SOS khẩn cấp?', sos_confirm_desc: 'Hệ thống sẽ phát cảnh báo giọng nói và gửi vị trí GPS cùng hồ sơ dị ứng của bạn qua LINE.', sos_confirm_btn: 'Kích hoạt SOS',
+    dashboardSubtitle: 'Đang bảo vệ dị ứng cá nhân', themeSelect: 'Màu giao diện', theme_teal: 'Xanh ngọc', theme_blue: 'Xanh đại dương', theme_rose: 'Hồng phấn', theme_purple: 'Tím oải hương', theme_amber: 'Cam hoàng hôn',
+    regTitle: 'Tạo Hồ sơ Sức khỏe & Dị ứng', allergies: 'Dị ứng đã biết', airAllergy: 'Dị nguyên không khí', foodAllergy: 'Dị nguyên thực phẩm', cosmeticAllergy: 'Dị nguyên mỹ phẩm', none: 'Không có', custom: 'Tự nhập', dob: 'Ngày sinh', location: 'Khu vực sinh sống', race: 'Chủng tộc / Khu vực', chronic: 'Bệnh mãn tính', atopicDermatitis: 'Viêm da cơ địa', avatarHint: 'Chạm vào máy ảnh để đổi ảnh đại diện',
+    dust: 'Mạt bụi', pollen: 'Phấn hoa', mold: 'Nấm mốc', pet: 'Lông thú cưng', peanut: 'Đậu phộng', milk: 'Sữa', egg: 'Trứng', seafood: 'Hải sản', fragrance: 'Hương liệu', preservative: 'Chất bảo quản', alcohol: 'Cồn',
+    menu_f2: 'Quét ảnh AI', menu_f3: 'Trung tâm Trò chơi', menu_f4: 'Nhật ký Dị ứng', menu_f5: 'Chống Mạt bụi', menu_f6: 'Cảnh báo GPS', menu_f7: 'Cấp cứu Khẩn', menu_profile: 'Hồ sơ & Cài đặt', menu_f8: 'Cố vấn AI DermaCare',
+    f2_title: 'Nhận diện Dị nguyên qua Ảnh AI', f2_desc: 'Chụp thực đơn, nhãn thành phần hoặc mỹ phẩm bằng mọi ngôn ngữ để sàng lọc dị ứng tức thì bằng AI.', takePhoto: 'Chụp ảnh', uploadPhoto: 'Tải ảnh lên', openCamera: 'Mở máy ảnh', captureBtn: 'Chụp', reselectBtn: 'Chụp lại', analyzing: 'AI đang phân tích...',
+    f3_title: 'Trò chơi Sinh tồn Dị ứng', f3_desc: 'Thử thách nhận diện nhanh vật dụng an toàn và nguy hiểm hằng ngày trước khi hết giờ!', startQuiz: 'Bắt đầu chơi', startQuizQA: 'Bắt đầu đố vui', generatingQuiz: 'AI đang tạo trò chơi cá nhân hóa...', quizScore: 'Điểm của bạn', btn_safe: '⭕ An toàn', btn_danger: '🚨 Nguy hiểm', game_over: 'Kết thúc', combo: 'Liên tiếp', score: 'Điểm', play_again: 'Chơi lại', review_mistakes: 'Xem lại lỗi sai', timeout: 'Hết giờ',
+    f4_title: 'Nhật ký Dị ứng & Phân tích Xu hướng', addLog: 'Thêm ghi chép', logItem: 'Tác nhân tiếp xúc (Thực phẩm / Mỹ phẩm / Môi trường)', logSymptoms: 'Triệu chứng quan sát', analyzeLog: 'Báo cáo Xu hướng Lâm sàng AI',
+    f5_title: 'Nhà thông minh & Chống Mạt bụi', f5_envTitle: 'Giám sát Nhiệt độ & Độ ẩm Trong nhà', temp: 'Nhiệt độ', humidity: 'Độ ẩm', warningMite: '⚠️ Nguy cơ mạt bụi cao ở nhiệt độ và độ ẩm hiện tại. Khuyến nghị bật hút ẩm.', warningDry: '⚠️ Độ ẩm thấp. Tăng nguy cơ khô da hoặc bùng phát chàm.', warningMold: '⚠️ Độ ẩm quá cao. Nguy cơ cao phát triển nấm mốc và mạt bụi.', envSafe: '✅ Nhiệt độ và độ ẩm trong nhà ở mức lý tưởng.', f5_cleanTitle: 'Lịch Vệ sinh Phòng ngừa', pillow: 'Vỏ gối / Ga giường', duvet: 'Vỏ chăn', pad: 'Tấm bảo vệ nệm', cleanedToday: 'Ghi nhận đã giặt hôm nay',
+    f6_title: 'Cảnh báo Dị ứng Địa phương GPS', getLocation: 'Định vị', f6_desc: 'Phân tích thời tiết và chất lượng không khí theo thời gian thực để dự báo nguy cơ dị ứng.',
+    f7_title: 'Hỗ trợ Khẩn cấp & Phòng khám Gần đây', f7_desc: 'Nhập tác nhân tiếp xúc và triệu chứng để nhận hướng dẫn sơ cứu và tìm phòng khám gần nhất.', f7_item_label: 'Tác nhân nghi ngờ tiếp xúc', f7_symptoms_label: 'Triệu chứng hiện tại', f7_get_advice: 'Nhận hướng dẫn sơ cứu', f7_map_title: 'Bệnh viện & Phòng khám Gần đây',
+    f7_gen_doc_msg: 'Tạo Thẻ Y tế Đa ngôn ngữ (Tự động định vị)', f7_doc_card_title: 'Thẻ Dịch thuật Y tế Đa ngôn ngữ', f7_play_audio: '🔊 Phát âm thanh cho bác sĩ', f7_stop_audio: '⏹️ Dừng phát',
+    errRequired: 'Vui lòng điền đầy đủ các trường bắt buộc.', errLoginFailed: 'Sai ID hoặc mật khẩu.', saveSuccess: 'Đã lưu thành công!', sysConnecting: 'Đang kết nối...', usernameTaken: 'ID này đã được đăng ký', errRequiredField: 'Trường này là bắt buộc', locPlaceholder: 'vd. Hà Nội, khí hậu ẩm',
+    lineApiBtn: 'Đồng bộ Cảnh báo', lineModalTitle: 'Cài đặt Đồng bộ Cảnh báo (LINE)', lineApiUrlLabel: 'Đường dẫn Webhook / API', lineBotLinkLabel: 'Liên kết mời LINE Bot / Nhóm gia đình', saveClose: 'Lưu & Đóng', close: 'Đóng',
+    game_hub_title: 'Trung tâm Trò chơi & Thử thách', game_survival_title: 'Trò chơi Sinh tồn Dị ứng', game_survival_desc: 'Chạy đua với thời gian để phân biệt vật an toàn và nguy hiểm', game_quiz_title: 'Đố vui Kiến thức Dị ứng', game_quiz_desc: 'Kiểm tra kiến thức phòng tránh dị ứng và sơ cứu cá nhân', back_to_hub: 'Quay lại Trung tâm Trò chơi', new_badge_msg: 'Mở khóa Cột mốc mới',
+    ai_greeting: 'Xin chào! Tôi là Trợ lý AI DermaCare. Hãy hỏi tôi bất cứ điều gì về độ an toàn thành phần, chăm sóc viêm da cơ địa hoặc phòng ngừa hằng ngày.', align_barcode: 'Căn chỉnh mã vạch vào trong khung', btn_query: 'Tìm kiếm', drawing: 'Đang tạo hình ảnh phân tích...', badge_first_shield: 'Đã bật Bảo vệ', badge_survivor: 'Chứng nhận Diễn tập', badge_ai_eye: 'Chuyên gia Quét AI', badge_log_master: 'Chuyên gia Theo dõi', btn_sos: 'SOS Khẩn cấp',
+    toast_login_success: 'Đăng nhập thành công!', toast_save_failed: 'Lưu thất bại: ', toast_mic_unsupported: 'Trình duyệt này không hỗ trợ nhận diện giọng nói', toast_mic_error: 'Lỗi nhập liệu giọng nói', toast_sos_triggered: 'Đã kích hoạt SOS khẩn cấp. Đang phát cảnh báo và gửi vị trí!', toast_game_gen_failed: 'Không thể tạo tình huống. Vui lòng thử lại.', toast_camera_error: 'Không thể truy cập máy ảnh.', toast_img_gen_failed: 'Không thể tạo ảnh thành phần, đã chuyển sang biểu đồ radar.', toast_quiz_gen_failed: 'Không thể tạo bài kiểm tra. Vui lòng thử lại.', toast_log_added: 'Đã thêm ghi chép!', toast_clean_recorded: 'Đã ghi nhận chu kỳ vệ sinh!', toast_doc_gen_failed: 'Không thể tạo thẻ y tế.', toast_hosp_fallback: 'Đã chuyển sang danh bạ y tế dự phòng.', toast_line_sent: 'Đã đồng bộ cảnh báo qua API!',
+    suspectedLabel: 'Dị nguyên nghi ngờ / chưa xác nhận', suspectedPlaceholder: 'vd. Nghi ngờ nhạy cảm với kiwi', quiz_exp: 'Ghi chú lâm sàng:', camera_aim: 'Hướng máy ảnh vào nhãn thành phần', camera_passport: 'Quét Nhãn / Thực đơn', camera_barcode: 'Quét Mã vạch', btn_back_scan: '← Quét lại',
+    game_chat_desc: 'Trợ lý phòng ngừa dị ứng cá nhân 24/7', scan_barcode: 'Quét Mã vạch', start_analysis: 'Bắt đầu Sàng lọc', generate_breakdown: 'Tạo Sơ đồ Phân tích Thành phần', breakdown_title: 'Phân tích Thành phần Trực quan', send_to_line: 'Đồng bộ Báo cáo qua LINE', mic_lang_label: 'Ngôn ngữ giọng nói:', mic_lang_default: '(Theo giao diện)', chat_placeholder: 'Nhập câu hỏi về phòng tránh dị ứng...', ai_detective_name: 'Cố vấn AI DermaCare', download_word: 'Xuất Báo cáo',
+    warning_result: 'Cảnh báo! Phát hiện dị nguyên tiềm ẩn', safe_result: 'An toàn — Không phát hiện dị nguyên trùng khớp',
+    f4_history: 'Lịch sử Ghi chép', f4_chart_title: 'Biểu đồ Tần suất Tác nhân', f4_generate: 'Tạo Báo cáo AI', f4_click_analyze: 'Nhấn phía trên để tạo báo cáo xu hướng', f4_analyzing: 'Đang phân tích...', f4_no_data: 'Chưa có dữ liệu',
+    f5_calendar_title: 'Lịch Vệ sinh Chống Mạt bụi', f5_days_left: 'Còn ', f5_days: ' ngày nữa', f5_overdue: 'Quá hạn — Khuyến nghị vệ sinh ngay', f5_chart_title: 'Xu hướng Chu kỳ Giặt (Mục tiêu: ', f5_chart_title_end: ' ngày)', f5_target: 'Chu kỳ mục tiêu', f5_need_more_data: 'Thêm ghi chép để hiển thị biểu đồ', f5_no_clean_record: 'Chưa có lịch sử vệ sinh', f5_no_record: 'Chưa có dữ liệu',
+    f6_map_title: 'Bản đồ Vị trí GPS & Rủi ro', f6_click_locate: 'Định vị & Đánh giá', humid: 'Độ ẩm', aqi: 'AQI',
+    f7_assessment: 'Đánh giá & Hướng dẫn Khẩn cấp', f7_input_hint: 'Nhập tác nhân và triệu chứng phía trên để được hướng dẫn ngay', f7_locate_hospitals: 'Tìm Phòng khám Gần đây', f7_searching: 'Đang tìm kiếm...', f7_click_locate_hospitals: 'Nhấn phía trên để tìm bệnh viện gần đây', f7_map_hint: 'Chỉ mang tính tham khảo. Trong trường hợp nguy kịch, hãy gọi cấp cứu địa phương ngay lập tức.',
+    ai_passport: 'Hộ chiếu Dị ứng AI', take_photo: 'Quét Camera', upload_photo: 'Tải Ảnh lên', barcode_input_placeholder: 'Nhập mã vạch hoặc tên sản phẩm', barcode_search: 'Tìm', barcode_query: 'Tra cứu Sản phẩm & Mã vạch Toàn cầu',
+    take_barcode_photo: 'Quét Mã vạch Sản phẩm', scanning_barcode: 'Đang đọc mã vạch & tra cứu dữ liệu...', or_manual_input: 'Hoặc tìm thủ công theo tên sản phẩm', fallback_radar_title: 'Biểu đồ Radar Rủi ro AI',
+    unknown_allergen: 'Chưa xác định', perfect_clear: '🎉 Đạt độ chính xác 100%!', btn_send: 'Gửi', translating_gps: 'Đang định vị & dịch thẻ y tế...', drawing_image: 'Đang tạo bố cục thành phần...', send_line: 'Đồng bộ Báo cáo qua LINE'
   }
 };
 
@@ -412,6 +474,42 @@ const extraI18n = {
     f2_detected_ing: 'Ingredientes Detectados',
     f4_item_ph: 'ej. Mariscos, Cacahuetes',
     f4_symptom_ph: 'ej. Erupción cutánea, Picazón'
+  },
+  'fr-FR': {
+    med_id_section: 'Infos Médicales d’Urgence (Optionnel)',
+    blood_type: 'Groupe sanguin',
+    emergency_med: 'Médicaments d’urgence (Inscrire Aucun si néant)',
+    emergency_med_ph: 'ex. EpiPen, Antihistaminique ou Aucun',
+    emergency_contact_name: 'Nom du contact d’urgence',
+    emergency_contact_name_ph: 'ex. Maman / Membre de la famille',
+    emergency_contact_phone: 'Téléphone d’urgence',
+    emergency_contact_phone_ph: 'ex. +33 6 00 00 00 00',
+    medical_id: 'Carte Médicale',
+    inbox: 'Boîte de réception',
+    allergen_tags_label: 'Allergènes :',
+    open_med_id_tip: 'Appuyez pour ouvrir la carte médicale',
+    f2_panel_title: 'Panneau d’Analyse des Ingrédients IA',
+    f2_detected_ing: 'Ingrédients détectés',
+    f4_item_ph: 'ex. Fruits de mer, Biscuits aux arachides',
+    f4_symptom_ph: 'ex. Éruption cutanée, Démangeaisons'
+  },
+  'vi-VN': {
+    med_id_section: 'Thông tin Y tế Khẩn cấp (Tùy chọn)',
+    blood_type: 'Nhóm máu',
+    emergency_med: 'Thuốc cấp cứu mang theo (Nhập Không có nếu không dùng)',
+    emergency_med_ph: 'vd. Bút tiêm EpiPen, Thuốc kháng histamin hoặc Không có',
+    emergency_contact_name: 'Tên người liên hệ khẩn cấp',
+    emergency_contact_name_ph: 'vd. Mẹ / Người thân',
+    emergency_contact_phone: 'Số điện thoại khẩn cấp',
+    emergency_contact_phone_ph: 'vd. +84 912 345 678',
+    medical_id: 'Thẻ Y tế',
+    inbox: 'Hộp thư',
+    allergen_tags_label: 'Dị nguyên:',
+    open_med_id_tip: 'Chạm để mở Thẻ Y tế',
+    f2_panel_title: 'Bảng Phân tích Thành phần AI',
+    f2_detected_ing: 'Thành phần phát hiện',
+    f4_item_ph: 'vd. Hải sản, Bánh quy đậu phộng',
+    f4_symptom_ph: 'vd. Phát ban da, Ngứa'
   }
 };
 Object.keys(extraI18n).forEach((k) => {
@@ -490,6 +588,30 @@ const tabI18n = {
     sos_hero_hint: 'Toca para alerta de voz y enviar ubicación GPS a LINE',
     atopic_placeholder_title: 'Zona de Dermatitis Atópica',
     atopic_placeholder_desc: 'Espacio reservado — aquí se añadirán las futuras funciones de dermatitis atópica.'
+  },
+  'fr-FR': {
+    tab_home: 'Accueil',
+    tab_allergy: 'Allergies',
+    tab_emergency: 'Urgence',
+    tab_atopic: 'Dermatite',
+    tab_play_edu: 'Jeux & Édu',
+    edit_account_info: 'Modifier le Compte',
+    line_settings_btn: 'Paramètres LINE',
+    sos_hero_hint: 'Appuyez pour diffuser l’alerte vocale et envoyer votre GPS sur LINE',
+    atopic_placeholder_title: 'Espace Dermatite Atopique',
+    atopic_placeholder_desc: 'Espace réservé aux fonctionnalités dédiées à la dermatite atopique.'
+  },
+  'vi-VN': {
+    tab_home: 'Trang chủ',
+    tab_allergy: 'Dị ứng Chung',
+    tab_emergency: 'Khẩn cấp',
+    tab_atopic: 'Viêm da Cơ địa',
+    tab_play_edu: 'Trò chơi & Giáo dục',
+    edit_account_info: 'Sửa Thông tin Tài khoản',
+    line_settings_btn: 'Cài đặt LINE',
+    sos_hero_hint: 'Chạm để phát cảnh báo giọng nói và gửi vị trí GPS qua LINE',
+    atopic_placeholder_title: 'Khu vực Viêm da Cơ địa',
+    atopic_placeholder_desc: 'Khu vực dành riêng cho các tính năng chăm sóc viêm da cơ địa.'
   }
 };
 Object.keys(tabI18n).forEach((k) => {
@@ -604,6 +726,42 @@ const adI18n = {
     ad_m7_desc: 'Preguntas RAG basadas en guías verificadas, folleto imprimible de cuidado y mapa de dermatólogos cercanos.',
     game_center_card_desc: 'Incluye Asesor IA DermaCare, Supervivencia de Alergias y Cuestionario personalizado.',
     ad_coming_more: 'Todos los módulos principales de dermatitis atópica están activos.'
+  },
+  'fr-FR': {
+    ad_m1_title: 'Suivi des Trajets et Déclencheurs',
+    ad_m1_desc: 'Enregistrez rapidement lieux, repas et météo, scannez les menus et croisez les indices avec les poussées.',
+    ad_m2_title: 'Photos de Poussées et Journal',
+    ad_m2_desc: 'Capturez des photos de poussées avec heure, durée, zones, scores de démangeaison/douleur (0–10) et comparaison avant/après.',
+    ad_m3_title: 'Po-SCORAD, Traitements et Soins',
+    ad_m3_desc: 'Touchez la silhouette interactive pour calculer le Po-SCORAD (0–103) et notez médicaments, froid ou hydratation.',
+    ad_m4_title: 'Suivi Ludique et Missions Famille',
+    ad_m4_desc: 'Jouez à Chasse aux Acariens AR et Parkour, accomplissez les missions parents-enfants et échangez vos points.',
+    ad_m5_title: 'Garde Environnement et Calendrier Acariens',
+    ad_m5_desc: 'Combine météo extérieure, capteurs IoT intérieurs avec purificateur d’air et calendrier dynamique de nettoyage.',
+    ad_m6_title: 'Facteurs Clés et Prévision de Tendances',
+    ad_m6_desc: 'Intègre tous les suivis pour la prévision par régression linéaire, le classement des déclencheurs et le résumé PDF.',
+    ad_m7_title: 'Éducation IA et Carte des Dermatologues',
+    ad_m7_desc: 'Questions-réponses RAG basées sur des guides vérifiés, livret imprimable et carte des cliniques proches.',
+    game_center_card_desc: 'Comprend le Conseiller IA DermaCare, le Jeu de Survie et le Quiz personnalisé.',
+    ad_coming_more: 'Tous les modules principaux de dermatite atopique sont actifs.'
+  },
+  'vi-VN': {
+    ad_m1_title: 'Theo dõi Lịch trình & Tác nhân Kích phát',
+    ad_m1_desc: 'Ghi nhanh địa điểm, bữa ăn và thời tiết hằng ngày, chụp quét thực đơn và đối chiếu chéo manh mối bùng phát.',
+    ad_m2_title: 'Ảnh Bùng phát & Nhật ký Triệu chứng',
+    ad_m2_desc: 'Lưu ảnh vùng da bùng phát kèm thời gian, thời lượng, vị trí, điểm ngứa/đau (0–10) và so sánh ảnh trước/sau.',
+    ad_m3_title: 'Po-SCORAD, Thuốc & Chăm sóc Giảm nhẹ',
+    ad_m3_desc: 'Chạm sơ đồ cơ thể tương tác để tính điểm Po-SCORAD (0–103) và ghi nhận thuốc bôi, chườm lạnh, dưỡng ẩm.',
+    ad_m4_title: 'Ghi chép Trò chơi hóa & Nhiệm vụ Gia đình',
+    ad_m4_desc: 'Chơi game AR Diệt Mạt bụi & Parkour, hoàn thành nhiệm vụ cha mẹ - bé mỗi ngày để đổi quà chăm sóc da.',
+    ad_m5_title: 'Bảo vệ Môi trường & Lịch Chống Mạt bụi',
+    ad_m5_desc: 'Kết hợp thời tiết ngoài trời, cảm biến IoT trong nhà tự động bật máy lọc khí và lịch giặt giũ động.',
+    ad_m6_title: 'Phân tích Yếu tố Chính & Dự báo Xu hướng',
+    ad_m6_desc: 'Tổng hợp dữ liệu dự báo xu hướng hồi quy tuyến tính, xếp hạng tác nhân lặp lại và xuất PDF tóm tắt khám bệnh.',
+    ad_m7_title: 'Giáo dục AI & Bản đồ Bác sĩ Thân thiện',
+    ad_m7_desc: 'Hỏi đáp RAG từ cẩm nang chăm sóc đã kiểm chứng, tài liệu in PDF và bản đồ phòng khám da liễu gần bạn.',
+    game_center_card_desc: 'Bao gồm Cố vấn AI DermaCare, Trò chơi Sinh tồn Dị ứng và Đố vui Kiến thức cá nhân hóa.',
+    ad_coming_more: 'Tất cả mô-đun cốt lõi về viêm da cơ địa đã sẵn sàng.'
   }
 };
 Object.keys(adI18n).forEach((k) => {
@@ -791,6 +949,8 @@ const TopBar = ({ showBack = true }) => {
             <option value="ja-JP">日本語</option>
             <option value="ko-KR">한국어</option>
             <option value="es-ES">Español</option>
+            <option value="fr-FR">Français</option>
+            <option value="vi-VN">Tiếng Việt</option>
           </select>
 
           {appUser && (
@@ -960,7 +1120,7 @@ const MedicalIDModal = () => {
   };
 
   const mapTargetCode = (code) => {
-    const map = { 'zh-TW': 'zh-TW', 'zh-CN': 'zh-CN', 'en-US': 'en', 'ja-JP': 'ja', 'ko-KR': 'ko', 'es-ES': 'es', ar: 'ar', en: 'en' };
+    const map = { 'zh-TW': 'zh-TW', 'zh-CN': 'zh-CN', 'en-US': 'en', 'ja-JP': 'ja', 'ko-KR': 'ko', 'es-ES': 'es', 'fr-FR': 'fr', 'vi-VN': 'vi', ar: 'ar', en: 'en' };
     return map[code] || code.split('-')[0];
   };
 
@@ -3584,6 +3744,8 @@ const F8DetectiveAIView = ({ onBack }) => {
               <option value="ja-JP">日本語</option>
               <option value="ko-KR">한국어</option>
               <option value="es-ES">Español</option>
+              <option value="fr-FR">Français</option>
+              <option value="vi-VN">Tiếng Việt</option>
             </select>
           </div>
           <div className="flex gap-2">
@@ -3676,7 +3838,7 @@ const F3GameView = ({ onBack }) => {
   const generateGameData = async () => {
     setGameState('loading'); setMistakes([]); setCurrentIndex(0); setScore(0); setCombo(0);
     const suspected = profile?.suspectedAllergy ? `(Suspected: ${profile.suspectedAllergy})` : '';
-    const langMap = { 'zh-TW': 'Traditional Chinese', 'zh-CN': 'Simplified Chinese', 'en-US': 'English', 'es-ES': 'Spanish', 'ja-JP': 'Japanese', 'ko-KR': 'Korean' };
+    const langMap = { 'zh-TW': 'Traditional Chinese', 'zh-CN': 'Simplified Chinese', 'en-US': 'English', 'es-ES': 'Spanish', 'ja-JP': 'Japanese', 'ko-KR': 'Korean', 'fr-FR': 'French', 'vi-VN': 'Vietnamese' };
     const targetLang = langMap[lang] || lang;
 
     const prompt = `You are a game designer for an Allergy Survival Game. 
@@ -3841,7 +4003,7 @@ const F3QuizView = ({ onBack }) => {
   const generateQuiz = async () => {
     setLoadingQuiz(true); setQuiz(null); setShowResult(false); setCurrentQ(0); setScore(0);
     const suspected = profile?.suspectedAllergy ? `(Suspected: ${profile.suspectedAllergy})` : '';
-    const langMap = { 'zh-TW': 'Traditional Chinese', 'zh-CN': 'Simplified Chinese', 'en-US': 'English', 'es-ES': 'Spanish', 'ja-JP': 'Japanese', 'ko-KR': 'Korean' };
+    const langMap = { 'zh-TW': 'Traditional Chinese', 'zh-CN': 'Simplified Chinese', 'en-US': 'English', 'es-ES': 'Spanish', 'ja-JP': 'Japanese', 'ko-KR': 'Korean', 'fr-FR': 'French', 'vi-VN': 'Vietnamese' };
     const targetLang = langMap[lang] || lang;
 
     const prompt = `You are a professional allergist and health educator.
