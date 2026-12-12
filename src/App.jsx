@@ -13755,7 +13755,8 @@ const [toast, setToast] = useState({ visible: false, message: '', type: 'success
   };
 
   // 🚀 全站常駐 SOS 緊急求救執行函式
-  // 結構：唸出 [ 翻譯 [ 要唸的東西 ] 成 [ 使用的語言 ] ]
+  // 積木 1：語言設為 [ 使用的語言（中文維持中文，其餘統一設為英文以確保零延遲即時播報） ]
+  // 積木 2：唸出 [ 翻譯 [ 要唸的東西 ] 成 [ 播報語言 ] ]
   const triggerSOS = async () => {
     showToast('🚨 ' + t('toast_sos_triggered'), 'success');
 
@@ -13811,30 +13812,26 @@ const [toast, setToast] = useState({ visible: false, message: '', type: 'success
     let allAllergens = baseAllergens;
     if (suspected) allAllergens += ` (${phrase.suspectedPrefix}: ${suspected})`;
 
-    // 1. 「要唸的東西」：完整的緊急求救與過敏原內容
-    const textToSpeak = `緊急求救！我發生嚴重過敏反應。我的過敏原包括：${allAllergens}。請立即協助聯繫或送醫！`;
+    // 積木 1：語言設為（繁中 / 簡中維持中文，其餘全部設為國際通用英文 en-US，免等雲端生成、零延遲立即播報）
+    const speechLang = (activeLang === 'zh-TW' || activeLang === 'zh-CN') ? activeLang : 'en-US';
 
-    // 2. 「翻譯成『使用的語言』」
-    const tlMap = {
-      'zh-TW': 'zh-TW',
-      'zh-CN': 'zh-CN',
-      'en-US': 'en',
-      'ja-JP': 'ja',
-      'ko-KR': 'ko',
-      'es-ES': 'es',
-      'fr-FR': 'fr',
-      'vi-VN': 'vi',
-      'th-TH': 'th'
-    };
-    const translateText = async (sourceText, targetLangCode) => {
-      const clean = (sourceText || '').trim();
+    // 積木 2 的內嵌積木：翻譯 [ 要唸的東西 ] 成 [ speechLang ]
+    const knownInSpeechLang = known
+      .map((k) => (i18n[speechLang] && i18n[speechLang][k]) || translateAllergen(k))
+      .filter(Boolean);
+
+    const translateToSpeechLang = async (rawText, targetCode) => {
+      const clean = (rawText || '').trim();
       if (!clean) return '';
-      const tl = tlMap[targetLangCode] || targetLangCode.split('-')[0];
-      if (tl === 'zh-TW') return clean;
+      if (targetCode === 'zh-TW') return clean;
       try {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 1200);
         const res = await fetch(
-          `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${encodeURIComponent(tl)}&dt=t&q=${encodeURIComponent(clean)}`
+          `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${encodeURIComponent(targetCode === 'en-US' ? 'en' : targetCode)}&dt=t&q=${encodeURIComponent(clean)}`,
+          { signal: controller.signal }
         );
+        clearTimeout(timer);
         if (res.ok) {
           const data = await res.json();
           if (Array.isArray(data?.[0])) {
@@ -13846,29 +13843,48 @@ const [toast, setToast] = useState({ visible: false, message: '', type: 'success
       return clean;
     };
 
-    const translatedToSpeak = await translateText(textToSpeak, activeLang);
+    const extraItems = [...custom, ...(suspected ? [suspected] : [])].filter(Boolean);
+    const translatedExtras = await Promise.all(
+      extraItems.map((itemText) => translateToSpeechLang(itemText, speechLang))
+    );
+    const translatedCustom = suspected ? translatedExtras.slice(0, custom.length) : translatedExtras;
+    const translatedSuspected = suspected ? translatedExtras[translatedExtras.length - 1] : '';
 
-    // 3. 「唸出」：朗讀翻譯後的文字
-    const speakText = (content, targetLangCode) => {
-      if (typeof window === 'undefined' || !('speechSynthesis' in window) || !content) return;
+    const joinSep = speechLang.startsWith('zh') ? '、' : ', ';
+    let spokenAllergens = [...knownInSpeechLang, ...translatedCustom].filter(Boolean).join(joinSep);
+    if (!spokenAllergens) {
+      spokenAllergens = speechLang === 'zh-TW' ? '無' : speechLang === 'zh-CN' ? '无' : 'None';
+    }
+    if (translatedSuspected) {
+      const susLabel = speechLang === 'zh-TW' || speechLang === 'zh-CN' ? '疑似' : 'Suspected';
+      spokenAllergens += ` (${susLabel}: ${translatedSuspected})`;
+    }
+
+    const spokenText =
+      speechLang === 'zh-TW'
+        ? `緊急求救！我發生嚴重過敏反應。我的過敏原包括：${spokenAllergens}。請立即協助聯繫或送醫！`
+        : speechLang === 'zh-CN'
+        ? `紧急求救！我发生严重过敏反应。我的过敏原包括：${spokenAllergens}。请立即协助联系或送医！`
+        : `Emergency! I am having a severe allergic reaction. My allergens include: ${spokenAllergens}. Please contact help or call medical services immediately!`;
+
+    // 積木 2 外層：唸出 [ spokenText ]（純本機即時語音，零等待、零 API 消耗）
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
       try {
         window.speechSynthesis.cancel();
         const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
-        const prefix = targetLangCode.split('-')[0].toLowerCase();
+        const prefix = speechLang.split('-')[0].toLowerCase();
         const voiceObj =
-          voices.find((v) => (v.lang || '').toLowerCase() === targetLangCode.toLowerCase()) ||
-          voices.find((v) => (v.lang || '').toLowerCase().startsWith(prefix + '-') || (v.lang || '').toLowerCase() === prefix) ||
+          voices.find((v) => (v.lang || '').toLowerCase() === speechLang.toLowerCase()) ||
+          voices.find((v) => (v.lang || '').toLowerCase().startsWith(prefix + '-')) ||
           null;
-        const utter = new SpeechSynthesisUtterance(content);
+        const utter = new SpeechSynthesisUtterance(spokenText);
         utter.volume = 1;
-        utter.rate = 0.95;
-        utter.lang = voiceObj?.lang || targetLangCode;
+        utter.rate = 0.96;
+        utter.lang = voiceObj?.lang || speechLang;
         if (voiceObj) utter.voice = voiceObj;
         window.speechSynthesis.speak(utter);
       } catch (e) {}
-    };
-
-    speakText(translatedToSpeak, activeLang);
+    }
 
     const sendSOSMsg = (lat, lon) => {
       const locText = `https://www.google.com/maps/search/?api=1&query=${lat},${lon}`;
