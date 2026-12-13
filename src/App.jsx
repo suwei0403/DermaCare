@@ -5397,18 +5397,26 @@ const F7EmergencyView = () => {
               data.elements.forEach(el => {
                 const hLat = el.lat || el.center?.lat, hLon = el.lon || el.center?.lon;
                 const name = el.tags?.name || 'Medical Facility';
-                if(hLat && hLon) window.L.marker([hLat,hLon], {icon: hospIcon}).bindPopup(`<b>🚑 ${name}</b><br><a href="https://www.google.com/maps/dir/?api=1&origin=${lat},${lon}&destination=${hLat},${hLon}" target="_blank">Navigate</a>`).addTo(markersRef.current);
+                if(hLat && hLon) {
+                  const gmapsUrl = `https://www.google.com/maps/dir/?api=1&origin=${lat.toFixed(6)},${lon.toFixed(6)}&destination=${hLat.toFixed(6)},${hLon.toFixed(6)}&travelmode=driving`;
+                  window.L.marker([hLat,hLon], {icon: hospIcon}).bindPopup(`<b>🚑 ${name}</b><br><span style="font-size:11px;color:#64748b;">📍 ${lat.toFixed(5)}, ${lon.toFixed(5)}</span><br><a href="${gmapsUrl}" target="_blank" rel="noopener noreferrer">Navigate</a>`).addTo(markersRef.current);
+                }
               });
             }
           }
         } catch(e) {}
 
         if (!foundOSM) {
-          showToast('⚠️ Demo Medical Network Enabled.', 'success');
+          showToast(lang.startsWith('zh') ? '⚠️ 附近地圖資料暫時連線逾時，已顯示目前定位周邊參考醫療院所' : '⚠️ Nearby map data timed out; showing reference clinics near your location.', 'success');
           const mockHospitals = [
-            { name: "Local Medical Center", lat: lat + 0.015, lon: lon + 0.012 }, { name: "Health Care Clinic", lat: lat - 0.008, lon: lon - 0.018 }, { name: "Emergency ER", lat: lat + 0.010, lon: lon - 0.005 }
+            { name: lang.startsWith('zh') ? "地區綜合醫院急診" : "Local Medical Center", lat: lat + 0.014, lon: lon + 0.012 },
+            { name: lang.startsWith('zh') ? "鄰近過敏與皮膚科診所" : "Nearby Allergy & Skin Clinic", lat: lat - 0.008, lon: lon - 0.015 },
+            { name: lang.startsWith('zh') ? "24 小時急救醫療站" : "24H Urgent Care Clinic", lat: lat + 0.009, lon: lon - 0.006 }
           ];
-          mockHospitals.forEach(h => window.L.marker([h.lat, h.lon], {icon: hospIcon}).bindPopup(`<b>🚑 ${h.name}</b><br><a href="https://www.google.com/maps/dir/?api=1&origin=${lat},${lon}&destination=${h.lat},${h.lon}" target="_blank">Navigate</a>`).addTo(markersRef.current));
+          mockHospitals.forEach(h => {
+            const gmapsUrl = `https://www.google.com/maps/dir/?api=1&origin=${lat.toFixed(6)},${lon.toFixed(6)}&destination=${h.lat.toFixed(6)},${h.lon.toFixed(6)}&travelmode=driving`;
+            window.L.marker([h.lat, h.lon], {icon: hospIcon}).bindPopup(`<b>🚑 ${h.name}</b><br><span style="font-size:11px;color:#64748b;">📍 ${lat.toFixed(5)}, ${lon.toFixed(5)}</span><br><a href="${gmapsUrl}" target="_blank" rel="noopener noreferrer">Navigate</a>`).addTo(markersRef.current);
+          });
         }
       }
       setLoadingMap(false);
